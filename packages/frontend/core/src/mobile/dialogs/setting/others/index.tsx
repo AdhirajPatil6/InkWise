@@ -26,17 +26,17 @@ export const OthersGroup = () => {
 
       <RowLayout
         label={t['com.affine.mobile.setting.others.website']()}
-        href="https://affine.pro/"
+        href="https://inkwise.app/"
       />
 
       <RowLayout
         label={t['com.affine.mobile.setting.others.privacy']()}
-        href="https://affine.pro/privacy"
+        href="https://inkwise.app/privacy"
       />
 
       <RowLayout
         label={t['com.affine.mobile.setting.others.terms']()}
-        href="https://affine.pro/terms"
+        href="https://inkwise.app/terms"
       />
       <DeleteAccount />
     </SettingGroup>

@@ -36,7 +36,7 @@ const links = [
     label: 'Self-host Document',
   },
   {
-    href: 'https://affine.pro/pricing/?type=selfhost#table',
+    href: 'https://inkwise.app/pricing/?type=selfhost#table',
     icon: <UploadCloudIcon size={20} />,
     label: 'Upgrade to Team',
   },

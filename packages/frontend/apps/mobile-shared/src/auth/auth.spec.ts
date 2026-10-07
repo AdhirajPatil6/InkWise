@@ -68,8 +68,8 @@ afterEach(() => {
 
 describe('canonicalAuthEndpoint', () => {
   test.each([
-    ['https://AFFINE.PRO/path?query=1', 'https://affine.pro'],
-    ['https://affine.pro:443', 'https://affine.pro'],
+    ['https://AFFINE.PRO/path?query=1', 'https://inkwise.app'],
+    ['https://inkwise.app:443', 'https://inkwise.app'],
     ['http://localhost:80/path', 'http://localhost'],
     ['http://localhost:8080/path', 'http://localhost:8080'],
     ['capacitor://localhost/path', 'capacitor://localhost/path'],

@@ -223,7 +223,7 @@ export const AIOnboardingGeneral = () => {
               a: (
                 <a
                   className={styles.privacyLink}
-                  href="https://affine.pro/terms#ai"
+                  href="https://inkwise.app/terms#ai"
                 />
               ),
             }}

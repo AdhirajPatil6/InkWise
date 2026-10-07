@@ -254,7 +254,7 @@ export function createApplicationMenu() {
           click: async () => {
             // oxlint-disable-next-line no-var-requires
             const { shell } = require('electron');
-            await shell.openExternal('https://affine.pro/');
+            await shell.openExternal('https://inkwise.app/');
           },
         },
         {
