@@ -162,6 +162,7 @@ export const BlocksuiteDocEditor = forwardRef<
   BlocksuiteEditorProps & {
     onClickBlank?: () => void;
     titleRef?: React.Ref<DocTitle>;
+    hideDocMetaHeader?: boolean;
   }
 >(function BlocksuiteDocEditor(
   {
@@ -171,6 +172,7 @@ export const BlocksuiteDocEditor = forwardRef<
     titleRef: externalTitleRef,
     defaultOpenProperty,
     readonly,
+    hideDocMetaHeader,
   },
   ref
 ) {
@@ -256,15 +258,16 @@ export const BlocksuiteDocEditor = forwardRef<
   return (
     <>
       <div className={styles.affineDocViewport}>
-        {!BUILD_CONFIG.isMobileEdition ? (
+        {!hideDocMetaHeader && !BUILD_CONFIG.isMobileEdition ? (
           <DocIconPicker docId={page.id} readonly={readonly || shared} />
         ) : null}
-        {!isJournal ? (
-          <LitDocTitle doc={page} ref={onTitleRef} />
-        ) : (
-          <BlocksuiteEditorJournalDocTitle page={page} />
-        )}
-        {!shared && displayDocInfo ? (
+        {!hideDocMetaHeader &&
+          (!isJournal ? (
+            <LitDocTitle doc={page} ref={onTitleRef} />
+          ) : (
+            <BlocksuiteEditorJournalDocTitle page={page} />
+          ))}
+        {!hideDocMetaHeader && !shared && displayDocInfo ? (
           <div className={styles.docPropertiesTableContainer}>
             <WorkspacePropertiesTable
               className={styles.docPropertiesTable}
@@ -287,10 +290,10 @@ export const BlocksuiteDocEditor = forwardRef<
           data-testid="page-editor-blank"
           onClick={onClickBlank}
         ></div>
-        {!readonly && !BUILD_CONFIG.isMobileEdition && (
+        {!hideDocMetaHeader && !readonly && !BUILD_CONFIG.isMobileEdition && (
           <StarterBar doc={page} />
         )}
-        {!shared && displayBiDirectionalLink ? (
+        {!hideDocMetaHeader && !shared && displayBiDirectionalLink ? (
           <BiDirectionalLinkPanel />
         ) : null}
       </div>

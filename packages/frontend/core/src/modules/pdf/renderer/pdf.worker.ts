@@ -23,6 +23,11 @@ import {
   switchMap,
 } from 'rxjs';
 
+import {
+  extractDocumentBookmarks,
+  extractPageTextLayout,
+  searchDocumentText,
+} from './pdfium-text';
 import type { PDFMeta, PDFOps, RenderPageOpts } from './types';
 
 class PDFRendererBackend extends OpConsumer<PDFOps> {
@@ -30,6 +35,9 @@ class PDFRendererBackend extends OpConsumer<PDFOps> {
     super(port);
     this.register('open', this.open.bind(this));
     this.register('render', this.render.bind(this));
+    this.register('extractPageText', this.extractPageText.bind(this));
+    this.register('search', this.search.bind(this));
+    this.register('bookmarks', this.bookmarks.bind(this));
   }
   private readonly viewer$: Observable<Viewer> = from(
     createPDFium().then(pdfium => {
@@ -154,6 +162,39 @@ class PDFRendererBackend extends OpConsumer<PDFOps> {
     page.close();
 
     return imageBitmap;
+  }
+
+  extractPageText({ pageNum }: { pageNum: number }) {
+    return this.doc$.pipe(
+      map(doc => {
+        if (!doc) {
+          throw new Error('Document not opened');
+        }
+        return extractPageTextLayout(doc, pageNum);
+      })
+    );
+  }
+
+  search({ query, caseSensitive }: { query: string; caseSensitive?: boolean }) {
+    return this.doc$.pipe(
+      map(doc => {
+        if (!doc) {
+          throw new Error('Document not opened');
+        }
+        return searchDocumentText(doc, query, caseSensitive);
+      })
+    );
+  }
+
+  bookmarks() {
+    return this.doc$.pipe(
+      map(doc => {
+        if (!doc) {
+          throw new Error('Document not opened');
+        }
+        return extractDocumentBookmarks(doc);
+      })
+    );
   }
 }
 

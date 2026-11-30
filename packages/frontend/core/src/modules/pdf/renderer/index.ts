@@ -7,4 +7,15 @@ export class PDFRenderer extends WorkerOpRenderer<PDFOps> {
   }
 }
 
-export type { PDFMeta, PDFOps, RenderedPage, RenderPageOpts } from './types';
+export type {
+  NormalizedRect,
+  PageSize,
+  PDFBookmarkItem,
+  PDFMeta,
+  PDFOps,
+  PDFPageTextLayout,
+  PDFSearchMatch,
+  PDFTextRun,
+  RenderedPage,
+  RenderPageOpts,
+} from './types';

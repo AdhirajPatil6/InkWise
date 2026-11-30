@@ -8,6 +8,7 @@ import {
 } from '@affine/core/modules/app-sidebar/views';
 import { AppTabsHeader } from '@affine/core/modules/app-tabs-header';
 import { NavigationButtons } from '@affine/core/modules/navigation';
+import { WorkbenchService } from '@affine/core/modules/workbench';
 import { WorkspaceService } from '@affine/core/modules/workspace';
 import {
   useLiveData,
@@ -56,19 +57,26 @@ export const AppContainer = ({
   );
 };
 
+const useIsResearchStudio = () => {
+  const workbenchService = useServiceOptional(WorkbenchService);
+  const location = useLiveData(workbenchService?.workbench.location$);
+  return location?.pathname.startsWith('/research/studio') ?? false;
+};
+
 const DesktopLayout = ({
   children,
   fallback = false,
 }: PropsWithChildren<{ fallback?: boolean }>) => {
   const workspaceService = useServiceOptional(WorkspaceService);
   const isInWorkspace = !!workspaceService;
+  const isResearchStudio = useIsResearchStudio();
   return (
     <div className={styles.desktopAppViewContainer}>
       <div className={styles.desktopTabsHeader}>
         <AppTabsHeader
           left={
             <>
-              {isInWorkspace && <SidebarSwitch show />}
+              {isInWorkspace && !isResearchStudio && <SidebarSwitch show />}
               {isInWorkspace && <NavigationButtons />}
             </>
           }
@@ -78,7 +86,7 @@ const DesktopLayout = ({
         {fallback ? (
           <AppSidebarFallback />
         ) : (
-          isInWorkspace && <RootAppSidebar />
+          isInWorkspace && !isResearchStudio && <RootAppSidebar />
         )}
         <MainContainer>{children}</MainContainer>
       </div>
@@ -92,11 +100,16 @@ const BrowserLayout = ({
 }: PropsWithChildren<{ fallback?: boolean }>) => {
   const workspaceService = useServiceOptional(WorkspaceService);
   const isInWorkspace = !!workspaceService;
+  const isResearchStudio = useIsResearchStudio();
 
   return (
     <div className={styles.browserAppViewContainer}>
-      <OpenInAppCard />
-      {fallback ? <AppSidebarFallback /> : isInWorkspace && <RootAppSidebar />}
+      {!isResearchStudio && <OpenInAppCard />}
+      {fallback ? (
+        <AppSidebarFallback />
+      ) : (
+        isInWorkspace && !isResearchStudio && <RootAppSidebar />
+      )}
       <MainContainer>{children}</MainContainer>
     </div>
   );
@@ -113,6 +126,7 @@ const MainContainer = forwardRef<
   const { appSettings } = useAppSettingHelper();
   const appSidebarService = useService(AppSidebarService).sidebar;
   const open = useLiveData(appSidebarService.open$);
+  const isResearchStudio = useIsResearchStudio();
 
   return (
     <div
@@ -120,8 +134,8 @@ const MainContainer = forwardRef<
       className={clsx(styles.mainContainerStyle, className)}
       data-is-desktop={BUILD_CONFIG.isElectron}
       data-transparent={false}
-      data-client-border={appSettings.clientBorder}
-      data-side-bar-open={open && isInWorkspace}
+      data-client-border={!isResearchStudio && appSettings.clientBorder}
+      data-side-bar-open={!isResearchStudio && open && isInWorkspace}
       data-testid="main-container"
       ref={ref}
     >

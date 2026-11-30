@@ -1,3 +1,7 @@
+import {
+  createResearchProjectMutation,
+  enableResearchWorkspaceMutation,
+} from '@affine/graphql';
 import { Button, ConfirmModal, notify, RowInput } from '@affine/component';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import {
@@ -46,6 +50,9 @@ export const CreateWorkspaceDialog = ({
   const [inputServerId, setInputServerId] = useState(
     serverId ?? 'affine-cloud'
   );
+  const [workspacePreset, setWorkspacePreset] = useState<
+    'standard' | 'research_lab'
+  >('standard');
 
   const serversService = useService(ServersService);
   const server = useLiveData(
@@ -77,6 +84,7 @@ export const CreateWorkspaceDialog = ({
             <CustomConfirmButton
               workspaceName={workspaceName}
               server={server}
+              workspacePreset={workspacePreset}
               onCreated={res =>
                 close({ metadata: res.meta, defaultDocId: res.defaultDocId })
               }
@@ -111,6 +119,27 @@ export const CreateWorkspaceDialog = ({
           />
         }
       />
+
+      <FormSection
+        label="Workspace Mode"
+        input={
+          <select
+            className={styles.select}
+            data-testid="create-workspace-mode-select"
+            value={workspacePreset}
+            onChange={e =>
+              setWorkspacePreset(
+                e.target.value === 'research_lab' ? 'research_lab' : 'standard'
+              )
+            }
+          >
+            <option value="standard">Standard Workspace</option>
+            <option value="research_lab">
+              RESEARCH LAB (Academic Research, PDF Reader & IEEE Studio)
+            </option>
+          </select>
+        }
+      />
     </ConfirmModal>
   );
 };
@@ -118,10 +147,12 @@ export const CreateWorkspaceDialog = ({
 const CustomConfirmButton = ({
   workspaceName,
   server,
+  workspacePreset,
   onCreated,
 }: {
   workspaceName: string;
   server?: Server | null;
+  workspacePreset: 'standard' | 'research_lab';
   onCreated: (res: Awaited<ReturnType<typeof buildShowcaseWorkspace>>) => void;
 }) => {
   const t = useI18n();
@@ -151,6 +182,31 @@ const CustomConfirmButton = ({
         server?.id ?? 'local',
         workspaceName
       );
+      if (workspacePreset === 'research_lab' && server) {
+        try {
+          await server.gql({
+            query: enableResearchWorkspaceMutation,
+            variables: {
+              workspaceId: res.meta.id,
+              kind: 'research_lab',
+              settings: { defaultCitationStyle: 'ieee' },
+            },
+          });
+          await server.gql({
+            query: createResearchProjectMutation,
+            variables: {
+              input: {
+                workspaceId: res.meta.id,
+                title: `${workspaceName.trim() || 'Primary'} Research Project`,
+                description:
+                  'Starter Research Lab project initialized with workspace.',
+              },
+            },
+          });
+        } catch (setupError) {
+          console.warn('Research Lab workspace bootstrap skipped:', setupError);
+        }
+      }
       onCreated(res);
     } catch (e) {
       console.error(e);
@@ -161,7 +217,14 @@ const CustomConfirmButton = ({
     } finally {
       setLoading(false);
     }
-  }, [loading, onCreated, server, workspaceName, workspacesService]);
+  }, [
+    loading,
+    onCreated,
+    server,
+    workspaceName,
+    workspacePreset,
+    workspacesService,
+  ]);
 
   const handleCheckSessionAndConfirm = useCallback(() => {
     if (server && loginStatus !== 'authenticated') {

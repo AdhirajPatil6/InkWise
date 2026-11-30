@@ -71,6 +71,7 @@
     "cookie-parser": "^1.4.7",
     "cross-env": "^10.1.0",
     "date-fns": "^4.4.0",
+    "docx": "^9.16.1",
     "dotenv": "^16.4.7",
     "eventemitter2": "^6.4.9",
     "exa-js": "^2.4.0",

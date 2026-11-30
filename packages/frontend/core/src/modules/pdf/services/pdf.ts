@@ -19,10 +19,20 @@ export class PDFService extends Service {
   }
 
   get(blobId: string) {
-    let rc = this.PDFs.get(blobId);
+    return this.getWithLoader(blobId);
+  }
+
+  getWithLoader(
+    key: string,
+    fetchData?: () => Promise<ArrayBuffer | null>
+  ) {
+    let rc = this.PDFs.get(key);
 
     if (!rc) {
-      rc = this.PDFs.put(blobId, this.framework.createEntity(PDF, { blobId }));
+      rc = this.PDFs.put(
+        key,
+        this.framework.createEntity(PDF, { blobId: key, fetchData })
+      );
     }
 
     return { pdf: rc.obj, release: rc.release };

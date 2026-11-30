@@ -1,10 +1,14 @@
-import type { MessageCommunicapable } from '@toeverything/infra/op';
-import { OpConsumer } from '@toeverything/infra/op';
+import {
+  type MessageCommunicapable,
+  OpConsumer,
+  transfer,
+} from '@toeverything/infra/op';
 
 import {
   DEFAULT_TYPST_RENDER_OPTIONS,
   ensureTypstReady,
   mergeTypstRenderOptions,
+  renderTypstPdfWithOptions,
   renderTypstSvgWithOptions,
 } from './runtime';
 import type { TypstOps, TypstRenderOptions, TypstRenderRequest } from './types';
@@ -16,6 +20,7 @@ class TypstRendererBackend extends OpConsumer<TypstOps> {
     super(port);
     this.register('init', this.init.bind(this));
     this.register('render', this.render.bind(this));
+    this.register('renderPdf', this.renderPdf.bind(this));
   }
 
   async init(options?: TypstRenderOptions) {
@@ -34,6 +39,12 @@ class TypstRendererBackend extends OpConsumer<TypstOps> {
   async render({ code, options }: TypstRenderRequest) {
     const mergedOptions = mergeTypstRenderOptions(this.options, options);
     return renderTypstSvgWithOptions(code, mergedOptions);
+  }
+
+  async renderPdf({ code, options }: TypstRenderRequest) {
+    const mergedOptions = mergeTypstRenderOptions(this.options, options);
+    const result = await renderTypstPdfWithOptions(code, mergedOptions);
+    return transfer(result, [result.pdf]);
   }
 }
 

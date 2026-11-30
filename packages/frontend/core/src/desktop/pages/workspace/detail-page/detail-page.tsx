@@ -25,6 +25,16 @@ import { JournalService } from '@affine/core/modules/journal';
 import { PeekViewService } from '@affine/core/modules/peek-view';
 import { RecentDocsService } from '@affine/core/modules/quicksearch';
 import {
+  type AcademicDocumentContent,
+  buildDefaultStyleCustomization,
+  computePageLayoutCssVars,
+  computeParagraphCssVars,
+  computeTypographyCssVars,
+  isIeeeLockedTemplate,
+  ResearchService,
+  resolveAcademicProfile,
+} from '@affine/core/modules/research';
+import {
   useIsActiveView,
   ViewBody,
   ViewHeader,
@@ -44,6 +54,7 @@ import {
   AiIcon,
   ChartPanelIcon,
   CommentIcon,
+  ExperimentIcon,
   ExportIcon,
   FrameIcon,
   PropertyIcon,
@@ -63,6 +74,11 @@ import { useParams } from 'react-router-dom';
 import type { Subscription } from 'rxjs';
 
 import { PageNotFound } from '../../404';
+import { PageModeResearchSidebar } from '../research/components/page-mode-research-sidebar';
+import {
+  PageModeRibbon,
+  type PageModeSidebarTab,
+} from '../research/components/page-mode-ribbon';
 import * as styles from './detail-page.css';
 import { DetailPageHeader } from './detail-page-header';
 import { DetailPageWrapper } from './detail-page-wrapper';
@@ -314,10 +330,119 @@ const DetailPageImpl = memo(function DetailPageImpl() {
   }, []);
 
   const [dragging, setDragging] = useState(false);
+  const researchService = useService(ResearchService);
+  const researchDocs = useLiveData(researchService.documents$);
+  const activeResearchDoc = researchDocs.find(
+    d => d.docId === doc.id || d.id === doc.id
+  );
+  const [ieeeTwoCol, setIeeeTwoCol] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(`inkwise:page-two-col:${doc.id}`) === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [ribbonReadOnly, setRibbonReadOnly] = useState(false);
+  const [ribbonFontFamily, setRibbonFontFamily] = useState('inherit');
+  const [ribbonFontSize, setRibbonFontSize] = useState('inherit');
+
+  // Ensure research documents list is loaded and auto-enable 2-col for IEEE papers
+  useEffect(() => {
+    if (researchDocs.length === 0) {
+      void researchService.listDocuments().catch(() => undefined);
+    }
+  }, [researchDocs.length, researchService]);
+
+  useEffect(() => {
+    let saved: string | null = null;
+    try {
+      saved = localStorage.getItem(`inkwise:page-two-col:${doc.id}`);
+    } catch {
+      saved = null;
+    }
+    if (saved === 'true' || saved === 'false') {
+      setIeeeTwoCol(saved === 'true');
+      return;
+    }
+    if (activeResearchDoc) {
+      const sc = activeResearchDoc.structuredContent as unknown as
+        | AcademicDocumentContent
+        | undefined;
+      setIeeeTwoCol(
+        isIeeeLockedTemplate(activeResearchDoc.templateType) ||
+          sc?.formatting?.columnMode === 'two'
+      );
+    } else {
+      setIeeeTwoCol(false);
+    }
+  }, [activeResearchDoc, doc.id]);
+
+  const handleToggleTwoCol = useCallback(
+    (next: boolean) => {
+      setIeeeTwoCol(next);
+      try {
+        localStorage.setItem(`inkwise:page-two-col:${doc.id}`, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      if (activeResearchDoc) {
+        const sc = (activeResearchDoc.structuredContent ??
+          {}) as unknown as AcademicDocumentContent;
+        void researchService
+          .updateDocument({
+            id: activeResearchDoc.id,
+            structuredContent: {
+              ...sc,
+              formatting: {
+                ...(sc.formatting ?? {}),
+                columnMode: next ? 'two' : 'one',
+              },
+            } as any,
+          })
+          .catch(() => undefined);
+      }
+    },
+    [activeResearchDoc, doc.id, researchService]
+  );
 
   const canEdit = useGuard('Doc_Update', doc.id);
 
-  const readonly = !canEdit || isInTrash;
+  const readonly = !canEdit || isInTrash || ribbonReadOnly;
+
+  const activeSc = activeResearchDoc?.structuredContent as unknown as
+    | AcademicDocumentContent
+    | undefined;
+  const activeProfile = resolveAcademicProfile(
+    activeSc?.academicStyle?.formatId,
+    activeResearchDoc?.templateType,
+    activeResearchDoc?.citationStyle
+  );
+  const activeAcademicStyle = activeSc?.academicStyle
+    ? {
+        ...buildDefaultStyleCustomization(activeProfile),
+        ...activeSc.academicStyle,
+      }
+    : buildDefaultStyleCustomization(activeProfile);
+  const liveAcademicVars: Record<string, string> = activeResearchDoc
+    ? {
+        ...computeTypographyCssVars(activeAcademicStyle),
+        ...computePageLayoutCssVars({
+          ...activeAcademicStyle,
+          columnCount: ieeeTwoCol
+            ? Math.max(2, activeAcademicStyle.columnCount) as 1 | 2 | 3
+            : 1,
+        }),
+        ...computeParagraphCssVars(activeAcademicStyle),
+      }
+    : {};
+
+  const openSidebarTab = useCallback(
+    (tabId: PageModeSidebarTab) => {
+      workbench.openSidebar();
+      view.activeSidebarTab(tabId);
+    },
+    [workbench, view]
+  );
 
   return (
     <FrameworkScope scope={editor.scope}>
@@ -334,6 +459,23 @@ const DetailPageImpl = memo(function DetailPageImpl() {
           data-dynamic-top-border={BUILD_CONFIG.isElectron}
           data-has-scroll-top={hasScrollTop}
         >
+          {mode === 'page' ? (
+            <PageModeRibbon
+              docId={doc.id}
+              docTitle={doc.title$.value ?? ''}
+              editorContainer={editorContainer}
+              isTwoCol={ieeeTwoCol}
+              onToggleTwoCol={handleToggleTwoCol}
+              isReadOnly={readonly}
+              canEdit={Boolean(canEdit && !isInTrash)}
+              onToggleReadOnly={setRibbonReadOnly}
+              onOpenSidebarTab={openSidebarTab}
+              fontFamily={ribbonFontFamily}
+              onFontFamilyChange={setRibbonFontFamily}
+              fontSizePx={ribbonFontSize}
+              onFontSizeChange={setRibbonFontSize}
+            />
+          ) : null}
           {/* Add a key to force rerender when page changed, to avoid error boundary persisting. */}
           <AffineErrorBoundary key={doc.id}>
             <TopTip pageId={doc.id} workspace={workspace} />
@@ -342,6 +484,25 @@ const DetailPageImpl = memo(function DetailPageImpl() {
                 onScroll={handleScroll}
                 ref={scrollViewportRef}
                 data-dragging={dragging}
+                data-academic-format={
+                  mode === 'page' && activeResearchDoc
+                    ? activeProfile.id
+                    : undefined
+                }
+                data-ieee-two-col={
+                  mode === 'page' && ieeeTwoCol ? 'true' : undefined
+                }
+                style={{
+                  ...(liveAcademicVars as React.CSSProperties),
+                  fontFamily:
+                    ribbonFontFamily !== 'inherit'
+                      ? ribbonFontFamily
+                      : liveAcademicVars['--inkwise-font-family'],
+                  fontSize:
+                    ribbonFontSize !== 'inherit'
+                      ? ribbonFontSize
+                      : liveAcademicVars['--inkwise-font-size'],
+                }}
                 className={clsx(
                   'affine-page-viewport',
                   styles.affineDocViewport,
@@ -376,6 +537,20 @@ const DetailPageImpl = memo(function DetailPageImpl() {
           <EditorChatPanel editor={editorContainer} doc={doc.blockSuiteDoc} />
         </ViewSidebarTab>
       )}
+
+      <ViewSidebarTab
+        tabId="research"
+        icon={<ExperimentIcon />}
+        unmountOnInactive={false}
+      >
+        <PageModeResearchSidebar
+          docId={doc.id}
+          docTitle={doc.title$.value ?? ''}
+          editorContainer={editorContainer}
+          isTwoCol={ieeeTwoCol}
+          onToggleTwoCol={handleToggleTwoCol}
+        />
+      </ViewSidebarTab>
 
       <ViewSidebarTab tabId="properties" icon={<PropertyIcon />}>
         <Scrollable.Root className={styles.sidebarScrollArea}>

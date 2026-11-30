@@ -15,5 +15,13 @@ export function configurePDFModule(framework: Framework) {
 
 export { PDF, type PDFRendererState, PDFStatus } from './entities/pdf';
 export { PDFPage } from './entities/pdf-page';
-export { type PDFMeta, PDFRenderer } from './renderer';
+export {
+  type NormalizedRect,
+  type PDFBookmarkItem,
+  type PDFMeta,
+  type PDFPageTextLayout,
+  PDFRenderer,
+  type PDFSearchMatch,
+  type PDFTextRun,
+} from './renderer';
 export { PDFService } from './services/pdf';

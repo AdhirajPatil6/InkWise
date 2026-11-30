@@ -279,6 +279,24 @@ type AppConfigValidateResult {
   value: JSON!
 }
 
+input ApplyFormatAsIeeeInput {
+  documentId: String!
+  structuredContent: JSON!
+  templateType: ResearchTemplateType
+  workspaceId: String!
+}
+
+input AskResearchAiInput {
+  documentId: String
+  mode: String!
+  paperId: String
+  paperIds: [String!]
+  projectId: String
+  prompt: String!
+  selectedText: String
+  workspaceId: String!
+}
+
 input AudioSliceManifestItemInput {
   byteSize: Int
   durationSec: Float!
@@ -437,6 +455,13 @@ type ChatMessage {
   params: JSON
   role: String!
   streamObjects: [StreamObject!]
+}
+
+enum CitationStyleType {
+  apa
+  chicago
+  ieee
+  mla
 }
 
 """Comment change action"""
@@ -806,6 +831,80 @@ input CreateMcpCredentialInput {
   accessMode: McpAccessMode! = READ_ONLY
   expirationDays: Int! = 90
   name: String!
+  workspaceId: String!
+}
+
+input CreateResearchDocumentInput {
+  citationStyle: CitationStyleType
+  docId: String
+  projectId: String
+  structuredContent: JSON
+  templateType: ResearchTemplateType
+  title: String
+  workspaceId: String!
+}
+
+input CreateResearchPaperAnnotationInput {
+  color: String
+  commentText: String
+  linkedNoteDocId: String
+  pageNumber: Int!
+  paperId: String!
+  rects: JSON
+  selectedText: String
+  type: ResearchAnnotationType!
+  workspaceId: String!
+}
+
+input CreateResearchPaperInput {
+  abstract: String
+  authors: [String!]
+  collectionName: String
+  doi: String
+  keywords: [String!]
+  projectId: String
+  publication: String
+  publicationUrl: String
+  publicationYear: Int
+  readingStatus: ResearchReadingStatus
+  tags: [String!]
+  title: String!
+  workspaceId: String!
+}
+
+input CreateResearchProjectInput {
+  description: String
+  objectives: [String!]
+  researchQuestions: [String!]
+  timeline: JSON
+  title: String!
+  workspaceId: String!
+}
+
+input CreateResearchReferenceInput {
+  authors: [String!]
+  bibtex: String
+  citationMetadata: JSON
+  citationStyle: CitationStyleType
+  citeKey: String
+  doi: String
+  paperId: String
+  projectId: String
+  publication: String
+  publicationYear: Int
+  title: String!
+  workspaceId: String!
+}
+
+input CreateResearchTaskInput {
+  category: ResearchTaskCategory
+  description: String
+  dueDate: DateTime
+  milestone: String
+  priority: ResearchTaskPriority
+  projectId: String!
+  status: ResearchTaskStatus
+  title: String!
   workspaceId: String!
 }
 
@@ -1188,6 +1287,33 @@ input ForkChatSessionInput {
   workspaceId: String!
 }
 
+type FormatAsIeeePreviewObjectType {
+  ambiguousSegments: JSON!
+  latexPreview: String!
+  missingFields: [String!]!
+  missingSections: [String!]!
+  requiresConfirmation: Boolean!
+  structuredContent: JSON!
+  typstSource: String!
+  warnings: [String!]!
+}
+
+type FormattedDocumentCitationsObjectType {
+  bibliographyText: String!
+  citedOrder: JSON!
+  formattedBibliography: [String!]!
+  missingCitationKeys: [String!]!
+  renumberedText: String!
+  style: CitationStyleType!
+  uncitedReferences: JSON!
+}
+
+type GapAnalysisRecommendationsObjectType {
+  gaps: [String!]!
+  recommendations: JSON!
+  underexploredThemes: [String!]!
+}
+
 input GrantDocUserRolesInput {
   docId: String!
   role: DocRole!
@@ -1511,6 +1637,36 @@ type ListedBlob {
   size: Int!
 }
 
+type LiteratureReviewEntryObjectType {
+  aiExtracted: Boolean!
+  createdAt: DateTime!
+  findings: String
+  futureScope: String
+  id: ID!
+  limitations: String
+  methodology: String
+  objective: String
+  paperAuthors: JSON
+  paperDoi: String
+  paperId: String!
+  paperTitle: String
+  paperVenue: String
+  paperYear: Int
+  projectId: String!
+  updatedAt: DateTime!
+  userNotes: String
+  workspaceId: String!
+}
+
+type LiteratureReviewSynthesisObjectType {
+  differences: [String!]!
+  draftMarkdown: String!
+  outline: [String!]!
+  researchGaps: [String!]!
+  similarities: [String!]!
+  sourceCount: Int!
+}
+
 input ManageUserInput {
   """User email"""
   email: String
@@ -1634,7 +1790,10 @@ type Mutation {
 
   """Update workspace flags for admin"""
   adminUpdateWorkspace(input: AdminUpdateWorkspaceInput!): AdminWorkspace
+  analyzeResearchPaper(paperId: String!, workspaceId: String!): PaperAnalysisResultObjectType!
+  applyFormatAsIeee(input: ApplyFormatAsIeeeInput!): ResearchDocumentObjectType!
   approveMember(userId: String!, workspaceId: String!): Boolean!
+  askResearchAi(input: AskResearchAiInput!): ResearchAiAssistantResponseObjectType!
 
   """Ban an user"""
   banUser(id: String!): UserType!
@@ -1672,6 +1831,12 @@ type Mutation {
   createInviteLink(expireTime: WorkspaceInviteLinkExpireTime!, workspaceId: String!): InviteLink!
   createMcpCredential(input: CreateMcpCredentialInput!): RevealedMcpCredentialType!
   createReply(input: ReplyCreateInput!): ReplyObjectType!
+  createResearchDocument(input: CreateResearchDocumentInput!): ResearchDocumentObjectType!
+  createResearchPaper(input: CreateResearchPaperInput!): ResearchPaperObjectType!
+  createResearchPaperAnnotation(input: CreateResearchPaperAnnotationInput!): ResearchPaperAnnotationObjectType!
+  createResearchProject(input: CreateResearchProjectInput!): ResearchProjectObjectType!
+  createResearchReference(input: CreateResearchReferenceInput!): ResearchReferenceObjectType!
+  createResearchTask(input: CreateResearchTaskInput!): ResearchTaskObjectType!
   createSelfhostWorkspaceCustomerPortal(workspaceId: String!): String!
 
   """Create a new user"""
@@ -1687,24 +1852,39 @@ type Mutation {
 
   """Delete a comment"""
   deleteComment(id: String!): Boolean!
+  deleteLiteratureReviewEntry(id: String!, workspaceId: String!): Boolean!
 
   """Delete a reply"""
   deleteReply(id: String!): Boolean!
+  deleteResearchDocument(id: String!, workspaceId: String!): Boolean!
+  deleteResearchPaper(id: String!, workspaceId: String!): Boolean!
+  deleteResearchPaperAnnotation(id: String!, workspaceId: String!): Boolean!
+  deleteResearchProject(id: String!, workspaceId: String!): Boolean!
+  deleteResearchReference(id: String!, workspaceId: String!): Boolean!
+  deleteResearchTask(id: String!, workspaceId: String!): Boolean!
 
   """Delete a user account"""
   deleteUser(id: String!): DeleteAccount!
   deleteWorkspace(id: String!): Boolean!
   deleteWorkspaceByokConfig(id: ID!, workspaceId: String!): Boolean!
+  enableResearchWorkspace(kind: String, settings: JSON, workspaceId: String!): ResearchWorkspaceProfileObjectType!
 
   """Reenable an banned user"""
   enableUser(id: String!): UserType!
+  extractPaperToLiteratureReview(paperId: String!, projectId: String!, workspaceId: String!): LiteratureReviewEntryObjectType!
 
   """Create a chat session"""
   forkCopilotSession(options: ForkChatSessionInput!): String!
+  formatDocumentCitations(projectId: String, style: CitationStyleType, text: String!, workspaceId: String!): FormattedDocumentCitationsObjectType!
   generateLicenseKey(sessionId: String!): String!
   grantCommercialEntitlement(plan: String!, quantity: Int, targetId: String!, targetType: String!): Boolean!
   grantDocUserRoles(input: GrantDocUserRolesInput!): Boolean!
   grantMember(permission: Permission!, userId: String!, workspaceId: String!): Boolean!
+  importResearchPaperByDoi(collectionName: String, doi: String!, projectId: String, tags: [String!], workspaceId: String!): ResearchPaperObjectType!
+  importResearchPaperByUrl(collectionName: String, projectId: String, tags: [String!], url: String!, workspaceId: String!): ResearchPaperObjectType!
+  importResearchReferenceByDoi(citationStyle: CitationStyleType, doi: String!, projectId: String, workspaceId: String!): ResearchReferenceObjectType!
+  importResearchReferencesBibtex(bibtex: String!, projectId: String, workspaceId: String!): [ResearchReferenceObjectType!]!
+  importResearchReferencesRis(projectId: String, ris: String!, workspaceId: String!): [ResearchReferenceObjectType!]!
 
   """import users"""
   importUsers(input: ImportUsersInput!): [UserImportResultType!]!
@@ -1713,9 +1893,11 @@ type Mutation {
   leaveWorkspace(sendLeaveMail: Boolean @deprecated(reason: "no used anymore"), workspaceId: String!, workspaceName: String @deprecated(reason: "no longer used")): Boolean!
   linkCalDAVAccount(input: LinkCalDAVAccountInput!): CalendarAccountObjectType!
   linkCalendarAccount(input: LinkCalendarAccountInput!): String!
+  markResearchPaperOpened(id: String!, workspaceId: String!): ResearchPaperObjectType!
 
   """mention user in a doc"""
   mentionUser(input: MentionInput!): ID!
+  previewFormatAsIeee(rawText: String!, templateType: ResearchTemplateType, workspaceId: String!): FormatAsIeeePreviewObjectType!
   previewLicense(license: Upload!): AdminLicensePreview!
   publishDoc(docId: String!, mode: PublicDocMode = Page, workspaceId: String!): DocType!
 
@@ -1776,7 +1958,10 @@ type Mutation {
   setBlob(blob: Upload!, workspaceId: String!): String!
   settleTranscriptTask(taskId: String!, workspaceId: String!): TranscriptionResultType
   submitTranscriptTask(blob: Upload, blobId: String!, blobs: [Upload!], input: SubmitAudioTranscriptionInput, workspaceId: String!): TranscriptionResultType
+  suggestResearchTasks(projectId: String!, workspaceId: String!): [ResearchTaskObjectType!]!
+  synthesizeLiteratureReview(entryIds: [String!], projectId: String!, topic: String, workspaceId: String!): LiteratureReviewSynthesisObjectType!
   testWorkspaceByokConfig(input: TestWorkspaceByokConfigInput!): TestWorkspaceByokConfigResultType!
+  undoResearchDocumentFormatting(documentId: String!, workspaceId: String!): ResearchDocumentObjectType!
   unlinkCalendarAccount(accountId: String!): Boolean!
 
   """update app configuration"""
@@ -1794,6 +1979,12 @@ type Mutation {
 
   """Update a reply content"""
   updateReply(input: ReplyUpdateInput!): Boolean!
+  updateResearchDocument(input: UpdateResearchDocumentInput!): ResearchDocumentObjectType!
+  updateResearchPaper(input: UpdateResearchPaperInput!): ResearchPaperObjectType!
+  updateResearchPaperAnnotation(input: UpdateResearchPaperAnnotationInput!): ResearchPaperAnnotationObjectType!
+  updateResearchProject(input: UpdateResearchProjectInput!): ResearchProjectObjectType!
+  updateResearchReference(input: UpdateResearchReferenceInput!): ResearchReferenceObjectType!
+  updateResearchTask(input: UpdateResearchTaskInput!): ResearchTaskObjectType!
 
   """Update user settings"""
   updateSettings(input: UpdateUserSettingsInput!): Boolean!
@@ -1817,6 +2008,7 @@ type Mutation {
 
   """Upload a comment attachment and return the access url"""
   uploadCommentAttachment(attachment: Upload!, docId: String!, workspaceId: String!): String!
+  upsertLiteratureReviewEntry(input: UpsertLiteratureReviewEntryInput!): LiteratureReviewEntryObjectType!
   upsertWorkspaceByokConfig(input: UpsertWorkspaceByokConfigInput!): WorkspaceByokKeyConfigType!
   verifyEmail(token: String!): Boolean!
 }
@@ -1991,6 +2183,15 @@ input PaginationInput {
   offset: Int = 0
 }
 
+type PaperAnalysisResultObjectType {
+  aiSuggestions: [String!]!
+  analysis: JSON!
+  modelId: String!
+  paperId: String!
+  title: String!
+  verifiedSources: JSON!
+}
+
 type PasswordLimitsType {
   maxLength: Int!
   minLength: Int!
@@ -2037,6 +2238,7 @@ type Query {
 
   """get the whole app configuration"""
   appConfig: JSONObject!
+  auditResearchReferences(projectId: String, workspaceId: String!): ReferenceAuditObjectType!
   authSigningKeys: [AuthSigningKeyType!]!
 
   """Get current user"""
@@ -2045,6 +2247,7 @@ type Query {
 
   """get workspace invitation info"""
   getInviteInfo(inviteId: String!): InvitationType!
+  literatureReviewEntries(projectId: String, workspaceId: String!): [LiteratureReviewEntryObjectType!]!
   mcpCredentialReadWriteAvailable: Boolean!
   mcpCredentials(workspaceId: String!): [McpCredentialType!]!
   prices: [SubscriptionPrice!]!
@@ -2054,6 +2257,18 @@ type Query {
 
   """query workspace embedding status"""
   queryWorkspaceEmbeddingStatus(workspaceId: String!): ContextWorkspaceEmbeddingStatus! @deprecated(reason: "Use realtime subscription \"workspace.embedding.progress.changed\" instead.")
+  researchDashboard(workspaceId: String!): ResearchDashboardSummaryObjectType!
+  researchDocument(id: String!, workspaceId: String!): ResearchDocumentObjectType!
+  researchDocuments(projectId: String, workspaceId: String!): [ResearchDocumentObjectType!]!
+  researchGapAnalysisAndRecommendations(projectId: String, topicQuery: String, workspaceId: String!): GapAnalysisRecommendationsObjectType!
+  researchPaper(id: String!, workspaceId: String!): ResearchPaperObjectType!
+  researchPaperAnnotations(paperId: String!, workspaceId: String!): [ResearchPaperAnnotationObjectType!]!
+  researchPapers(filter: ResearchPaperFilterInput, workspaceId: String!): [ResearchPaperObjectType!]!
+  researchProject(id: String!, workspaceId: String!): ResearchProjectObjectType!
+  researchProjects(status: ResearchProjectStatus, workspaceId: String!): [ResearchProjectObjectType!]!
+  researchReferences(projectId: String, query: String, workspaceId: String!): [ResearchReferenceObjectType!]!
+  researchTasks(projectId: String, status: ResearchTaskStatus, workspaceId: String!): [ResearchTaskObjectType!]!
+  researchWorkspaceProfile(workspaceId: String!): ResearchWorkspaceProfileObjectType
 
   """server config"""
   serverConfig: ServerConfigType!
@@ -2109,6 +2324,12 @@ input QueryChatSessionsInput {
 
 type QueryTooLongDataType {
   max: Int!
+}
+
+type ReferenceAuditObjectType {
+  duplicateGroups: JSON!
+  missingMetadata: JSON!
+  totalReferences: Int!
 }
 
 type ReleaseVersionType {
@@ -2181,6 +2402,213 @@ type ReplyObjectType {
 input ReplyUpdateInput {
   content: JSONObject!
   id: ID!
+}
+
+type ResearchAiAssistantResponseObjectType {
+  aiSuggestions: [String!]!
+  answer: String!
+  citationRecommendations: JSON
+  mode: String!
+  modelId: String!
+  paperAnalysis: JSON
+  verifiedSources: JSON!
+}
+
+enum ResearchAnnotationType {
+  bookmark
+  comment
+  highlight
+}
+
+type ResearchDashboardSummaryObjectType {
+  activeProjects: [ResearchProjectObjectType!]!
+  completedPapers: Int!
+  completedTasks: Int!
+  litReviewEntriesCount: Int!
+  pendingTasks: [ResearchTaskObjectType!]!
+  profile: ResearchWorkspaceProfileObjectType
+  recentDocuments: [ResearchDocumentObjectType!]!
+  recentNotes: [ResearchRecentNoteObjectType!]!
+  recentPapers: [ResearchPaperObjectType!]!
+  recentReferences: [ResearchReferenceObjectType!]!
+  totalPapers: Int!
+  totalTasks: Int!
+}
+
+type ResearchDocumentObjectType {
+  citationStyle: CitationStyleType!
+  createdAt: DateTime!
+  docId: String!
+  id: ID!
+  projectId: String
+  structuredContent: JSON!
+  templateType: ResearchTemplateType!
+  title: String!
+  updatedAt: DateTime!
+  workspaceId: String!
+}
+
+type ResearchPaperAnnotationObjectType {
+  color: String!
+  commentText: String
+  createdAt: DateTime!
+  id: ID!
+  linkedNoteDocId: String
+  pageNumber: Int!
+  paperId: String!
+  rects: JSON!
+  selectedText: String
+  type: ResearchAnnotationType!
+  updatedAt: DateTime!
+  userId: String!
+  workspaceId: String!
+}
+
+input ResearchPaperFilterInput {
+  author: String
+  collectionName: String
+  isFavorite: Boolean
+  projectId: String
+  publication: String
+  publicationYear: Int
+  query: String
+  readingStatus: ResearchReadingStatus
+  topic: String
+}
+
+type ResearchPaperObjectType {
+  abstract: String
+  aiAnalysis: JSON
+  authors: JSON!
+  collectionName: String
+  createdAt: DateTime!
+  doi: String
+  extractedText: String
+  id: ID!
+  isFavorite: Boolean!
+  keywords: JSON!
+  lastOpenedAt: DateTime
+  metadata: JSON!
+  pdfBlobKey: String
+  personalNotesDocId: String
+  projectId: String
+  publication: String
+  publicationUrl: String
+  publicationYear: Int
+  readingStatus: ResearchReadingStatus!
+  tags: JSON!
+  title: String!
+  updatedAt: DateTime!
+  workspaceId: String!
+}
+
+type ResearchProjectObjectType {
+  createdAt: DateTime!
+  createdBy: String
+  description: String
+  id: ID!
+  objectives: JSON!
+  researchQuestions: JSON!
+  status: ResearchProjectStatus!
+  timeline: JSON!
+  title: String!
+  updatedAt: DateTime!
+  workspaceId: String!
+}
+
+enum ResearchProjectStatus {
+  active
+  archived
+  completed
+}
+
+enum ResearchReadingStatus {
+  completed
+  important
+  reading
+  unread
+}
+
+type ResearchRecentNoteObjectType {
+  docId: String!
+  summary: String
+  title: String
+  updatedAt: DateTime!
+}
+
+type ResearchReferenceObjectType {
+  authors: JSON!
+  bibtex: String
+  citationMetadata: JSON!
+  citationStyle: CitationStyleType!
+  citeKey: String!
+  createdAt: DateTime!
+  doi: String
+  id: ID!
+  paperId: String
+  projectId: String
+  publication: String
+  publicationYear: Int
+  title: String!
+  updatedAt: DateTime!
+  workspaceId: String!
+}
+
+enum ResearchTaskCategory {
+  data_collection
+  editing
+  experimentation
+  literature_review
+  reading
+  submission
+  writing
+}
+
+type ResearchTaskObjectType {
+  aiSuggested: Boolean!
+  category: ResearchTaskCategory!
+  createdAt: DateTime!
+  description: String
+  dueDate: DateTime
+  id: ID!
+  milestone: String
+  priority: ResearchTaskPriority!
+  projectId: String!
+  status: ResearchTaskStatus!
+  title: String!
+  updatedAt: DateTime!
+  workspaceId: String!
+}
+
+enum ResearchTaskPriority {
+  high
+  low
+  medium
+  urgent
+}
+
+enum ResearchTaskStatus {
+  done
+  in_progress
+  review
+  todo
+}
+
+enum ResearchTemplateType {
+  generic_academic
+  ieee_conference
+  ieee_journal
+  literature_review
+  research_proposal
+  thesis_chapter
+}
+
+type ResearchWorkspaceProfileObjectType {
+  createdAt: DateTime!
+  kind: String!
+  settings: JSON!
+  updatedAt: DateTime!
+  workspaceId: ID!
 }
 
 type ResponseTooLargeErrorDataType {
@@ -2608,6 +3036,81 @@ input UpdateDocUserRoleInput {
   workspaceId: String!
 }
 
+input UpdateResearchDocumentInput {
+  citationStyle: CitationStyleType
+  id: String!
+  projectId: String
+  structuredContent: JSON
+  templateType: ResearchTemplateType
+  title: String
+  workspaceId: String!
+}
+
+input UpdateResearchPaperAnnotationInput {
+  color: String
+  commentText: String
+  id: String!
+  linkedNoteDocId: String
+  workspaceId: String!
+}
+
+input UpdateResearchPaperInput {
+  abstract: String
+  authors: [String!]
+  collectionName: String
+  doi: String
+  id: String!
+  isFavorite: Boolean
+  keywords: [String!]
+  personalNotesDocId: String
+  projectId: String
+  publication: String
+  publicationUrl: String
+  publicationYear: Int
+  readingStatus: ResearchReadingStatus
+  tags: [String!]
+  title: String
+  workspaceId: String!
+}
+
+input UpdateResearchProjectInput {
+  description: String
+  id: String!
+  objectives: [String!]
+  researchQuestions: [String!]
+  status: ResearchProjectStatus
+  timeline: JSON
+  title: String
+  workspaceId: String!
+}
+
+input UpdateResearchReferenceInput {
+  authors: [String!]
+  bibtex: String
+  citationMetadata: JSON
+  citationStyle: CitationStyleType
+  citeKey: String
+  doi: String
+  id: String!
+  projectId: String
+  publication: String
+  publicationYear: Int
+  title: String
+  workspaceId: String!
+}
+
+input UpdateResearchTaskInput {
+  category: ResearchTaskCategory
+  description: String
+  dueDate: DateTime
+  id: String!
+  milestone: String
+  priority: ResearchTaskPriority
+  status: ResearchTaskStatus
+  title: String
+  workspaceId: String!
+}
+
 input UpdateUserInput {
   """User name"""
   name: String
@@ -2649,6 +3152,18 @@ input UpdateWorkspaceInput {
 
 """The `Upload` scalar type represents a file upload."""
 scalar Upload
+
+input UpsertLiteratureReviewEntryInput {
+  findings: String
+  futureScope: String
+  limitations: String
+  methodology: String
+  objective: String
+  paperId: String!
+  projectId: String!
+  userNotes: String
+  workspaceId: String!
+}
 
 input UpsertWorkspaceByokConfigInput {
   apiKey: String

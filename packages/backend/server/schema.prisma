@@ -53,6 +53,11 @@ model User {
   workspaceMemberLastAccesses WorkspaceMemberLastAccess[]
   quotaState                  EffectiveUserQuotaState?
   ownedQuotaStates            EffectiveWorkspaceQuotaState[]
+  researchProjects            ResearchProject[]
+  researchPapers              ResearchPaper[]
+  researchPaperAnnotations    ResearchPaperAnnotation[]
+  researchDocuments           ResearchDocument[]
+  researchTasks               ResearchTask[]
 
   @@index([email])
   @@map("users")
@@ -209,6 +214,14 @@ model Workspace {
   docAccessPolicies          DocAccessPolicy[]
   docGrants                  DocGrant[]
   mcpCredentials             McpCredential[]
+  researchWorkspaceProfile   ResearchWorkspaceProfile?
+  researchProjects           ResearchProject[]
+  researchPapers             ResearchPaper[]
+  researchPaperAnnotations   ResearchPaperAnnotation[]
+  researchReferences         ResearchReference[]
+  literatureReviewEntries    LiteratureReviewEntry[]
+  researchDocuments          ResearchDocument[]
+  researchTasks              ResearchTask[]
 
   @@index([lastCheckEmbeddings])
   @@index([createdAt])
@@ -1553,4 +1566,265 @@ model CalendarEventInstance {
   @@unique([calendarEventId, recurrenceId])
   @@index([calendarEventId, startAtUtc])
   @@map("calendar_event_instances")
+}
+
+// ================== Research Workspace (RESEARCH LAB) ==================
+
+enum ResearchProjectStatus {
+  active
+  archived
+  completed
+}
+
+enum ResearchReadingStatus {
+  unread
+  reading
+  completed
+  important
+}
+
+enum ResearchAnnotationType {
+  highlight
+  comment
+  bookmark
+}
+
+enum ResearchTemplateType {
+  ieee_conference
+  ieee_journal
+  generic_academic
+  literature_review
+  research_proposal
+  thesis_chapter
+}
+
+enum CitationStyleType {
+  ieee
+  apa
+  mla
+  chicago
+}
+
+enum ResearchTaskCategory {
+  reading
+  literature_review
+  experimentation
+  data_collection
+  writing
+  editing
+  submission
+}
+
+enum ResearchTaskStatus {
+  todo
+  in_progress
+  review
+  done
+}
+
+enum ResearchTaskPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+model ResearchWorkspaceProfile {
+  workspaceId String   @id @map("workspace_id") @db.VarChar
+  kind        String   @default("research_lab") @db.VarChar
+  settings    Json     @default("{}") @db.JsonB
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("research_workspace_profiles")
+}
+
+model ResearchProject {
+  id                String                @id @default(uuid()) @db.VarChar
+  workspaceId       String                @map("workspace_id") @db.VarChar
+  title             String                @db.VarChar
+  description       String?               @db.Text
+  objectives        Json                  @default("[]") @db.JsonB
+  researchQuestions Json                  @default("[]") @map("research_questions") @db.JsonB
+  timeline          Json                  @default("[]") @db.JsonB
+  status            ResearchProjectStatus @default(active)
+  createdBy         String?               @map("created_by") @db.VarChar
+  createdAt         DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace               Workspace               @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  creator                 User?                   @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  papers                  ResearchPaper[]
+  references              ResearchReference[]
+  literatureReviewEntries LiteratureReviewEntry[]
+  documents               ResearchDocument[]
+  tasks                   ResearchTask[]
+
+  @@index([workspaceId, status, updatedAt])
+  @@map("research_projects")
+}
+
+model ResearchPaper {
+  id                 String                @id @default(uuid()) @db.VarChar
+  workspaceId        String                @map("workspace_id") @db.VarChar
+  projectId          String?               @map("project_id") @db.VarChar
+  collectionName     String?               @map("collection_name") @db.VarChar
+  title              String                @db.VarChar
+  abstract           String?               @db.Text
+  authors            Json                  @default("[]") @db.JsonB
+  publicationYear    Int?                  @map("publication_year") @db.Integer
+  doi                String?               @db.VarChar
+  publication        String?               @db.VarChar
+  publicationUrl     String?               @map("publication_url") @db.Text
+  keywords           Json                  @default("[]") @db.JsonB
+  tags               Json                  @default("[]") @db.JsonB
+  pdfBlobKey         String?               @map("pdf_blob_key") @db.VarChar
+  metadata           Json                  @default("{}") @db.JsonB
+  personalNotesDocId String?               @map("personal_notes_doc_id") @db.VarChar
+  readingStatus      ResearchReadingStatus @default(unread) @map("reading_status")
+  isFavorite         Boolean               @default(false) @map("is_favorite")
+  extractedText      String?               @map("extracted_text") @db.Text
+  aiAnalysis         Json?                 @map("ai_analysis") @db.JsonB
+  lastOpenedAt       DateTime?             @map("last_opened_at") @db.Timestamptz(3)
+  createdBy          String?               @map("created_by") @db.VarChar
+  createdAt          DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime              @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace               Workspace                 @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project                 ResearchProject?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  creator                 User?                     @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  annotations             ResearchPaperAnnotation[]
+  references              ResearchReference[]
+  literatureReviewEntries LiteratureReviewEntry[]
+
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, readingStatus])
+  @@index([workspaceId, publicationYear])
+  @@index([workspaceId, doi])
+  @@index([workspaceId, lastOpenedAt])
+  @@map("research_papers")
+}
+
+model ResearchPaperAnnotation {
+  id              String                 @id @default(uuid()) @db.VarChar
+  paperId         String                 @map("paper_id") @db.VarChar
+  workspaceId     String                 @map("workspace_id") @db.VarChar
+  userId          String                 @map("user_id") @db.VarChar
+  type            ResearchAnnotationType
+  pageNumber      Int                    @map("page_number") @db.Integer
+  rects           Json                   @default("[]") @db.JsonB
+  selectedText    String?                @map("selected_text") @db.Text
+  color           String                 @default("#FDE68A") @db.VarChar
+  commentText     String?                @map("comment_text") @db.Text
+  linkedNoteDocId String?                @map("linked_note_doc_id") @db.VarChar
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  paper     ResearchPaper @relation(fields: [paperId], references: [id], onDelete: Cascade)
+  workspace Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([paperId, pageNumber])
+  @@index([workspaceId, userId])
+  @@map("research_paper_annotations")
+}
+
+model ResearchReference {
+  id               String            @id @default(uuid()) @db.VarChar
+  workspaceId      String            @map("workspace_id") @db.VarChar
+  projectId        String?           @map("project_id") @db.VarChar
+  paperId          String?           @map("paper_id") @db.VarChar
+  citeKey          String            @map("cite_key") @db.VarChar
+  title            String            @db.VarChar
+  authors          Json              @default("[]") @db.JsonB
+  doi              String?           @db.VarChar
+  publicationYear  Int?              @map("publication_year") @db.Integer
+  publication      String?           @db.VarChar
+  citationMetadata Json              @default("{}") @map("citation_metadata") @db.JsonB
+  citationStyle    CitationStyleType @default(ieee) @map("citation_style")
+  bibtex           String?           @db.Text
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project   ResearchProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  paper     ResearchPaper?   @relation(fields: [paperId], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, projectId])
+  @@index([workspaceId, doi])
+  @@index([workspaceId, citeKey])
+  @@map("research_references")
+}
+
+model LiteratureReviewEntry {
+  id          String   @id @default(uuid()) @db.VarChar
+  workspaceId String   @map("workspace_id") @db.VarChar
+  projectId   String   @map("project_id") @db.VarChar
+  paperId     String   @map("paper_id") @db.VarChar
+  objective   String?  @db.Text
+  methodology String?  @db.Text
+  findings    String?  @db.Text
+  limitations String?  @db.Text
+  futureScope String?  @map("future_scope") @db.Text
+  userNotes   String?  @map("user_notes") @db.Text
+  aiExtracted Boolean  @default(false) @map("ai_extracted")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project   ResearchProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  paper     ResearchPaper   @relation(fields: [paperId], references: [id], onDelete: Cascade)
+
+  @@unique([projectId, paperId])
+  @@index([workspaceId, projectId])
+  @@map("literature_review_entries")
+}
+
+model ResearchDocument {
+  id                String               @id @default(uuid()) @db.VarChar
+  workspaceId       String               @map("workspace_id") @db.VarChar
+  projectId         String?              @map("project_id") @db.VarChar
+  docId             String               @map("doc_id") @db.VarChar
+  title             String               @db.VarChar
+  templateType      ResearchTemplateType @default(ieee_conference) @map("template_type")
+  citationStyle     CitationStyleType    @default(ieee) @map("citation_style")
+  structuredContent Json                 @default("{}") @map("structured_content") @db.JsonB
+  createdBy         String?              @map("created_by") @db.VarChar
+  createdAt         DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace        @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project   ResearchProject? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  creator   User?            @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, docId])
+  @@index([workspaceId, projectId])
+  @@map("research_documents")
+}
+
+model ResearchTask {
+  id          String               @id @default(uuid()) @db.VarChar
+  workspaceId String               @map("workspace_id") @db.VarChar
+  projectId   String               @map("project_id") @db.VarChar
+  title       String               @db.VarChar
+  description String?              @db.Text
+  category    ResearchTaskCategory @default(reading)
+  status      ResearchTaskStatus   @default(todo)
+  priority    ResearchTaskPriority @default(medium)
+  milestone   String?              @db.VarChar
+  dueDate     DateTime?            @map("due_date") @db.Timestamptz(3)
+  aiSuggested Boolean              @default(false) @map("ai_suggested")
+  createdBy   String?              @map("created_by") @db.VarChar
+  createdAt   DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  project   ResearchProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  creator   User?           @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+
+  @@index([workspaceId, projectId, status])
+  @@index([projectId, dueDate])
+  @@map("research_tasks")
 }

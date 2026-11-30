@@ -165,13 +165,15 @@ export const WorkspaceNavigator = ({
         });
 
       if (document.startViewTransition) {
-        document.startViewTransition(() => {
+        const transition = document.startViewTransition(() => {
           closeInactiveViews();
           jumpToPage(workspaceMetadata.id, 'all');
           return new Promise(resolve =>
             setTimeout(resolve, 150)
           ); /* start transition after 150ms */
         });
+        transition.ready?.catch(() => undefined);
+        transition.finished?.catch(() => undefined);
       } else {
         closeInactiveViews();
         jumpToPage(workspaceMetadata.id, 'all');
@@ -183,7 +185,7 @@ export const WorkspaceNavigator = ({
     (payload: { metadata: WorkspaceMetadata; defaultDocId?: string }) => {
       onCreatedWorkspace?.(payload);
       if (document.startViewTransition) {
-        document.startViewTransition(() => {
+        const transition = document.startViewTransition(() => {
           if (payload.defaultDocId) {
             jumpToPage(payload.metadata.id, payload.defaultDocId);
           } else {
@@ -193,6 +195,8 @@ export const WorkspaceNavigator = ({
             setTimeout(resolve, 150)
           ); /* start transition after 150ms */
         });
+        transition.ready?.catch(() => undefined);
+        transition.finished?.catch(() => undefined);
       } else {
         if (payload.defaultDocId) {
           jumpToPage(payload.metadata.id, payload.defaultDocId);

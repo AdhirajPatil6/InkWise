@@ -1,0 +1,670 @@
+import { cssVar } from '@toeverything/theme';
+import { cssVarV2 } from '@toeverything/theme/v2';
+import { style } from '@vanilla-extract/css';
+
+// ---------------------------------------------------------------------------
+// Word-style Research Ribbon (Page Mode Top Bar)
+// ---------------------------------------------------------------------------
+
+export const ribbonContainer = style({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  color: cssVar('textPrimaryColor'),
+  userSelect: 'none',
+  flexShrink: 0,
+  zIndex: 10,
+});
+
+export const ribbonTabRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  padding: '4px 12px 0',
+  minHeight: 34,
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+});
+
+export const ribbonTabList = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 2,
+  overflowX: 'auto',
+  scrollbarWidth: 'none',
+  selectors: {
+    '&::-webkit-scrollbar': {
+      display: 'none',
+    },
+  },
+});
+
+export const ribbonTab = style({
+  position: 'relative',
+  padding: '5px 10px 7px',
+  border: 'none',
+  background: 'transparent',
+  color: cssVar('textSecondaryColor'),
+  fontSize: 12.5,
+  fontWeight: 500,
+  borderRadius: '6px 6px 0 0',
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  transition: 'color 0.12s ease, background-color 0.12s ease',
+  selectors: {
+    '&:hover': {
+      color: cssVar('textPrimaryColor'),
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+    },
+  },
+});
+
+export const ribbonTabActive = style({
+  color: cssVar('textPrimaryColor'),
+  fontWeight: 600,
+  selectors: {
+    '&::after': {
+      content: '""',
+      position: 'absolute',
+      left: 8,
+      right: 8,
+      bottom: 0,
+      height: 2,
+      borderRadius: 2,
+      backgroundColor: cssVarV2.button.primary,
+    },
+  },
+});
+
+export const ribbonRightControls = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 6,
+  paddingBottom: 4,
+  flexShrink: 0,
+});
+
+export const ribbonQuickBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  height: 26,
+  padding: '0 9px',
+  borderRadius: 6,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': {
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+    },
+  },
+});
+
+export const ribbonPrimaryQuickBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  height: 26,
+  padding: '0 10px',
+  borderRadius: 6,
+  border: 'none',
+  backgroundColor: cssVarV2.button.primary,
+  color: cssVarV2('text/pureWhite'),
+  fontSize: 12,
+  fontWeight: 600,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover': {
+      opacity: 0.92,
+    },
+  },
+});
+
+export const ribbonCollapseBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 24,
+  height: 24,
+  borderRadius: 6,
+  border: 'none',
+  background: 'transparent',
+  color: cssVar('textSecondaryColor'),
+  cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      color: cssVar('textPrimaryColor'),
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+    },
+  },
+});
+
+export const ribbonCommandBar = style({
+  display: 'flex',
+  alignItems: 'stretch',
+  gap: 4,
+  padding: '6px 10px',
+  margin: '6px 10px 8px',
+  borderRadius: 10,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  overflowX: 'auto',
+  scrollbarWidth: 'thin',
+});
+
+export const ribbonGroup = style({
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: 4,
+  padding: '2px 10px 0 4px',
+  borderRight: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  flexShrink: 0,
+  selectors: {
+    '&:last-child': {
+      borderRight: 'none',
+      paddingRight: 4,
+    },
+  },
+});
+
+export const ribbonGroupBody = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 4,
+  minHeight: 48,
+});
+
+export const ribbonGroupColumn = style({
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'center',
+  gap: 4,
+});
+
+export const ribbonRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 3,
+});
+
+export const ribbonGroupLabel = style({
+  fontSize: 10,
+  fontWeight: 500,
+  color: cssVar('textSecondaryColor'),
+  textAlign: 'center',
+  lineHeight: '12px',
+  letterSpacing: '0.02em',
+});
+
+export const ribbonToolBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 4,
+  height: 24,
+  minWidth: 26,
+  padding: '0 7px',
+  borderRadius: 5,
+  border: '1px solid transparent',
+  background: 'transparent',
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+      borderColor: cssVarV2('layer/insideBorder/border'),
+    },
+    '&:disabled': {
+      opacity: 0.45,
+      cursor: 'not-allowed',
+    },
+  },
+});
+
+export const ribbonToolBtnActive = style({
+  backgroundColor: cssVarV2.button.templateLabelBackground,
+  borderColor: cssVarV2.button.primary,
+  color: cssVarV2.button.primary,
+  fontWeight: 600,
+});
+
+export const ribbonTallBtn = style({
+  display: 'inline-flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 3,
+  minWidth: 52,
+  height: 48,
+  padding: '4px 8px',
+  borderRadius: 7,
+  border: '1px solid transparent',
+  background: 'transparent',
+  color: cssVar('textPrimaryColor'),
+  fontSize: 11,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+      borderColor: cssVarV2('layer/insideBorder/border'),
+    },
+    '&:disabled': {
+      opacity: 0.45,
+      cursor: 'not-allowed',
+    },
+  },
+});
+
+export const ribbonSelect = style({
+  height: 24,
+  padding: '0 6px',
+  borderRadius: 5,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 11.5,
+  fontWeight: 500,
+  outline: 'none',
+  cursor: 'pointer',
+});
+
+export const styleGallery = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 5,
+});
+
+export const styleTile = style({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  justifyContent: 'center',
+  width: 68,
+  height: 46,
+  padding: '4px 6px',
+  borderRadius: 6,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  color: cssVar('textPrimaryColor'),
+  cursor: 'pointer',
+  transition: 'border-color 0.12s ease, background-color 0.12s ease',
+  selectors: {
+    '&:hover': {
+      borderColor: cssVarV2.button.primary,
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+    },
+  },
+});
+
+export const styleTileActive = style({
+  borderColor: cssVarV2.button.primary,
+  backgroundColor: cssVarV2.button.templateLabelBackground,
+});
+
+export const styleTilePreviewNormal = style({
+  fontSize: 12,
+  fontWeight: 500,
+  lineHeight: 1.1,
+  color: cssVar('textPrimaryColor'),
+});
+
+export const styleTilePreviewH1 = style({
+  fontSize: 13.5,
+  fontWeight: 700,
+  lineHeight: 1.1,
+  color: cssVarV2.button.primary,
+});
+
+export const styleTilePreviewH2 = style({
+  fontSize: 12,
+  fontWeight: 600,
+  lineHeight: 1.1,
+  color: cssVarV2.button.primary,
+});
+
+export const styleTilePreviewTitle = style({
+  fontSize: 15,
+  fontWeight: 800,
+  lineHeight: 1.05,
+  color: cssVar('textPrimaryColor'),
+});
+
+export const styleTilePreviewSub = style({
+  fontSize: 11,
+  fontWeight: 500,
+  letterSpacing: '0.03em',
+  color: cssVar('textSecondaryColor'),
+});
+
+export const styleTileLabel = style({
+  fontSize: 9.5,
+  color: cssVar('textSecondaryColor'),
+  marginTop: 2,
+});
+
+export const ribbonStatusChip = style({
+  fontSize: 11,
+  color: cssVarV2.button.primary,
+  backgroundColor: cssVarV2.button.templateLabelBackground,
+  padding: '2px 8px',
+  borderRadius: 999,
+  maxWidth: 220,
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+});
+
+// ---------------------------------------------------------------------------
+// Page Mode Research Sidebar (Theme-Native Right Panel)
+// ---------------------------------------------------------------------------
+
+export const sidebarRoot = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 12,
+  padding: '12px 14px 28px',
+  height: '100%',
+  overflowY: 'auto',
+  color: cssVar('textPrimaryColor'),
+  fontSize: 13,
+});
+
+export const sidebarHeader = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+});
+
+export const sidebarHeaderTitle = style({
+  display: 'flex',
+  alignItems: 'center',
+  gap: 7,
+  fontWeight: 600,
+  fontSize: 13.5,
+  color: cssVar('textPrimaryColor'),
+});
+
+export const toolTabRow = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: 5,
+});
+
+export const toolTabBtn = style({
+  padding: '5px 10px',
+  borderRadius: 8,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: 'transparent',
+  color: cssVar('textSecondaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  cursor: 'pointer',
+  transition: 'all 0.12s ease',
+  selectors: {
+    '&:hover': {
+      color: cssVar('textPrimaryColor'),
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+    },
+  },
+});
+
+export const toolTabBtnActive = style({
+  backgroundColor: cssVarV2.button.templateLabelBackground,
+  borderColor: cssVarV2.button.primary,
+  color: cssVarV2.button.primary,
+  fontWeight: 600,
+});
+
+export const cardBox = style({
+  padding: 11,
+  borderRadius: 10,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 8,
+});
+
+export const layoutToggleRow = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  padding: '9px 11px',
+  borderRadius: 9,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+});
+
+export const sectionLabel = style({
+  fontSize: 12,
+  fontWeight: 600,
+  color: cssVar('textPrimaryColor'),
+  marginTop: 2,
+});
+
+export const mutedText = style({
+  fontSize: 12,
+  lineHeight: 1.45,
+  color: cssVar('textSecondaryColor'),
+});
+
+export const formField = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 5,
+  fontSize: 12,
+  fontWeight: 600,
+  color: cssVar('textSecondaryColor'),
+});
+
+export const inputControl = style({
+  width: '100%',
+  boxSizing: 'border-box',
+  height: 34,
+  padding: '0 10px',
+  borderRadius: 8,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12.5,
+  outline: 'none',
+  selectors: {
+    '&:focus': {
+      borderColor: cssVarV2.button.primary,
+    },
+  },
+});
+
+export const textareaControl = style({
+  width: '100%',
+  boxSizing: 'border-box',
+  minHeight: 62,
+  padding: '8px 10px',
+  borderRadius: 8,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12.5,
+  outline: 'none',
+  resize: 'vertical',
+  fontFamily: 'inherit',
+  selectors: {
+    '&:focus': {
+      borderColor: cssVarV2.button.primary,
+    },
+  },
+});
+
+export const primaryBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 6,
+  padding: '7px 12px',
+  borderRadius: 8,
+  border: 'none',
+  backgroundColor: cssVarV2.button.primary,
+  color: cssVarV2('text/pureWhite'),
+  fontSize: 12.5,
+  fontWeight: 600,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      opacity: 0.9,
+    },
+    '&:disabled': {
+      opacity: 0.5,
+      cursor: 'not-allowed',
+    },
+  },
+});
+
+export const secondaryBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 6,
+  padding: '7px 11px',
+  borderRadius: 8,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12.5,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+    },
+    '&:disabled': {
+      opacity: 0.5,
+      cursor: 'not-allowed',
+    },
+  },
+});
+
+export const btnGrid2 = style({
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr',
+  gap: 6,
+});
+
+export const badgeSuccess = style({
+  padding: '7px 10px',
+  borderRadius: 8,
+  border: '1px solid rgba(16, 185, 129, 0.35)',
+  backgroundColor: 'rgba(16, 185, 129, 0.14)',
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  lineHeight: 1.4,
+});
+
+export const badgeWarning = style({
+  padding: '7px 10px',
+  borderRadius: 8,
+  border: '1px solid rgba(245, 158, 11, 0.38)',
+  backgroundColor: 'rgba(245, 158, 11, 0.14)',
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  lineHeight: 1.4,
+});
+
+export const aiRevisionBox = style({
+  padding: 10,
+  borderRadius: 9,
+  border: `1px solid ${cssVarV2.button.primary}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 7,
+  marginTop: 4,
+});
+
+export const itemRowCard = style({
+  padding: '8px 10px',
+  borderRadius: 8,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 5,
+});
+
+export const canvasBox = style({
+  height: 360,
+  borderRadius: 9,
+  overflow: 'hidden',
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  position: 'relative',
+});
+
+export const ribbonPopoverWrap = style({
+  position: 'relative',
+  display: 'inline-flex',
+});
+
+export const ribbonPopoverPanel = style({
+  position: 'fixed',
+  top: 122,
+  left: '50%',
+  transform: 'translateX(-50%)',
+  width: 340,
+  maxWidth: 'calc(100vw - 32px)',
+  maxHeight: 420,
+  overflowY: 'auto',
+  padding: 12,
+  borderRadius: 12,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  boxShadow: '0 14px 36px rgba(0, 0, 0, 0.28)',
+  zIndex: 50,
+});
+
+export const edgelessList = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  maxHeight: 160,
+  overflowY: 'auto',
+});
+
+export const edgelessListItem = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  width: '100%',
+  padding: '6px 9px',
+  borderRadius: 7,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  textAlign: 'left',
+  cursor: 'pointer',
+  selectors: {
+    '&:hover': {
+      backgroundColor: cssVarV2.layer.background.hoverOverlay,
+      borderColor: cssVarV2.button.primary,
+    },
+  },
+});

@@ -61,6 +61,7 @@ import { IndexerModule } from './plugins/indexer';
 import { LicenseModule } from './plugins/license';
 import { OAuthModule } from './plugins/oauth';
 import { PaymentModule } from './plugins/payment';
+import { ResearchModule } from './plugins/research';
 import { WorkerModule } from './plugins/worker';
 import { ServerRealtimeHandlersModule } from './realtime-handlers.module';
 
@@ -206,6 +207,7 @@ export function buildAppModule(env: Env) {
       CaptchaModule,
       OAuthModule,
       CalendarModule,
+      ResearchModule,
       TelemetryModule,
       CommentModule,
       QueueDashboardModule

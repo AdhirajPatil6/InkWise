@@ -207,3 +207,28 @@ export async function renderTypstSvgWithOptions(
     return { svg };
   });
 }
+
+export async function renderTypstPdfWithOptions(
+  code: string,
+  options?: TypstRenderOptions,
+  wasmModuleUrls?: TypstWasmModuleUrls
+): Promise<{ pdf: ArrayBuffer }> {
+  const resolvedOptions = mergeTypstRenderOptions(
+    DEFAULT_TYPST_RENDER_OPTIONS,
+    options
+  );
+  return enqueueTypstRender(async () => {
+    await ensureTypstReady(
+      resolvedOptions.fontUrls ?? [...DEFAULT_TYPST_FONT_URLS],
+      wasmModuleUrls
+    );
+    const pdfBytes = await $typst.pdf({
+      mainContent: code,
+    });
+    if (!pdfBytes) {
+      throw new Error('Typst failed to compile PDF output.');
+    }
+    const copy = new Uint8Array(pdfBytes);
+    return { pdf: copy.buffer };
+  });
+}

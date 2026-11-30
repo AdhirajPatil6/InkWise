@@ -52,6 +52,7 @@ export interface EditorProps extends HTMLAttributes<HTMLDivElement> {
   mode: DocMode;
   shared?: boolean;
   readonly?: boolean;
+  hideDocMetaHeader?: boolean;
   defaultOpenProperty?: DefaultOpenProperty;
   // on Editor ready
   onEditorReady?: (editor: AffineEditorContainer) => (() => void) | void;
@@ -63,6 +64,7 @@ const BlockSuiteEditorImpl = ({
   className,
   shared,
   readonly,
+  hideDocMetaHeader,
   style,
   onEditorReady,
   defaultOpenProperty,
@@ -262,6 +264,7 @@ const BlockSuiteEditorImpl = ({
           page={page}
           ref={docRef}
           readonly={readonly}
+          hideDocMetaHeader={hideDocMetaHeader}
           titleRef={docTitleRef}
           onClickBlank={handleClickPageModeBlank}
           defaultOpenProperty={defaultOpenProperty}

@@ -2721,6 +2721,1150 @@ export const removeAvatarMutation = {
 }`,
 };
 
+export const getResearchWorkspaceProfileQuery = {
+  id: 'getResearchWorkspaceProfileQuery' as const,
+  op: 'getResearchWorkspaceProfile',
+  query: `query getResearchWorkspaceProfile($workspaceId: String!) {
+  researchWorkspaceProfile(workspaceId: $workspaceId) {
+    workspaceId
+    kind
+    settings
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const enableResearchWorkspaceMutation = {
+  id: 'enableResearchWorkspaceMutation' as const,
+  op: 'enableResearchWorkspace',
+  query: `mutation enableResearchWorkspace($workspaceId: String!, $kind: String, $settings: JSON) {
+  enableResearchWorkspace(
+    workspaceId: $workspaceId
+    kind: $kind
+    settings: $settings
+  ) {
+    workspaceId
+    kind
+    settings
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const getResearchDashboardQuery = {
+  id: 'getResearchDashboardQuery' as const,
+  op: 'getResearchDashboard',
+  query: `query getResearchDashboard($workspaceId: String!) {
+  researchDashboard(workspaceId: $workspaceId) {
+    profile {
+      workspaceId
+      kind
+      settings
+      createdAt
+      updatedAt
+    }
+    activeProjects {
+      id
+      workspaceId
+      title
+      description
+      objectives
+      researchQuestions
+      timeline
+      status
+      createdBy
+      createdAt
+      updatedAt
+    }
+    recentPapers {
+      id
+      workspaceId
+      projectId
+      collectionName
+      title
+      abstract
+      authors
+      publicationYear
+      doi
+      publication
+      publicationUrl
+      keywords
+      tags
+      pdfBlobKey
+      metadata
+      personalNotesDocId
+      readingStatus
+      isFavorite
+      aiAnalysis
+      lastOpenedAt
+      createdAt
+      updatedAt
+    }
+    totalPapers
+    completedPapers
+    litReviewEntriesCount
+    pendingTasks {
+      id
+      workspaceId
+      projectId
+      title
+      description
+      category
+      status
+      priority
+      milestone
+      dueDate
+      aiSuggested
+      createdAt
+      updatedAt
+    }
+    totalTasks
+    completedTasks
+    recentReferences {
+      id
+      workspaceId
+      projectId
+      paperId
+      citeKey
+      title
+      authors
+      publicationYear
+      publication
+      doi
+      bibtex
+      citationStyle
+      citationMetadata
+      createdAt
+      updatedAt
+    }
+    recentDocuments {
+      id
+      workspaceId
+      projectId
+      docId
+      title
+      templateType
+      citationStyle
+      structuredContent
+      createdAt
+      updatedAt
+    }
+    recentNotes {
+      docId
+      title
+      summary
+      updatedAt
+    }
+  }
+}`,
+};
+
+export const listResearchProjectsQuery = {
+  id: 'listResearchProjectsQuery' as const,
+  op: 'listResearchProjects',
+  query: `query listResearchProjects($workspaceId: String!, $status: ResearchProjectStatus) {
+  researchProjects(workspaceId: $workspaceId, status: $status) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const getResearchProjectQuery = {
+  id: 'getResearchProjectQuery' as const,
+  op: 'getResearchProject',
+  query: `query getResearchProject($workspaceId: String!, $id: String!) {
+  researchProject(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const createResearchProjectMutation = {
+  id: 'createResearchProjectMutation' as const,
+  op: 'createResearchProject',
+  query: `mutation createResearchProject($input: CreateResearchProjectInput!) {
+  createResearchProject(input: $input) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const updateResearchProjectMutation = {
+  id: 'updateResearchProjectMutation' as const,
+  op: 'updateResearchProject',
+  query: `mutation updateResearchProject($input: UpdateResearchProjectInput!) {
+  updateResearchProject(input: $input) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteResearchProjectMutation = {
+  id: 'deleteResearchProjectMutation' as const,
+  op: 'deleteResearchProject',
+  query: `mutation deleteResearchProject($workspaceId: String!, $id: String!) {
+  deleteResearchProject(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const listResearchPapersQuery = {
+  id: 'listResearchPapersQuery' as const,
+  op: 'listResearchPapers',
+  query: `query listResearchPapers($workspaceId: String!, $filter: ResearchPaperFilterInput) {
+  researchPapers(workspaceId: $workspaceId, filter: $filter) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const getResearchPaperQuery = {
+  id: 'getResearchPaperQuery' as const,
+  op: 'getResearchPaper',
+  query: `query getResearchPaper($workspaceId: String!, $id: String!) {
+  researchPaper(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+    extractedText
+  }
+}`,
+};
+
+export const createResearchPaperMutation = {
+  id: 'createResearchPaperMutation' as const,
+  op: 'createResearchPaper',
+  query: `mutation createResearchPaper($input: CreateResearchPaperInput!) {
+  createResearchPaper(input: $input) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const updateResearchPaperMutation = {
+  id: 'updateResearchPaperMutation' as const,
+  op: 'updateResearchPaper',
+  query: `mutation updateResearchPaper($input: UpdateResearchPaperInput!) {
+  updateResearchPaper(input: $input) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const markResearchPaperOpenedMutation = {
+  id: 'markResearchPaperOpenedMutation' as const,
+  op: 'markResearchPaperOpened',
+  query: `mutation markResearchPaperOpened($workspaceId: String!, $id: String!) {
+  markResearchPaperOpened(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteResearchPaperMutation = {
+  id: 'deleteResearchPaperMutation' as const,
+  op: 'deleteResearchPaper',
+  query: `mutation deleteResearchPaper($workspaceId: String!, $id: String!) {
+  deleteResearchPaper(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const importResearchPaperByDoiMutation = {
+  id: 'importResearchPaperByDoiMutation' as const,
+  op: 'importResearchPaperByDoi',
+  query: `mutation importResearchPaperByDoi($workspaceId: String!, $doi: String!, $projectId: String, $collectionName: String, $tags: [String!]) {
+  importResearchPaperByDoi(
+    workspaceId: $workspaceId
+    doi: $doi
+    projectId: $projectId
+    collectionName: $collectionName
+    tags: $tags
+  ) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const importResearchPaperByUrlMutation = {
+  id: 'importResearchPaperByUrlMutation' as const,
+  op: 'importResearchPaperByUrl',
+  query: `mutation importResearchPaperByUrl($workspaceId: String!, $url: String!, $projectId: String, $collectionName: String, $tags: [String!]) {
+  importResearchPaperByUrl(
+    workspaceId: $workspaceId
+    url: $url
+    projectId: $projectId
+    collectionName: $collectionName
+    tags: $tags
+  ) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const listResearchPaperAnnotationsQuery = {
+  id: 'listResearchPaperAnnotationsQuery' as const,
+  op: 'listResearchPaperAnnotations',
+  query: `query listResearchPaperAnnotations($workspaceId: String!, $paperId: String!) {
+  researchPaperAnnotations(workspaceId: $workspaceId, paperId: $paperId) {
+    id
+    paperId
+    workspaceId
+    userId
+    type
+    pageNumber
+    rects
+    selectedText
+    color
+    commentText
+    linkedNoteDocId
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const createResearchPaperAnnotationMutation = {
+  id: 'createResearchPaperAnnotationMutation' as const,
+  op: 'createResearchPaperAnnotation',
+  query: `mutation createResearchPaperAnnotation($input: CreateResearchPaperAnnotationInput!) {
+  createResearchPaperAnnotation(input: $input) {
+    id
+    paperId
+    workspaceId
+    userId
+    type
+    pageNumber
+    rects
+    selectedText
+    color
+    commentText
+    linkedNoteDocId
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const updateResearchPaperAnnotationMutation = {
+  id: 'updateResearchPaperAnnotationMutation' as const,
+  op: 'updateResearchPaperAnnotation',
+  query: `mutation updateResearchPaperAnnotation($input: UpdateResearchPaperAnnotationInput!) {
+  updateResearchPaperAnnotation(input: $input) {
+    id
+    paperId
+    workspaceId
+    userId
+    type
+    pageNumber
+    rects
+    selectedText
+    color
+    commentText
+    linkedNoteDocId
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteResearchPaperAnnotationMutation = {
+  id: 'deleteResearchPaperAnnotationMutation' as const,
+  op: 'deleteResearchPaperAnnotation',
+  query: `mutation deleteResearchPaperAnnotation($workspaceId: String!, $id: String!) {
+  deleteResearchPaperAnnotation(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const listResearchDocumentsQuery = {
+  id: 'listResearchDocumentsQuery' as const,
+  op: 'listResearchDocuments',
+  query: `query listResearchDocuments($workspaceId: String!, $projectId: String) {
+  researchDocuments(workspaceId: $workspaceId, projectId: $projectId) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const getResearchDocumentQuery = {
+  id: 'getResearchDocumentQuery' as const,
+  op: 'getResearchDocument',
+  query: `query getResearchDocument($workspaceId: String!, $id: String!) {
+  researchDocument(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const createResearchDocumentMutation = {
+  id: 'createResearchDocumentMutation' as const,
+  op: 'createResearchDocument',
+  query: `mutation createResearchDocument($input: CreateResearchDocumentInput!) {
+  createResearchDocument(input: $input) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const updateResearchDocumentMutation = {
+  id: 'updateResearchDocumentMutation' as const,
+  op: 'updateResearchDocument',
+  query: `mutation updateResearchDocument($input: UpdateResearchDocumentInput!) {
+  updateResearchDocument(input: $input) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteResearchDocumentMutation = {
+  id: 'deleteResearchDocumentMutation' as const,
+  op: 'deleteResearchDocument',
+  query: `mutation deleteResearchDocument($workspaceId: String!, $id: String!) {
+  deleteResearchDocument(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const previewFormatAsIeeeMutation = {
+  id: 'previewFormatAsIeeeMutation' as const,
+  op: 'previewFormatAsIeee',
+  query: `mutation previewFormatAsIeee($workspaceId: String!, $rawText: String!, $templateType: ResearchTemplateType) {
+  previewFormatAsIeee(
+    workspaceId: $workspaceId
+    rawText: $rawText
+    templateType: $templateType
+  ) {
+    requiresConfirmation
+    structuredContent
+    missingSections
+    missingFields
+    ambiguousSegments
+    warnings
+    typstSource
+    latexPreview
+  }
+}`,
+};
+
+export const applyFormatAsIeeeMutation = {
+  id: 'applyFormatAsIeeeMutation' as const,
+  op: 'applyFormatAsIeee',
+  query: `mutation applyFormatAsIeee($input: ApplyFormatAsIeeeInput!) {
+  applyFormatAsIeee(input: $input) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const undoResearchDocumentFormattingMutation = {
+  id: 'undoResearchDocumentFormattingMutation' as const,
+  op: 'undoResearchDocumentFormatting',
+  query: `mutation undoResearchDocumentFormatting($workspaceId: String!, $documentId: String!) {
+  undoResearchDocumentFormatting(
+    workspaceId: $workspaceId
+    documentId: $documentId
+  ) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const listResearchReferencesQuery = {
+  id: 'listResearchReferencesQuery' as const,
+  op: 'listResearchReferences',
+  query: `query listResearchReferences($workspaceId: String!, $projectId: String, $query: String) {
+  researchReferences(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    query: $query
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const createResearchReferenceMutation = {
+  id: 'createResearchReferenceMutation' as const,
+  op: 'createResearchReference',
+  query: `mutation createResearchReference($input: CreateResearchReferenceInput!) {
+  createResearchReference(input: $input) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const updateResearchReferenceMutation = {
+  id: 'updateResearchReferenceMutation' as const,
+  op: 'updateResearchReference',
+  query: `mutation updateResearchReference($input: UpdateResearchReferenceInput!) {
+  updateResearchReference(input: $input) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteResearchReferenceMutation = {
+  id: 'deleteResearchReferenceMutation' as const,
+  op: 'deleteResearchReference',
+  query: `mutation deleteResearchReference($workspaceId: String!, $id: String!) {
+  deleteResearchReference(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const importResearchReferenceByDoiMutation = {
+  id: 'importResearchReferenceByDoiMutation' as const,
+  op: 'importResearchReferenceByDoi',
+  query: `mutation importResearchReferenceByDoi($workspaceId: String!, $doi: String!, $projectId: String, $citationStyle: CitationStyleType) {
+  importResearchReferenceByDoi(
+    workspaceId: $workspaceId
+    doi: $doi
+    projectId: $projectId
+    citationStyle: $citationStyle
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const importResearchReferencesBibtexMutation = {
+  id: 'importResearchReferencesBibtexMutation' as const,
+  op: 'importResearchReferencesBibtex',
+  query: `mutation importResearchReferencesBibtex($workspaceId: String!, $bibtex: String!, $projectId: String) {
+  importResearchReferencesBibtex(
+    workspaceId: $workspaceId
+    bibtex: $bibtex
+    projectId: $projectId
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const importResearchReferencesRisMutation = {
+  id: 'importResearchReferencesRisMutation' as const,
+  op: 'importResearchReferencesRis',
+  query: `mutation importResearchReferencesRis($workspaceId: String!, $ris: String!, $projectId: String) {
+  importResearchReferencesRis(
+    workspaceId: $workspaceId
+    ris: $ris
+    projectId: $projectId
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const auditResearchReferencesQuery = {
+  id: 'auditResearchReferencesQuery' as const,
+  op: 'auditResearchReferences',
+  query: `query auditResearchReferences($workspaceId: String!, $projectId: String) {
+  auditResearchReferences(workspaceId: $workspaceId, projectId: $projectId) {
+    duplicateGroups
+    missingMetadata
+    totalReferences
+  }
+}`,
+};
+
+export const formatDocumentCitationsMutation = {
+  id: 'formatDocumentCitationsMutation' as const,
+  op: 'formatDocumentCitations',
+  query: `mutation formatDocumentCitations($workspaceId: String!, $text: String!, $style: CitationStyleType, $projectId: String) {
+  formatDocumentCitations(
+    workspaceId: $workspaceId
+    text: $text
+    style: $style
+    projectId: $projectId
+  ) {
+    style
+    renumberedText
+    citedOrder
+    formattedBibliography
+    bibliographyText
+    missingCitationKeys
+    uncitedReferences
+  }
+}`,
+};
+
+export const listLiteratureReviewEntriesQuery = {
+  id: 'listLiteratureReviewEntriesQuery' as const,
+  op: 'listLiteratureReviewEntries',
+  query: `query listLiteratureReviewEntries($workspaceId: String!, $projectId: String) {
+  literatureReviewEntries(workspaceId: $workspaceId, projectId: $projectId) {
+    id
+    workspaceId
+    projectId
+    paperId
+    objective
+    methodology
+    findings
+    limitations
+    futureScope
+    userNotes
+    aiExtracted
+    paperTitle
+    paperYear
+    paperAuthors
+    paperVenue
+    paperDoi
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const upsertLiteratureReviewEntryMutation = {
+  id: 'upsertLiteratureReviewEntryMutation' as const,
+  op: 'upsertLiteratureReviewEntry',
+  query: `mutation upsertLiteratureReviewEntry($input: UpsertLiteratureReviewEntryInput!) {
+  upsertLiteratureReviewEntry(input: $input) {
+    id
+    workspaceId
+    projectId
+    paperId
+    objective
+    methodology
+    findings
+    limitations
+    futureScope
+    userNotes
+    aiExtracted
+    paperTitle
+    paperYear
+    paperAuthors
+    paperVenue
+    paperDoi
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteLiteratureReviewEntryMutation = {
+  id: 'deleteLiteratureReviewEntryMutation' as const,
+  op: 'deleteLiteratureReviewEntry',
+  query: `mutation deleteLiteratureReviewEntry($workspaceId: String!, $id: String!) {
+  deleteLiteratureReviewEntry(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const extractPaperToLiteratureReviewMutation = {
+  id: 'extractPaperToLiteratureReviewMutation' as const,
+  op: 'extractPaperToLiteratureReview',
+  query: `mutation extractPaperToLiteratureReview($workspaceId: String!, $projectId: String!, $paperId: String!) {
+  extractPaperToLiteratureReview(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    paperId: $paperId
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    objective
+    methodology
+    findings
+    limitations
+    futureScope
+    userNotes
+    aiExtracted
+    paperTitle
+    paperYear
+    paperAuthors
+    paperVenue
+    paperDoi
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const synthesizeLiteratureReviewMutation = {
+  id: 'synthesizeLiteratureReviewMutation' as const,
+  op: 'synthesizeLiteratureReview',
+  query: `mutation synthesizeLiteratureReview($workspaceId: String!, $projectId: String!, $entryIds: [String!], $topic: String) {
+  synthesizeLiteratureReview(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    entryIds: $entryIds
+    topic: $topic
+  ) {
+    similarities
+    differences
+    researchGaps
+    outline
+    draftMarkdown
+    sourceCount
+  }
+}`,
+};
+
+export const analyzeResearchPaperMutation = {
+  id: 'analyzeResearchPaperMutation' as const,
+  op: 'analyzeResearchPaper',
+  query: `mutation analyzeResearchPaper($workspaceId: String!, $paperId: String!) {
+  analyzeResearchPaper(workspaceId: $workspaceId, paperId: $paperId) {
+    paperId
+    title
+    analysis
+    verifiedSources
+    aiSuggestions
+    modelId
+  }
+}`,
+};
+
+export const askResearchAiMutation = {
+  id: 'askResearchAiMutation' as const,
+  op: 'askResearchAi',
+  query: `mutation askResearchAi($input: AskResearchAiInput!) {
+  askResearchAi(input: $input) {
+    mode
+    answer
+    verifiedSources
+    aiSuggestions
+    paperAnalysis
+    citationRecommendations
+    modelId
+  }
+}`,
+};
+
+export const listResearchTasksQuery = {
+  id: 'listResearchTasksQuery' as const,
+  op: 'listResearchTasks',
+  query: `query listResearchTasks($workspaceId: String!, $projectId: String, $status: ResearchTaskStatus) {
+  researchTasks(workspaceId: $workspaceId, projectId: $projectId, status: $status) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const createResearchTaskMutation = {
+  id: 'createResearchTaskMutation' as const,
+  op: 'createResearchTask',
+  query: `mutation createResearchTask($input: CreateResearchTaskInput!) {
+  createResearchTask(input: $input) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const updateResearchTaskMutation = {
+  id: 'updateResearchTaskMutation' as const,
+  op: 'updateResearchTask',
+  query: `mutation updateResearchTask($input: UpdateResearchTaskInput!) {
+  updateResearchTask(input: $input) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const deleteResearchTaskMutation = {
+  id: 'deleteResearchTaskMutation' as const,
+  op: 'deleteResearchTask',
+  query: `mutation deleteResearchTask($workspaceId: String!, $id: String!) {
+  deleteResearchTask(workspaceId: $workspaceId, id: $id)
+}`,
+};
+
+export const suggestResearchTasksMutation = {
+  id: 'suggestResearchTasksMutation' as const,
+  op: 'suggestResearchTasks',
+  query: `mutation suggestResearchTasks($workspaceId: String!, $projectId: String!) {
+  suggestResearchTasks(workspaceId: $workspaceId, projectId: $projectId) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}`,
+};
+
+export const researchGapAnalysisAndRecommendationsQuery = {
+  id: 'researchGapAnalysisAndRecommendationsQuery' as const,
+  op: 'researchGapAnalysisAndRecommendations',
+  query: `query researchGapAnalysisAndRecommendations($workspaceId: String!, $projectId: String, $topicQuery: String) {
+  researchGapAnalysisAndRecommendations(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    topicQuery: $topicQuery
+  ) {
+    gaps
+    underexploredThemes
+    recommendations
+  }
+}`,
+};
+
 export const resumeSubscriptionMutation = {
   id: 'resumeSubscriptionMutation' as const,
   op: 'resumeSubscription',

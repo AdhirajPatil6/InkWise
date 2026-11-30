@@ -364,13 +364,15 @@ export const ModalInner = forwardRef<HTMLDivElement, ModalProps>(
                   </VisuallyHidden.Root>
                 )}
                 {description ? (
-                  <Dialog.Description
-                    className={clsx(
-                      styles.modalDescription,
-                      descriptionClassName
-                    )}
-                  >
-                    {description}
+                  <Dialog.Description asChild>
+                    <div
+                      className={clsx(
+                        styles.modalDescription,
+                        descriptionClassName
+                      )}
+                    >
+                      {description}
+                    </div>
                   </Dialog.Description>
                 ) : null}
 

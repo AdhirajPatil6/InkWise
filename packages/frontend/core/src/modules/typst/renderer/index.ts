@@ -14,6 +14,11 @@ class TypstRenderer extends WorkerOpRenderer<TypstOps> {
     await this.init();
     return this.call('render', request);
   }
+
+  async renderPdf(request: TypstRenderRequest) {
+    await this.init();
+    return this.call('renderPdf', request);
+  }
 }
 
 let sharedTypstRenderer: TypstRenderer | null = null;
@@ -28,6 +33,7 @@ export function getTypstRenderer() {
 export type {
   TypstOps,
   TypstRenderOptions,
+  TypstRenderPdfResult,
   TypstRenderRequest,
   TypstRenderResult,
 } from './types';

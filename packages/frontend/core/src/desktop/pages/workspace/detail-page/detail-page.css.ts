@@ -47,6 +47,136 @@ export const affineDocViewport = style({
   },
 });
 
+globalStyle(
+  `${affineDocViewport}[data-academic-format] affine-note affine-paragraph`,
+  {
+    fontFamily: 'var(--inkwise-font-family, inherit)',
+    fontSize: 'var(--inkwise-font-size, inherit)',
+    fontWeight: 'var(--inkwise-font-weight, inherit)',
+    lineHeight: 'var(--inkwise-line-height, inherit)',
+    letterSpacing: 'var(--inkwise-letter-spacing, normal)',
+    marginTop: 'var(--inkwise-para-space-before, 0)',
+    marginBottom: 'var(--inkwise-para-space-after, 0)',
+    breakInside: 'var(--inkwise-para-break-inside, auto)' as any,
+    orphans: 3,
+    widows: 3,
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-academic-format] affine-note affine-paragraph .affine-paragraph-rich-text-wrapper`,
+  {
+    textAlign: 'var(--inkwise-para-align, left)' as any,
+    textIndent: 'var(--inkwise-para-indent, 0)',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-academic-format] affine-note affine-paragraph:has(.h1, .h2, .h3, .h4) .affine-paragraph-rich-text-wrapper`,
+  {
+    textIndent: '0',
+    breakAfter: 'var(--inkwise-break-after-heading, avoid)' as any,
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-academic-format^="ieee"] affine-note affine-paragraph:has(.h1) .affine-paragraph-rich-text-wrapper`,
+  {
+    textAlign: 'center',
+    fontVariant: 'small-caps',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-academic-format^="apa"] affine-note affine-paragraph:has(.h1) .affine-paragraph-rich-text-wrapper`,
+  {
+    textAlign: 'center',
+    fontWeight: 700,
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"]`,
+  {
+    vars: {
+      '--affine-editor-width': '1060px',
+      '--affine-editor-side-padding': '40px',
+    },
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] .affine-page-root-block-container`,
+  {
+    maxWidth: 'var(--inkwise-page-width, 1060px)',
+    height: 'auto',
+    minHeight: '100%',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] doc-title`,
+  {
+    textAlign: 'center',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note`,
+  {
+    display: 'block',
+    width: '100%',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container`,
+  {
+    display: 'block',
+    columnCount: 'var(--inkwise-columns, 2)' as any,
+    columnGap: 'var(--inkwise-column-gap, 34px)',
+    columnRule: '1px solid rgba(148, 163, 184, 0.25)',
+    columnFill: 'balance',
+    width: '100%',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > *`,
+  {
+    minWidth: 0,
+    breakInside: 'auto',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-paragraph:has(.h1, .h2, .h3, .h4), ${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-latex, ${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-image, ${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-code, ${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-table, ${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-divider`,
+  {
+    breakInside: 'avoid',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container > affine-paragraph:has(.h1, .h2, .h3, .h4)`,
+  {
+    breakAfter: 'avoid',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note affine-paragraph .affine-paragraph-rich-text-wrapper`,
+  {
+    textAlign: 'justify',
+  }
+);
+
+globalStyle(
+  `${affineDocViewport}[data-ieee-two-col="true"] affine-note affine-paragraph :is(.h1, .h2, .h3, .h4)`,
+  {
+    textAlign: 'left',
+  }
+);
+
 export const pageModeViewportContentBox = style({});
 globalStyle(
   `${pageModeViewportContentBox} >:first-child:has(>[data-affine-editor-container])`,

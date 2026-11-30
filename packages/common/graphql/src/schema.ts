@@ -337,6 +337,24 @@ export interface AppConfigValidateResult {
   value: Scalars['JSON']['output'];
 }
 
+export interface ApplyFormatAsIeeeInput {
+  documentId: Scalars['String']['input'];
+  structuredContent: Scalars['JSON']['input'];
+  templateType?: InputMaybe<ResearchTemplateType>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface AskResearchAiInput {
+  documentId?: InputMaybe<Scalars['String']['input']>;
+  mode: Scalars['String']['input'];
+  paperId?: InputMaybe<Scalars['String']['input']>;
+  paperIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  prompt: Scalars['String']['input'];
+  selectedText?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface AudioSliceManifestItemInput {
   byteSize?: InputMaybe<Scalars['Int']['input']>;
   durationSec: Scalars['Float']['input'];
@@ -507,6 +525,13 @@ export interface ChatMessage {
   params: Maybe<Scalars['JSON']['output']>;
   role: Scalars['String']['output'];
   streamObjects: Maybe<Array<StreamObject>>;
+}
+
+export enum CitationStyleType {
+  apa = 'apa',
+  chicago = 'chicago',
+  ieee = 'ieee',
+  mla = 'mla',
 }
 
 /** Comment change action */
@@ -949,6 +974,80 @@ export interface CreateMcpCredentialInput {
   accessMode?: McpAccessMode;
   expirationDays?: Scalars['Int']['input'];
   name: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface CreateResearchDocumentInput {
+  citationStyle?: InputMaybe<CitationStyleType>;
+  docId?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  structuredContent?: InputMaybe<Scalars['JSON']['input']>;
+  templateType?: InputMaybe<ResearchTemplateType>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface CreateResearchPaperAnnotationInput {
+  color?: InputMaybe<Scalars['String']['input']>;
+  commentText?: InputMaybe<Scalars['String']['input']>;
+  linkedNoteDocId?: InputMaybe<Scalars['String']['input']>;
+  pageNumber: Scalars['Int']['input'];
+  paperId: Scalars['String']['input'];
+  rects?: InputMaybe<Scalars['JSON']['input']>;
+  selectedText?: InputMaybe<Scalars['String']['input']>;
+  type: ResearchAnnotationType;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface CreateResearchPaperInput {
+  abstract?: InputMaybe<Scalars['String']['input']>;
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  doi?: InputMaybe<Scalars['String']['input']>;
+  keywords?: InputMaybe<Array<Scalars['String']['input']>>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  publication?: InputMaybe<Scalars['String']['input']>;
+  publicationUrl?: InputMaybe<Scalars['String']['input']>;
+  publicationYear?: InputMaybe<Scalars['Int']['input']>;
+  readingStatus?: InputMaybe<ResearchReadingStatus>;
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+  title: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface CreateResearchProjectInput {
+  description?: InputMaybe<Scalars['String']['input']>;
+  objectives?: InputMaybe<Array<Scalars['String']['input']>>;
+  researchQuestions?: InputMaybe<Array<Scalars['String']['input']>>;
+  timeline?: InputMaybe<Scalars['JSON']['input']>;
+  title: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface CreateResearchReferenceInput {
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
+  bibtex?: InputMaybe<Scalars['String']['input']>;
+  citationMetadata?: InputMaybe<Scalars['JSON']['input']>;
+  citationStyle?: InputMaybe<CitationStyleType>;
+  citeKey?: InputMaybe<Scalars['String']['input']>;
+  doi?: InputMaybe<Scalars['String']['input']>;
+  paperId?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  publication?: InputMaybe<Scalars['String']['input']>;
+  publicationYear?: InputMaybe<Scalars['Int']['input']>;
+  title: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface CreateResearchTaskInput {
+  category?: InputMaybe<ResearchTaskCategory>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  dueDate?: InputMaybe<Scalars['DateTime']['input']>;
+  milestone?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<ResearchTaskPriority>;
+  projectId: Scalars['String']['input'];
+  status?: InputMaybe<ResearchTaskStatus>;
+  title: Scalars['String']['input'];
   workspaceId: Scalars['String']['input'];
 }
 
@@ -1415,6 +1514,36 @@ export interface ForkChatSessionInput {
   workspaceId: Scalars['String']['input'];
 }
 
+export interface FormatAsIeeePreviewObjectType {
+  __typename?: 'FormatAsIeeePreviewObjectType';
+  ambiguousSegments: Scalars['JSON']['output'];
+  latexPreview: Scalars['String']['output'];
+  missingFields: Array<Scalars['String']['output']>;
+  missingSections: Array<Scalars['String']['output']>;
+  requiresConfirmation: Scalars['Boolean']['output'];
+  structuredContent: Scalars['JSON']['output'];
+  typstSource: Scalars['String']['output'];
+  warnings: Array<Scalars['String']['output']>;
+}
+
+export interface FormattedDocumentCitationsObjectType {
+  __typename?: 'FormattedDocumentCitationsObjectType';
+  bibliographyText: Scalars['String']['output'];
+  citedOrder: Scalars['JSON']['output'];
+  formattedBibliography: Array<Scalars['String']['output']>;
+  missingCitationKeys: Array<Scalars['String']['output']>;
+  renumberedText: Scalars['String']['output'];
+  style: CitationStyleType;
+  uncitedReferences: Scalars['JSON']['output'];
+}
+
+export interface GapAnalysisRecommendationsObjectType {
+  __typename?: 'GapAnalysisRecommendationsObjectType';
+  gaps: Array<Scalars['String']['output']>;
+  recommendations: Scalars['JSON']['output'];
+  underexploredThemes: Array<Scalars['String']['output']>;
+}
+
 export interface GrantDocUserRolesInput {
   docId: Scalars['String']['input'];
   role: DocRole;
@@ -1732,6 +1861,38 @@ export interface ListedBlob {
   size: Scalars['Int']['output'];
 }
 
+export interface LiteratureReviewEntryObjectType {
+  __typename?: 'LiteratureReviewEntryObjectType';
+  aiExtracted: Scalars['Boolean']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  findings: Maybe<Scalars['String']['output']>;
+  futureScope: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  limitations: Maybe<Scalars['String']['output']>;
+  methodology: Maybe<Scalars['String']['output']>;
+  objective: Maybe<Scalars['String']['output']>;
+  paperAuthors: Maybe<Scalars['JSON']['output']>;
+  paperDoi: Maybe<Scalars['String']['output']>;
+  paperId: Scalars['String']['output'];
+  paperTitle: Maybe<Scalars['String']['output']>;
+  paperVenue: Maybe<Scalars['String']['output']>;
+  paperYear: Maybe<Scalars['Int']['output']>;
+  projectId: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  userNotes: Maybe<Scalars['String']['output']>;
+  workspaceId: Scalars['String']['output'];
+}
+
+export interface LiteratureReviewSynthesisObjectType {
+  __typename?: 'LiteratureReviewSynthesisObjectType';
+  differences: Array<Scalars['String']['output']>;
+  draftMarkdown: Scalars['String']['output'];
+  outline: Array<Scalars['String']['output']>;
+  researchGaps: Array<Scalars['String']['output']>;
+  similarities: Array<Scalars['String']['output']>;
+  sourceCount: Scalars['Int']['output'];
+}
+
 export interface ManageUserInput {
   /** User email */
   email?: InputMaybe<Scalars['String']['input']>;
@@ -1853,7 +2014,10 @@ export interface Mutation {
   addWorkspaceEmbeddingFiles: CopilotWorkspaceFile;
   /** Update workspace flags for admin */
   adminUpdateWorkspace: Maybe<AdminWorkspace>;
+  analyzeResearchPaper: PaperAnalysisResultObjectType;
+  applyFormatAsIeee: ResearchDocumentObjectType;
   approveMember: Scalars['Boolean']['output'];
+  askResearchAi: ResearchAiAssistantResponseObjectType;
   /** Ban an user */
   banUser: UserType;
   cancelSubscription: SubscriptionType;
@@ -1885,6 +2049,12 @@ export interface Mutation {
   createInviteLink: InviteLink;
   createMcpCredential: RevealedMcpCredentialType;
   createReply: ReplyObjectType;
+  createResearchDocument: ResearchDocumentObjectType;
+  createResearchPaper: ResearchPaperObjectType;
+  createResearchPaperAnnotation: ResearchPaperAnnotationObjectType;
+  createResearchProject: ResearchProjectObjectType;
+  createResearchReference: ResearchReferenceObjectType;
+  createResearchTask: ResearchTaskObjectType;
   createSelfhostWorkspaceCustomerPortal: Scalars['String']['output'];
   /** Create a new user */
   createUser: UserType;
@@ -1897,20 +2067,35 @@ export interface Mutation {
   deleteBlob: Scalars['Boolean']['output'];
   /** Delete a comment */
   deleteComment: Scalars['Boolean']['output'];
+  deleteLiteratureReviewEntry: Scalars['Boolean']['output'];
   /** Delete a reply */
   deleteReply: Scalars['Boolean']['output'];
+  deleteResearchDocument: Scalars['Boolean']['output'];
+  deleteResearchPaper: Scalars['Boolean']['output'];
+  deleteResearchPaperAnnotation: Scalars['Boolean']['output'];
+  deleteResearchProject: Scalars['Boolean']['output'];
+  deleteResearchReference: Scalars['Boolean']['output'];
+  deleteResearchTask: Scalars['Boolean']['output'];
   /** Delete a user account */
   deleteUser: DeleteAccount;
   deleteWorkspace: Scalars['Boolean']['output'];
   deleteWorkspaceByokConfig: Scalars['Boolean']['output'];
+  enableResearchWorkspace: ResearchWorkspaceProfileObjectType;
   /** Reenable an banned user */
   enableUser: UserType;
+  extractPaperToLiteratureReview: LiteratureReviewEntryObjectType;
   /** Create a chat session */
   forkCopilotSession: Scalars['String']['output'];
+  formatDocumentCitations: FormattedDocumentCitationsObjectType;
   generateLicenseKey: Scalars['String']['output'];
   grantCommercialEntitlement: Scalars['Boolean']['output'];
   grantDocUserRoles: Scalars['Boolean']['output'];
   grantMember: Scalars['Boolean']['output'];
+  importResearchPaperByDoi: ResearchPaperObjectType;
+  importResearchPaperByUrl: ResearchPaperObjectType;
+  importResearchReferenceByDoi: ResearchReferenceObjectType;
+  importResearchReferencesBibtex: Array<ResearchReferenceObjectType>;
+  importResearchReferencesRis: Array<ResearchReferenceObjectType>;
   /** import users */
   importUsers: Array<UserImportResultType>;
   installLicense: License;
@@ -1918,8 +2103,10 @@ export interface Mutation {
   leaveWorkspace: Scalars['Boolean']['output'];
   linkCalDAVAccount: CalendarAccountObjectType;
   linkCalendarAccount: Scalars['String']['output'];
+  markResearchPaperOpened: ResearchPaperObjectType;
   /** mention user in a doc */
   mentionUser: Scalars['ID']['output'];
+  previewFormatAsIeee: FormatAsIeeePreviewObjectType;
   previewLicense: AdminLicensePreview;
   publishDoc: DocType;
   /** queue workspace doc embedding */
@@ -1968,7 +2155,10 @@ export interface Mutation {
   setBlob: Scalars['String']['output'];
   settleTranscriptTask: Maybe<TranscriptionResultType>;
   submitTranscriptTask: Maybe<TranscriptionResultType>;
+  suggestResearchTasks: Array<ResearchTaskObjectType>;
+  synthesizeLiteratureReview: LiteratureReviewSynthesisObjectType;
   testWorkspaceByokConfig: TestWorkspaceByokConfigResultType;
+  undoResearchDocumentFormatting: ResearchDocumentObjectType;
   unlinkCalendarAccount: Scalars['Boolean']['output'];
   /** update app configuration */
   updateAppConfig: Scalars['JSONObject']['output'];
@@ -1982,6 +2172,12 @@ export interface Mutation {
   updateProfile: UserType;
   /** Update a reply content */
   updateReply: Scalars['Boolean']['output'];
+  updateResearchDocument: ResearchDocumentObjectType;
+  updateResearchPaper: ResearchPaperObjectType;
+  updateResearchPaperAnnotation: ResearchPaperAnnotationObjectType;
+  updateResearchProject: ResearchProjectObjectType;
+  updateResearchReference: ResearchReferenceObjectType;
+  updateResearchTask: ResearchTaskObjectType;
   /** Update user settings */
   updateSettings: Scalars['Boolean']['output'];
   updateSubscriptionRecurring: SubscriptionType;
@@ -1998,6 +2194,7 @@ export interface Mutation {
   uploadAvatar: UserType;
   /** Upload a comment attachment and return the access url */
   uploadCommentAttachment: Scalars['String']['output'];
+  upsertLiteratureReviewEntry: LiteratureReviewEntryObjectType;
   upsertWorkspaceByokConfig: WorkspaceByokKeyConfigType;
   verifyEmail: Scalars['Boolean']['output'];
 }
@@ -2045,9 +2242,22 @@ export interface MutationAdminUpdateWorkspaceArgs {
   input: AdminUpdateWorkspaceInput;
 }
 
+export interface MutationAnalyzeResearchPaperArgs {
+  paperId: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationApplyFormatAsIeeeArgs {
+  input: ApplyFormatAsIeeeInput;
+}
+
 export interface MutationApproveMemberArgs {
   userId: Scalars['String']['input'];
   workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationAskResearchAiArgs {
+  input: AskResearchAiInput;
 }
 
 export interface MutationBanUserArgs {
@@ -2137,6 +2347,30 @@ export interface MutationCreateReplyArgs {
   input: ReplyCreateInput;
 }
 
+export interface MutationCreateResearchDocumentArgs {
+  input: CreateResearchDocumentInput;
+}
+
+export interface MutationCreateResearchPaperArgs {
+  input: CreateResearchPaperInput;
+}
+
+export interface MutationCreateResearchPaperAnnotationArgs {
+  input: CreateResearchPaperAnnotationInput;
+}
+
+export interface MutationCreateResearchProjectArgs {
+  input: CreateResearchProjectInput;
+}
+
+export interface MutationCreateResearchReferenceArgs {
+  input: CreateResearchReferenceInput;
+}
+
+export interface MutationCreateResearchTaskArgs {
+  input: CreateResearchTaskInput;
+}
+
 export interface MutationCreateSelfhostWorkspaceCustomerPortalArgs {
   workspaceId: Scalars['String']['input'];
 }
@@ -2172,8 +2406,43 @@ export interface MutationDeleteCommentArgs {
   id: Scalars['String']['input'];
 }
 
+export interface MutationDeleteLiteratureReviewEntryArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface MutationDeleteReplyArgs {
   id: Scalars['String']['input'];
+}
+
+export interface MutationDeleteResearchDocumentArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationDeleteResearchPaperArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationDeleteResearchPaperAnnotationArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationDeleteResearchProjectArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationDeleteResearchReferenceArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationDeleteResearchTaskArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface MutationDeleteUserArgs {
@@ -2189,12 +2458,31 @@ export interface MutationDeleteWorkspaceByokConfigArgs {
   workspaceId: Scalars['String']['input'];
 }
 
+export interface MutationEnableResearchWorkspaceArgs {
+  kind?: InputMaybe<Scalars['String']['input']>;
+  settings?: InputMaybe<Scalars['JSON']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface MutationEnableUserArgs {
   id: Scalars['String']['input'];
 }
 
+export interface MutationExtractPaperToLiteratureReviewArgs {
+  paperId: Scalars['String']['input'];
+  projectId: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface MutationForkCopilotSessionArgs {
   options: ForkChatSessionInput;
+}
+
+export interface MutationFormatDocumentCitationsArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  style?: InputMaybe<CitationStyleType>;
+  text: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface MutationGenerateLicenseKeyArgs {
@@ -2215,6 +2503,41 @@ export interface MutationGrantDocUserRolesArgs {
 export interface MutationGrantMemberArgs {
   permission: Permission;
   userId: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationImportResearchPaperByDoiArgs {
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  doi: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationImportResearchPaperByUrlArgs {
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+  url: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationImportResearchReferenceByDoiArgs {
+  citationStyle?: InputMaybe<CitationStyleType>;
+  doi: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationImportResearchReferencesBibtexArgs {
+  bibtex: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationImportResearchReferencesRisArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  ris: Scalars['String']['input'];
   workspaceId: Scalars['String']['input'];
 }
 
@@ -2246,8 +2569,19 @@ export interface MutationLinkCalendarAccountArgs {
   input: LinkCalendarAccountInput;
 }
 
+export interface MutationMarkResearchPaperOpenedArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface MutationMentionUserArgs {
   input: MentionInput;
+}
+
+export interface MutationPreviewFormatAsIeeeArgs {
+  rawText: Scalars['String']['input'];
+  templateType?: InputMaybe<ResearchTemplateType>;
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface MutationPreviewLicenseArgs {
@@ -2407,8 +2741,25 @@ export interface MutationSubmitTranscriptTaskArgs {
   workspaceId: Scalars['String']['input'];
 }
 
+export interface MutationSuggestResearchTasksArgs {
+  projectId: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationSynthesizeLiteratureReviewArgs {
+  entryIds?: InputMaybe<Array<Scalars['String']['input']>>;
+  projectId: Scalars['String']['input'];
+  topic?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface MutationTestWorkspaceByokConfigArgs {
   input: TestWorkspaceByokConfigInput;
+}
+
+export interface MutationUndoResearchDocumentFormattingArgs {
+  documentId: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface MutationUnlinkCalendarAccountArgs {
@@ -2446,6 +2797,30 @@ export interface MutationUpdateProfileArgs {
 
 export interface MutationUpdateReplyArgs {
   input: ReplyUpdateInput;
+}
+
+export interface MutationUpdateResearchDocumentArgs {
+  input: UpdateResearchDocumentInput;
+}
+
+export interface MutationUpdateResearchPaperArgs {
+  input: UpdateResearchPaperInput;
+}
+
+export interface MutationUpdateResearchPaperAnnotationArgs {
+  input: UpdateResearchPaperAnnotationInput;
+}
+
+export interface MutationUpdateResearchProjectArgs {
+  input: UpdateResearchProjectInput;
+}
+
+export interface MutationUpdateResearchReferenceArgs {
+  input: UpdateResearchReferenceInput;
+}
+
+export interface MutationUpdateResearchTaskArgs {
+  input: UpdateResearchTaskInput;
 }
 
 export interface MutationUpdateSettingsArgs {
@@ -2491,6 +2866,10 @@ export interface MutationUploadCommentAttachmentArgs {
   attachment: Scalars['Upload']['input'];
   docId: Scalars['String']['input'];
   workspaceId: Scalars['String']['input'];
+}
+
+export interface MutationUpsertLiteratureReviewEntryArgs {
+  input: UpsertLiteratureReviewEntryInput;
 }
 
 export interface MutationUpsertWorkspaceByokConfigArgs {
@@ -2678,6 +3057,16 @@ export interface PaginationInput {
   offset?: InputMaybe<Scalars['Int']['input']>;
 }
 
+export interface PaperAnalysisResultObjectType {
+  __typename?: 'PaperAnalysisResultObjectType';
+  aiSuggestions: Array<Scalars['String']['output']>;
+  analysis: Scalars['JSON']['output'];
+  modelId: Scalars['String']['output'];
+  paperId: Scalars['String']['output'];
+  title: Scalars['String']['output'];
+  verifiedSources: Scalars['JSON']['output'];
+}
+
 export interface PasswordLimitsType {
   __typename?: 'PasswordLimitsType';
   maxLength: Scalars['Int']['output'];
@@ -2721,12 +3110,14 @@ export interface Query {
   adminWorkspacesCount: Scalars['Int']['output'];
   /** get the whole app configuration */
   appConfig: Scalars['JSONObject']['output'];
+  auditResearchReferences: ReferenceAuditObjectType;
   authSigningKeys: Array<AuthSigningKeyType>;
   /** Get current user */
   currentUser: Maybe<UserType>;
   error: ErrorDataUnion;
   /** get workspace invitation info */
   getInviteInfo: InvitationType;
+  literatureReviewEntries: Array<LiteratureReviewEntryObjectType>;
   mcpCredentialReadWriteAvailable: Scalars['Boolean']['output'];
   mcpCredentials: Array<McpCredentialType>;
   prices: Array<SubscriptionPrice>;
@@ -2737,6 +3128,18 @@ export interface Query {
    * @deprecated Use realtime subscription "workspace.embedding.progress.changed" instead.
    */
   queryWorkspaceEmbeddingStatus: ContextWorkspaceEmbeddingStatus;
+  researchDashboard: ResearchDashboardSummaryObjectType;
+  researchDocument: ResearchDocumentObjectType;
+  researchDocuments: Array<ResearchDocumentObjectType>;
+  researchGapAnalysisAndRecommendations: GapAnalysisRecommendationsObjectType;
+  researchPaper: ResearchPaperObjectType;
+  researchPaperAnnotations: Array<ResearchPaperAnnotationObjectType>;
+  researchPapers: Array<ResearchPaperObjectType>;
+  researchProject: ResearchProjectObjectType;
+  researchProjects: Array<ResearchProjectObjectType>;
+  researchReferences: Array<ResearchReferenceObjectType>;
+  researchTasks: Array<ResearchTaskObjectType>;
+  researchWorkspaceProfile: Maybe<ResearchWorkspaceProfileObjectType>;
   /** server config */
   serverConfig: ServerConfigType;
   /** Get user by email */
@@ -2787,12 +3190,22 @@ export interface QueryAdminWorkspacesCountArgs {
   filter: ListWorkspaceInput;
 }
 
+export interface QueryAuditResearchReferencesArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface QueryErrorArgs {
   name: ErrorNames;
 }
 
 export interface QueryGetInviteInfoArgs {
   inviteId: Scalars['String']['input'];
+}
+
+export interface QueryLiteratureReviewEntriesArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface QueryMcpCredentialsArgs {
@@ -2804,6 +3217,67 @@ export interface QueryPublicUserByIdArgs {
 }
 
 export interface QueryQueryWorkspaceEmbeddingStatusArgs {
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchDashboardArgs {
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchDocumentArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchDocumentsArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchGapAnalysisAndRecommendationsArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  topicQuery?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchPaperArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchPaperAnnotationsArgs {
+  paperId: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchPapersArgs {
+  filter?: InputMaybe<ResearchPaperFilterInput>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchProjectArgs {
+  id: Scalars['String']['input'];
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchProjectsArgs {
+  status?: InputMaybe<ResearchProjectStatus>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchReferencesArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  query?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchTasksArgs {
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<ResearchTaskStatus>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface QueryResearchWorkspaceProfileArgs {
   workspaceId: Scalars['String']['input'];
 }
 
@@ -2863,6 +3337,13 @@ export interface QueryChatSessionsInput {
 export interface QueryTooLongDataType {
   __typename?: 'QueryTooLongDataType';
   max: Scalars['Int']['output'];
+}
+
+export interface ReferenceAuditObjectType {
+  __typename?: 'ReferenceAuditObjectType';
+  duplicateGroups: Scalars['JSON']['output'];
+  missingMetadata: Scalars['JSON']['output'];
+  totalReferences: Scalars['Int']['output'];
 }
 
 export interface ReleaseVersionType {
@@ -2931,6 +3412,223 @@ export interface ReplyObjectType {
 export interface ReplyUpdateInput {
   content: Scalars['JSONObject']['input'];
   id: Scalars['ID']['input'];
+}
+
+export interface ResearchAiAssistantResponseObjectType {
+  __typename?: 'ResearchAiAssistantResponseObjectType';
+  aiSuggestions: Array<Scalars['String']['output']>;
+  answer: Scalars['String']['output'];
+  citationRecommendations: Maybe<Scalars['JSON']['output']>;
+  mode: Scalars['String']['output'];
+  modelId: Scalars['String']['output'];
+  paperAnalysis: Maybe<Scalars['JSON']['output']>;
+  verifiedSources: Scalars['JSON']['output'];
+}
+
+export enum ResearchAnnotationType {
+  bookmark = 'bookmark',
+  comment = 'comment',
+  highlight = 'highlight',
+}
+
+export interface ResearchDashboardSummaryObjectType {
+  __typename?: 'ResearchDashboardSummaryObjectType';
+  activeProjects: Array<ResearchProjectObjectType>;
+  completedPapers: Scalars['Int']['output'];
+  completedTasks: Scalars['Int']['output'];
+  litReviewEntriesCount: Scalars['Int']['output'];
+  pendingTasks: Array<ResearchTaskObjectType>;
+  profile: Maybe<ResearchWorkspaceProfileObjectType>;
+  recentDocuments: Array<ResearchDocumentObjectType>;
+  recentNotes: Array<ResearchRecentNoteObjectType>;
+  recentPapers: Array<ResearchPaperObjectType>;
+  recentReferences: Array<ResearchReferenceObjectType>;
+  totalPapers: Scalars['Int']['output'];
+  totalTasks: Scalars['Int']['output'];
+}
+
+export interface ResearchDocumentObjectType {
+  __typename?: 'ResearchDocumentObjectType';
+  citationStyle: CitationStyleType;
+  createdAt: Scalars['DateTime']['output'];
+  docId: Scalars['String']['output'];
+  id: Scalars['ID']['output'];
+  projectId: Maybe<Scalars['String']['output']>;
+  structuredContent: Scalars['JSON']['output'];
+  templateType: ResearchTemplateType;
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workspaceId: Scalars['String']['output'];
+}
+
+export interface ResearchPaperAnnotationObjectType {
+  __typename?: 'ResearchPaperAnnotationObjectType';
+  color: Scalars['String']['output'];
+  commentText: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  id: Scalars['ID']['output'];
+  linkedNoteDocId: Maybe<Scalars['String']['output']>;
+  pageNumber: Scalars['Int']['output'];
+  paperId: Scalars['String']['output'];
+  rects: Scalars['JSON']['output'];
+  selectedText: Maybe<Scalars['String']['output']>;
+  type: ResearchAnnotationType;
+  updatedAt: Scalars['DateTime']['output'];
+  userId: Scalars['String']['output'];
+  workspaceId: Scalars['String']['output'];
+}
+
+export interface ResearchPaperFilterInput {
+  author?: InputMaybe<Scalars['String']['input']>;
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  isFavorite?: InputMaybe<Scalars['Boolean']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  publication?: InputMaybe<Scalars['String']['input']>;
+  publicationYear?: InputMaybe<Scalars['Int']['input']>;
+  query?: InputMaybe<Scalars['String']['input']>;
+  readingStatus?: InputMaybe<ResearchReadingStatus>;
+  topic?: InputMaybe<Scalars['String']['input']>;
+}
+
+export interface ResearchPaperObjectType {
+  __typename?: 'ResearchPaperObjectType';
+  abstract: Maybe<Scalars['String']['output']>;
+  aiAnalysis: Maybe<Scalars['JSON']['output']>;
+  authors: Scalars['JSON']['output'];
+  collectionName: Maybe<Scalars['String']['output']>;
+  createdAt: Scalars['DateTime']['output'];
+  doi: Maybe<Scalars['String']['output']>;
+  extractedText: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  isFavorite: Scalars['Boolean']['output'];
+  keywords: Scalars['JSON']['output'];
+  lastOpenedAt: Maybe<Scalars['DateTime']['output']>;
+  metadata: Scalars['JSON']['output'];
+  pdfBlobKey: Maybe<Scalars['String']['output']>;
+  personalNotesDocId: Maybe<Scalars['String']['output']>;
+  projectId: Maybe<Scalars['String']['output']>;
+  publication: Maybe<Scalars['String']['output']>;
+  publicationUrl: Maybe<Scalars['String']['output']>;
+  publicationYear: Maybe<Scalars['Int']['output']>;
+  readingStatus: ResearchReadingStatus;
+  tags: Scalars['JSON']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workspaceId: Scalars['String']['output'];
+}
+
+export interface ResearchProjectObjectType {
+  __typename?: 'ResearchProjectObjectType';
+  createdAt: Scalars['DateTime']['output'];
+  createdBy: Maybe<Scalars['String']['output']>;
+  description: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  objectives: Scalars['JSON']['output'];
+  researchQuestions: Scalars['JSON']['output'];
+  status: ResearchProjectStatus;
+  timeline: Scalars['JSON']['output'];
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workspaceId: Scalars['String']['output'];
+}
+
+export enum ResearchProjectStatus {
+  active = 'active',
+  archived = 'archived',
+  completed = 'completed',
+}
+
+export enum ResearchReadingStatus {
+  completed = 'completed',
+  important = 'important',
+  reading = 'reading',
+  unread = 'unread',
+}
+
+export interface ResearchRecentNoteObjectType {
+  __typename?: 'ResearchRecentNoteObjectType';
+  docId: Scalars['String']['output'];
+  summary: Maybe<Scalars['String']['output']>;
+  title: Maybe<Scalars['String']['output']>;
+  updatedAt: Scalars['DateTime']['output'];
+}
+
+export interface ResearchReferenceObjectType {
+  __typename?: 'ResearchReferenceObjectType';
+  authors: Scalars['JSON']['output'];
+  bibtex: Maybe<Scalars['String']['output']>;
+  citationMetadata: Scalars['JSON']['output'];
+  citationStyle: CitationStyleType;
+  citeKey: Scalars['String']['output'];
+  createdAt: Scalars['DateTime']['output'];
+  doi: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  paperId: Maybe<Scalars['String']['output']>;
+  projectId: Maybe<Scalars['String']['output']>;
+  publication: Maybe<Scalars['String']['output']>;
+  publicationYear: Maybe<Scalars['Int']['output']>;
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workspaceId: Scalars['String']['output'];
+}
+
+export enum ResearchTaskCategory {
+  data_collection = 'data_collection',
+  editing = 'editing',
+  experimentation = 'experimentation',
+  literature_review = 'literature_review',
+  reading = 'reading',
+  submission = 'submission',
+  writing = 'writing',
+}
+
+export interface ResearchTaskObjectType {
+  __typename?: 'ResearchTaskObjectType';
+  aiSuggested: Scalars['Boolean']['output'];
+  category: ResearchTaskCategory;
+  createdAt: Scalars['DateTime']['output'];
+  description: Maybe<Scalars['String']['output']>;
+  dueDate: Maybe<Scalars['DateTime']['output']>;
+  id: Scalars['ID']['output'];
+  milestone: Maybe<Scalars['String']['output']>;
+  priority: ResearchTaskPriority;
+  projectId: Scalars['String']['output'];
+  status: ResearchTaskStatus;
+  title: Scalars['String']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workspaceId: Scalars['String']['output'];
+}
+
+export enum ResearchTaskPriority {
+  high = 'high',
+  low = 'low',
+  medium = 'medium',
+  urgent = 'urgent',
+}
+
+export enum ResearchTaskStatus {
+  done = 'done',
+  in_progress = 'in_progress',
+  review = 'review',
+  todo = 'todo',
+}
+
+export enum ResearchTemplateType {
+  generic_academic = 'generic_academic',
+  ieee_conference = 'ieee_conference',
+  ieee_journal = 'ieee_journal',
+  literature_review = 'literature_review',
+  research_proposal = 'research_proposal',
+  thesis_chapter = 'thesis_chapter',
+}
+
+export interface ResearchWorkspaceProfileObjectType {
+  __typename?: 'ResearchWorkspaceProfileObjectType';
+  createdAt: Scalars['DateTime']['output'];
+  kind: Scalars['String']['output'];
+  settings: Scalars['JSON']['output'];
+  updatedAt: Scalars['DateTime']['output'];
+  workspaceId: Scalars['ID']['output'];
 }
 
 export interface ResponseTooLargeErrorDataType {
@@ -3373,6 +4071,81 @@ export interface UpdateDocUserRoleInput {
   workspaceId: Scalars['String']['input'];
 }
 
+export interface UpdateResearchDocumentInput {
+  citationStyle?: InputMaybe<CitationStyleType>;
+  id: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  structuredContent?: InputMaybe<Scalars['JSON']['input']>;
+  templateType?: InputMaybe<ResearchTemplateType>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface UpdateResearchPaperAnnotationInput {
+  color?: InputMaybe<Scalars['String']['input']>;
+  commentText?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['String']['input'];
+  linkedNoteDocId?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface UpdateResearchPaperInput {
+  abstract?: InputMaybe<Scalars['String']['input']>;
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  doi?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['String']['input'];
+  isFavorite?: InputMaybe<Scalars['Boolean']['input']>;
+  keywords?: InputMaybe<Array<Scalars['String']['input']>>;
+  personalNotesDocId?: InputMaybe<Scalars['String']['input']>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  publication?: InputMaybe<Scalars['String']['input']>;
+  publicationUrl?: InputMaybe<Scalars['String']['input']>;
+  publicationYear?: InputMaybe<Scalars['Int']['input']>;
+  readingStatus?: InputMaybe<ResearchReadingStatus>;
+  tags?: InputMaybe<Array<Scalars['String']['input']>>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface UpdateResearchProjectInput {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['String']['input'];
+  objectives?: InputMaybe<Array<Scalars['String']['input']>>;
+  researchQuestions?: InputMaybe<Array<Scalars['String']['input']>>;
+  status?: InputMaybe<ResearchProjectStatus>;
+  timeline?: InputMaybe<Scalars['JSON']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface UpdateResearchReferenceInput {
+  authors?: InputMaybe<Array<Scalars['String']['input']>>;
+  bibtex?: InputMaybe<Scalars['String']['input']>;
+  citationMetadata?: InputMaybe<Scalars['JSON']['input']>;
+  citationStyle?: InputMaybe<CitationStyleType>;
+  citeKey?: InputMaybe<Scalars['String']['input']>;
+  doi?: InputMaybe<Scalars['String']['input']>;
+  id: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  publication?: InputMaybe<Scalars['String']['input']>;
+  publicationYear?: InputMaybe<Scalars['Int']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
+export interface UpdateResearchTaskInput {
+  category?: InputMaybe<ResearchTaskCategory>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  dueDate?: InputMaybe<Scalars['DateTime']['input']>;
+  id: Scalars['String']['input'];
+  milestone?: InputMaybe<Scalars['String']['input']>;
+  priority?: InputMaybe<ResearchTaskPriority>;
+  status?: InputMaybe<ResearchTaskStatus>;
+  title?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
+}
+
 export interface UpdateUserInput {
   /** User name */
   name?: InputMaybe<Scalars['String']['input']>;
@@ -3404,6 +4177,18 @@ export interface UpdateWorkspaceInput {
   id: Scalars['ID']['input'];
   /** is Public workspace */
   public?: InputMaybe<Scalars['Boolean']['input']>;
+}
+
+export interface UpsertLiteratureReviewEntryInput {
+  findings?: InputMaybe<Scalars['String']['input']>;
+  futureScope?: InputMaybe<Scalars['String']['input']>;
+  limitations?: InputMaybe<Scalars['String']['input']>;
+  methodology?: InputMaybe<Scalars['String']['input']>;
+  objective?: InputMaybe<Scalars['String']['input']>;
+  paperId: Scalars['String']['input'];
+  projectId: Scalars['String']['input'];
+  userNotes?: InputMaybe<Scalars['String']['input']>;
+  workspaceId: Scalars['String']['input'];
 }
 
 export interface UpsertWorkspaceByokConfigInput {
@@ -7403,6 +8188,1251 @@ export type RemoveAvatarMutation = {
   removeAvatar: { __typename?: 'RemoveAvatar'; success: boolean };
 };
 
+export type GetResearchWorkspaceProfileQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+}>;
+
+export type GetResearchWorkspaceProfileQuery = {
+  __typename?: 'Query';
+  researchWorkspaceProfile: {
+    __typename?: 'ResearchWorkspaceProfileObjectType';
+    workspaceId: string;
+    kind: string;
+    settings: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  } | null;
+};
+
+export type EnableResearchWorkspaceMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  kind?: InputMaybe<Scalars['String']['input']>;
+  settings?: InputMaybe<Scalars['JSON']['input']>;
+}>;
+
+export type EnableResearchWorkspaceMutation = {
+  __typename?: 'Mutation';
+  enableResearchWorkspace: {
+    __typename?: 'ResearchWorkspaceProfileObjectType';
+    workspaceId: string;
+    kind: string;
+    settings: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type GetResearchDashboardQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+}>;
+
+export type GetResearchDashboardQuery = {
+  __typename?: 'Query';
+  researchDashboard: {
+    __typename?: 'ResearchDashboardSummaryObjectType';
+    totalPapers: number;
+    completedPapers: number;
+    litReviewEntriesCount: number;
+    totalTasks: number;
+    completedTasks: number;
+    profile: {
+      __typename?: 'ResearchWorkspaceProfileObjectType';
+      workspaceId: string;
+      kind: string;
+      settings: Record<string, string>;
+      createdAt: string;
+      updatedAt: string;
+    } | null;
+    activeProjects: Array<{
+      __typename?: 'ResearchProjectObjectType';
+      id: string;
+      workspaceId: string;
+      title: string;
+      description: string | null;
+      objectives: Record<string, string>;
+      researchQuestions: Record<string, string>;
+      timeline: Record<string, string>;
+      status: ResearchProjectStatus;
+      createdBy: string | null;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    recentPapers: Array<{
+      __typename?: 'ResearchPaperObjectType';
+      id: string;
+      workspaceId: string;
+      projectId: string | null;
+      collectionName: string | null;
+      title: string;
+      abstract: string | null;
+      authors: Record<string, string>;
+      publicationYear: number | null;
+      doi: string | null;
+      publication: string | null;
+      publicationUrl: string | null;
+      keywords: Record<string, string>;
+      tags: Record<string, string>;
+      pdfBlobKey: string | null;
+      metadata: Record<string, string>;
+      personalNotesDocId: string | null;
+      readingStatus: ResearchReadingStatus;
+      isFavorite: boolean;
+      aiAnalysis: Record<string, string> | null;
+      lastOpenedAt: string | null;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    pendingTasks: Array<{
+      __typename?: 'ResearchTaskObjectType';
+      id: string;
+      workspaceId: string;
+      projectId: string;
+      title: string;
+      description: string | null;
+      category: ResearchTaskCategory;
+      status: ResearchTaskStatus;
+      priority: ResearchTaskPriority;
+      milestone: string | null;
+      dueDate: string | null;
+      aiSuggested: boolean;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    recentReferences: Array<{
+      __typename?: 'ResearchReferenceObjectType';
+      id: string;
+      workspaceId: string;
+      projectId: string | null;
+      paperId: string | null;
+      citeKey: string;
+      title: string;
+      authors: Record<string, string>;
+      publicationYear: number | null;
+      publication: string | null;
+      doi: string | null;
+      bibtex: string | null;
+      citationStyle: CitationStyleType;
+      citationMetadata: Record<string, string>;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    recentDocuments: Array<{
+      __typename?: 'ResearchDocumentObjectType';
+      id: string;
+      workspaceId: string;
+      projectId: string | null;
+      docId: string;
+      title: string;
+      templateType: ResearchTemplateType;
+      citationStyle: CitationStyleType;
+      structuredContent: Record<string, string>;
+      createdAt: string;
+      updatedAt: string;
+    }>;
+    recentNotes: Array<{
+      __typename?: 'ResearchRecentNoteObjectType';
+      docId: string;
+      title: string | null;
+      summary: string | null;
+      updatedAt: string;
+    }>;
+  };
+};
+
+export type ListResearchProjectsQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  status?: InputMaybe<ResearchProjectStatus>;
+}>;
+
+export type ListResearchProjectsQuery = {
+  __typename?: 'Query';
+  researchProjects: Array<{
+    __typename?: 'ResearchProjectObjectType';
+    id: string;
+    workspaceId: string;
+    title: string;
+    description: string | null;
+    objectives: Record<string, string>;
+    researchQuestions: Record<string, string>;
+    timeline: Record<string, string>;
+    status: ResearchProjectStatus;
+    createdBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type GetResearchProjectQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type GetResearchProjectQuery = {
+  __typename?: 'Query';
+  researchProject: {
+    __typename?: 'ResearchProjectObjectType';
+    id: string;
+    workspaceId: string;
+    title: string;
+    description: string | null;
+    objectives: Record<string, string>;
+    researchQuestions: Record<string, string>;
+    timeline: Record<string, string>;
+    status: ResearchProjectStatus;
+    createdBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type CreateResearchProjectMutationVariables = Exact<{
+  input: CreateResearchProjectInput;
+}>;
+
+export type CreateResearchProjectMutation = {
+  __typename?: 'Mutation';
+  createResearchProject: {
+    __typename?: 'ResearchProjectObjectType';
+    id: string;
+    workspaceId: string;
+    title: string;
+    description: string | null;
+    objectives: Record<string, string>;
+    researchQuestions: Record<string, string>;
+    timeline: Record<string, string>;
+    status: ResearchProjectStatus;
+    createdBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UpdateResearchProjectMutationVariables = Exact<{
+  input: UpdateResearchProjectInput;
+}>;
+
+export type UpdateResearchProjectMutation = {
+  __typename?: 'Mutation';
+  updateResearchProject: {
+    __typename?: 'ResearchProjectObjectType';
+    id: string;
+    workspaceId: string;
+    title: string;
+    description: string | null;
+    objectives: Record<string, string>;
+    researchQuestions: Record<string, string>;
+    timeline: Record<string, string>;
+    status: ResearchProjectStatus;
+    createdBy: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteResearchProjectMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteResearchProjectMutation = {
+  __typename?: 'Mutation';
+  deleteResearchProject: boolean;
+};
+
+export type ListResearchPapersQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  filter?: InputMaybe<ResearchPaperFilterInput>;
+}>;
+
+export type ListResearchPapersQuery = {
+  __typename?: 'Query';
+  researchPapers: Array<{
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type GetResearchPaperQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type GetResearchPaperQuery = {
+  __typename?: 'Query';
+  researchPaper: {
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+    extractedText: string | null;
+  };
+};
+
+export type CreateResearchPaperMutationVariables = Exact<{
+  input: CreateResearchPaperInput;
+}>;
+
+export type CreateResearchPaperMutation = {
+  __typename?: 'Mutation';
+  createResearchPaper: {
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UpdateResearchPaperMutationVariables = Exact<{
+  input: UpdateResearchPaperInput;
+}>;
+
+export type UpdateResearchPaperMutation = {
+  __typename?: 'Mutation';
+  updateResearchPaper: {
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type MarkResearchPaperOpenedMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type MarkResearchPaperOpenedMutation = {
+  __typename?: 'Mutation';
+  markResearchPaperOpened: {
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteResearchPaperMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteResearchPaperMutation = {
+  __typename?: 'Mutation';
+  deleteResearchPaper: boolean;
+};
+
+export type ImportResearchPaperByDoiMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  doi: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<
+    Array<Scalars['String']['input']> | Scalars['String']['input']
+  >;
+}>;
+
+export type ImportResearchPaperByDoiMutation = {
+  __typename?: 'Mutation';
+  importResearchPaperByDoi: {
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type ImportResearchPaperByUrlMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  url: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  collectionName?: InputMaybe<Scalars['String']['input']>;
+  tags?: InputMaybe<
+    Array<Scalars['String']['input']> | Scalars['String']['input']
+  >;
+}>;
+
+export type ImportResearchPaperByUrlMutation = {
+  __typename?: 'Mutation';
+  importResearchPaperByUrl: {
+    __typename?: 'ResearchPaperObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    collectionName: string | null;
+    title: string;
+    abstract: string | null;
+    authors: Record<string, string>;
+    publicationYear: number | null;
+    doi: string | null;
+    publication: string | null;
+    publicationUrl: string | null;
+    keywords: Record<string, string>;
+    tags: Record<string, string>;
+    pdfBlobKey: string | null;
+    metadata: Record<string, string>;
+    personalNotesDocId: string | null;
+    readingStatus: ResearchReadingStatus;
+    isFavorite: boolean;
+    aiAnalysis: Record<string, string> | null;
+    lastOpenedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type ListResearchPaperAnnotationsQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  paperId: Scalars['String']['input'];
+}>;
+
+export type ListResearchPaperAnnotationsQuery = {
+  __typename?: 'Query';
+  researchPaperAnnotations: Array<{
+    __typename?: 'ResearchPaperAnnotationObjectType';
+    id: string;
+    paperId: string;
+    workspaceId: string;
+    userId: string;
+    type: ResearchAnnotationType;
+    pageNumber: number;
+    rects: Record<string, string>;
+    selectedText: string | null;
+    color: string;
+    commentText: string | null;
+    linkedNoteDocId: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type CreateResearchPaperAnnotationMutationVariables = Exact<{
+  input: CreateResearchPaperAnnotationInput;
+}>;
+
+export type CreateResearchPaperAnnotationMutation = {
+  __typename?: 'Mutation';
+  createResearchPaperAnnotation: {
+    __typename?: 'ResearchPaperAnnotationObjectType';
+    id: string;
+    paperId: string;
+    workspaceId: string;
+    userId: string;
+    type: ResearchAnnotationType;
+    pageNumber: number;
+    rects: Record<string, string>;
+    selectedText: string | null;
+    color: string;
+    commentText: string | null;
+    linkedNoteDocId: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UpdateResearchPaperAnnotationMutationVariables = Exact<{
+  input: UpdateResearchPaperAnnotationInput;
+}>;
+
+export type UpdateResearchPaperAnnotationMutation = {
+  __typename?: 'Mutation';
+  updateResearchPaperAnnotation: {
+    __typename?: 'ResearchPaperAnnotationObjectType';
+    id: string;
+    paperId: string;
+    workspaceId: string;
+    userId: string;
+    type: ResearchAnnotationType;
+    pageNumber: number;
+    rects: Record<string, string>;
+    selectedText: string | null;
+    color: string;
+    commentText: string | null;
+    linkedNoteDocId: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteResearchPaperAnnotationMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteResearchPaperAnnotationMutation = {
+  __typename?: 'Mutation';
+  deleteResearchPaperAnnotation: boolean;
+};
+
+export type ListResearchDocumentsQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type ListResearchDocumentsQuery = {
+  __typename?: 'Query';
+  researchDocuments: Array<{
+    __typename?: 'ResearchDocumentObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    docId: string;
+    title: string;
+    templateType: ResearchTemplateType;
+    citationStyle: CitationStyleType;
+    structuredContent: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type GetResearchDocumentQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type GetResearchDocumentQuery = {
+  __typename?: 'Query';
+  researchDocument: {
+    __typename?: 'ResearchDocumentObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    docId: string;
+    title: string;
+    templateType: ResearchTemplateType;
+    citationStyle: CitationStyleType;
+    structuredContent: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type CreateResearchDocumentMutationVariables = Exact<{
+  input: CreateResearchDocumentInput;
+}>;
+
+export type CreateResearchDocumentMutation = {
+  __typename?: 'Mutation';
+  createResearchDocument: {
+    __typename?: 'ResearchDocumentObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    docId: string;
+    title: string;
+    templateType: ResearchTemplateType;
+    citationStyle: CitationStyleType;
+    structuredContent: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UpdateResearchDocumentMutationVariables = Exact<{
+  input: UpdateResearchDocumentInput;
+}>;
+
+export type UpdateResearchDocumentMutation = {
+  __typename?: 'Mutation';
+  updateResearchDocument: {
+    __typename?: 'ResearchDocumentObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    docId: string;
+    title: string;
+    templateType: ResearchTemplateType;
+    citationStyle: CitationStyleType;
+    structuredContent: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteResearchDocumentMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteResearchDocumentMutation = {
+  __typename?: 'Mutation';
+  deleteResearchDocument: boolean;
+};
+
+export type PreviewFormatAsIeeeMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  rawText: Scalars['String']['input'];
+  templateType?: InputMaybe<ResearchTemplateType>;
+}>;
+
+export type PreviewFormatAsIeeeMutation = {
+  __typename?: 'Mutation';
+  previewFormatAsIeee: {
+    __typename?: 'FormatAsIeeePreviewObjectType';
+    requiresConfirmation: boolean;
+    structuredContent: Record<string, string>;
+    missingSections: Array<string>;
+    missingFields: Array<string>;
+    ambiguousSegments: Record<string, string>;
+    warnings: Array<string>;
+    typstSource: string;
+    latexPreview: string;
+  };
+};
+
+export type ApplyFormatAsIeeeMutationVariables = Exact<{
+  input: ApplyFormatAsIeeeInput;
+}>;
+
+export type ApplyFormatAsIeeeMutation = {
+  __typename?: 'Mutation';
+  applyFormatAsIeee: {
+    __typename?: 'ResearchDocumentObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    docId: string;
+    title: string;
+    templateType: ResearchTemplateType;
+    citationStyle: CitationStyleType;
+    structuredContent: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UndoResearchDocumentFormattingMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  documentId: Scalars['String']['input'];
+}>;
+
+export type UndoResearchDocumentFormattingMutation = {
+  __typename?: 'Mutation';
+  undoResearchDocumentFormatting: {
+    __typename?: 'ResearchDocumentObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    docId: string;
+    title: string;
+    templateType: ResearchTemplateType;
+    citationStyle: CitationStyleType;
+    structuredContent: Record<string, string>;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type ListResearchReferencesQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  query?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type ListResearchReferencesQuery = {
+  __typename?: 'Query';
+  researchReferences: Array<{
+    __typename?: 'ResearchReferenceObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    paperId: string | null;
+    citeKey: string;
+    title: string;
+    authors: Record<string, string>;
+    doi: string | null;
+    publicationYear: number | null;
+    publication: string | null;
+    citationMetadata: Record<string, string>;
+    citationStyle: CitationStyleType;
+    bibtex: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type CreateResearchReferenceMutationVariables = Exact<{
+  input: CreateResearchReferenceInput;
+}>;
+
+export type CreateResearchReferenceMutation = {
+  __typename?: 'Mutation';
+  createResearchReference: {
+    __typename?: 'ResearchReferenceObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    paperId: string | null;
+    citeKey: string;
+    title: string;
+    authors: Record<string, string>;
+    doi: string | null;
+    publicationYear: number | null;
+    publication: string | null;
+    citationMetadata: Record<string, string>;
+    citationStyle: CitationStyleType;
+    bibtex: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UpdateResearchReferenceMutationVariables = Exact<{
+  input: UpdateResearchReferenceInput;
+}>;
+
+export type UpdateResearchReferenceMutation = {
+  __typename?: 'Mutation';
+  updateResearchReference: {
+    __typename?: 'ResearchReferenceObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    paperId: string | null;
+    citeKey: string;
+    title: string;
+    authors: Record<string, string>;
+    doi: string | null;
+    publicationYear: number | null;
+    publication: string | null;
+    citationMetadata: Record<string, string>;
+    citationStyle: CitationStyleType;
+    bibtex: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteResearchReferenceMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteResearchReferenceMutation = {
+  __typename?: 'Mutation';
+  deleteResearchReference: boolean;
+};
+
+export type ImportResearchReferenceByDoiMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  doi: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  citationStyle?: InputMaybe<CitationStyleType>;
+}>;
+
+export type ImportResearchReferenceByDoiMutation = {
+  __typename?: 'Mutation';
+  importResearchReferenceByDoi: {
+    __typename?: 'ResearchReferenceObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    paperId: string | null;
+    citeKey: string;
+    title: string;
+    authors: Record<string, string>;
+    doi: string | null;
+    publicationYear: number | null;
+    publication: string | null;
+    citationMetadata: Record<string, string>;
+    citationStyle: CitationStyleType;
+    bibtex: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type ImportResearchReferencesBibtexMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  bibtex: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type ImportResearchReferencesBibtexMutation = {
+  __typename?: 'Mutation';
+  importResearchReferencesBibtex: Array<{
+    __typename?: 'ResearchReferenceObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    paperId: string | null;
+    citeKey: string;
+    title: string;
+    authors: Record<string, string>;
+    doi: string | null;
+    publicationYear: number | null;
+    publication: string | null;
+    citationMetadata: Record<string, string>;
+    citationStyle: CitationStyleType;
+    bibtex: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type ImportResearchReferencesRisMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  ris: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type ImportResearchReferencesRisMutation = {
+  __typename?: 'Mutation';
+  importResearchReferencesRis: Array<{
+    __typename?: 'ResearchReferenceObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string | null;
+    paperId: string | null;
+    citeKey: string;
+    title: string;
+    authors: Record<string, string>;
+    doi: string | null;
+    publicationYear: number | null;
+    publication: string | null;
+    citationMetadata: Record<string, string>;
+    citationStyle: CitationStyleType;
+    bibtex: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type AuditResearchReferencesQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type AuditResearchReferencesQuery = {
+  __typename?: 'Query';
+  auditResearchReferences: {
+    __typename?: 'ReferenceAuditObjectType';
+    duplicateGroups: Record<string, string>;
+    missingMetadata: Record<string, string>;
+    totalReferences: number;
+  };
+};
+
+export type FormatDocumentCitationsMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  text: Scalars['String']['input'];
+  style?: InputMaybe<CitationStyleType>;
+  projectId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type FormatDocumentCitationsMutation = {
+  __typename?: 'Mutation';
+  formatDocumentCitations: {
+    __typename?: 'FormattedDocumentCitationsObjectType';
+    style: CitationStyleType;
+    renumberedText: string;
+    citedOrder: Record<string, string>;
+    formattedBibliography: Array<string>;
+    bibliographyText: string;
+    missingCitationKeys: Array<string>;
+    uncitedReferences: Record<string, string>;
+  };
+};
+
+export type ListLiteratureReviewEntriesQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type ListLiteratureReviewEntriesQuery = {
+  __typename?: 'Query';
+  literatureReviewEntries: Array<{
+    __typename?: 'LiteratureReviewEntryObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    paperId: string;
+    objective: string | null;
+    methodology: string | null;
+    findings: string | null;
+    limitations: string | null;
+    futureScope: string | null;
+    userNotes: string | null;
+    aiExtracted: boolean;
+    paperTitle: string | null;
+    paperYear: number | null;
+    paperAuthors: Record<string, string> | null;
+    paperVenue: string | null;
+    paperDoi: string | null;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type UpsertLiteratureReviewEntryMutationVariables = Exact<{
+  input: UpsertLiteratureReviewEntryInput;
+}>;
+
+export type UpsertLiteratureReviewEntryMutation = {
+  __typename?: 'Mutation';
+  upsertLiteratureReviewEntry: {
+    __typename?: 'LiteratureReviewEntryObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    paperId: string;
+    objective: string | null;
+    methodology: string | null;
+    findings: string | null;
+    limitations: string | null;
+    futureScope: string | null;
+    userNotes: string | null;
+    aiExtracted: boolean;
+    paperTitle: string | null;
+    paperYear: number | null;
+    paperAuthors: Record<string, string> | null;
+    paperVenue: string | null;
+    paperDoi: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteLiteratureReviewEntryMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteLiteratureReviewEntryMutation = {
+  __typename?: 'Mutation';
+  deleteLiteratureReviewEntry: boolean;
+};
+
+export type ExtractPaperToLiteratureReviewMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId: Scalars['String']['input'];
+  paperId: Scalars['String']['input'];
+}>;
+
+export type ExtractPaperToLiteratureReviewMutation = {
+  __typename?: 'Mutation';
+  extractPaperToLiteratureReview: {
+    __typename?: 'LiteratureReviewEntryObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    paperId: string;
+    objective: string | null;
+    methodology: string | null;
+    findings: string | null;
+    limitations: string | null;
+    futureScope: string | null;
+    userNotes: string | null;
+    aiExtracted: boolean;
+    paperTitle: string | null;
+    paperYear: number | null;
+    paperAuthors: Record<string, string> | null;
+    paperVenue: string | null;
+    paperDoi: string | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type SynthesizeLiteratureReviewMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId: Scalars['String']['input'];
+  entryIds?: InputMaybe<
+    Array<Scalars['String']['input']> | Scalars['String']['input']
+  >;
+  topic?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type SynthesizeLiteratureReviewMutation = {
+  __typename?: 'Mutation';
+  synthesizeLiteratureReview: {
+    __typename?: 'LiteratureReviewSynthesisObjectType';
+    similarities: Array<string>;
+    differences: Array<string>;
+    researchGaps: Array<string>;
+    outline: Array<string>;
+    draftMarkdown: string;
+    sourceCount: number;
+  };
+};
+
+export type AnalyzeResearchPaperMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  paperId: Scalars['String']['input'];
+}>;
+
+export type AnalyzeResearchPaperMutation = {
+  __typename?: 'Mutation';
+  analyzeResearchPaper: {
+    __typename?: 'PaperAnalysisResultObjectType';
+    paperId: string;
+    title: string;
+    analysis: Record<string, string>;
+    verifiedSources: Record<string, string>;
+    aiSuggestions: Array<string>;
+    modelId: string;
+  };
+};
+
+export type AskResearchAiMutationVariables = Exact<{
+  input: AskResearchAiInput;
+}>;
+
+export type AskResearchAiMutation = {
+  __typename?: 'Mutation';
+  askResearchAi: {
+    __typename?: 'ResearchAiAssistantResponseObjectType';
+    mode: string;
+    answer: string;
+    verifiedSources: Record<string, string>;
+    aiSuggestions: Array<string>;
+    paperAnalysis: Record<string, string> | null;
+    citationRecommendations: Record<string, string> | null;
+    modelId: string;
+  };
+};
+
+export type ListResearchTasksQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<ResearchTaskStatus>;
+}>;
+
+export type ListResearchTasksQuery = {
+  __typename?: 'Query';
+  researchTasks: Array<{
+    __typename?: 'ResearchTaskObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    title: string;
+    description: string | null;
+    category: ResearchTaskCategory;
+    status: ResearchTaskStatus;
+    priority: ResearchTaskPriority;
+    milestone: string | null;
+    dueDate: string | null;
+    aiSuggested: boolean;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type CreateResearchTaskMutationVariables = Exact<{
+  input: CreateResearchTaskInput;
+}>;
+
+export type CreateResearchTaskMutation = {
+  __typename?: 'Mutation';
+  createResearchTask: {
+    __typename?: 'ResearchTaskObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    title: string;
+    description: string | null;
+    category: ResearchTaskCategory;
+    status: ResearchTaskStatus;
+    priority: ResearchTaskPriority;
+    milestone: string | null;
+    dueDate: string | null;
+    aiSuggested: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type UpdateResearchTaskMutationVariables = Exact<{
+  input: UpdateResearchTaskInput;
+}>;
+
+export type UpdateResearchTaskMutation = {
+  __typename?: 'Mutation';
+  updateResearchTask: {
+    __typename?: 'ResearchTaskObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    title: string;
+    description: string | null;
+    category: ResearchTaskCategory;
+    status: ResearchTaskStatus;
+    priority: ResearchTaskPriority;
+    milestone: string | null;
+    dueDate: string | null;
+    aiSuggested: boolean;
+    createdAt: string;
+    updatedAt: string;
+  };
+};
+
+export type DeleteResearchTaskMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  id: Scalars['String']['input'];
+}>;
+
+export type DeleteResearchTaskMutation = {
+  __typename?: 'Mutation';
+  deleteResearchTask: boolean;
+};
+
+export type SuggestResearchTasksMutationVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId: Scalars['String']['input'];
+}>;
+
+export type SuggestResearchTasksMutation = {
+  __typename?: 'Mutation';
+  suggestResearchTasks: Array<{
+    __typename?: 'ResearchTaskObjectType';
+    id: string;
+    workspaceId: string;
+    projectId: string;
+    title: string;
+    description: string | null;
+    category: ResearchTaskCategory;
+    status: ResearchTaskStatus;
+    priority: ResearchTaskPriority;
+    milestone: string | null;
+    dueDate: string | null;
+    aiSuggested: boolean;
+    createdAt: string;
+    updatedAt: string;
+  }>;
+};
+
+export type ResearchGapAnalysisAndRecommendationsQueryVariables = Exact<{
+  workspaceId: Scalars['String']['input'];
+  projectId?: InputMaybe<Scalars['String']['input']>;
+  topicQuery?: InputMaybe<Scalars['String']['input']>;
+}>;
+
+export type ResearchGapAnalysisAndRecommendationsQuery = {
+  __typename?: 'Query';
+  researchGapAnalysisAndRecommendations: {
+    __typename?: 'GapAnalysisRecommendationsObjectType';
+    gaps: Array<string>;
+    underexploredThemes: Array<string>;
+    recommendations: Record<string, string>;
+  };
+};
+
 export type ResumeSubscriptionMutationVariables = Exact<{
   plan?: InputMaybe<SubscriptionPlan>;
   workspaceId?: InputMaybe<Scalars['String']['input']>;
@@ -8357,6 +10387,76 @@ export type Queries =
       response: QuotaQuery;
     }
   | {
+      name: 'getResearchWorkspaceProfileQuery';
+      variables: GetResearchWorkspaceProfileQueryVariables;
+      response: GetResearchWorkspaceProfileQuery;
+    }
+  | {
+      name: 'getResearchDashboardQuery';
+      variables: GetResearchDashboardQueryVariables;
+      response: GetResearchDashboardQuery;
+    }
+  | {
+      name: 'listResearchProjectsQuery';
+      variables: ListResearchProjectsQueryVariables;
+      response: ListResearchProjectsQuery;
+    }
+  | {
+      name: 'getResearchProjectQuery';
+      variables: GetResearchProjectQueryVariables;
+      response: GetResearchProjectQuery;
+    }
+  | {
+      name: 'listResearchPapersQuery';
+      variables: ListResearchPapersQueryVariables;
+      response: ListResearchPapersQuery;
+    }
+  | {
+      name: 'getResearchPaperQuery';
+      variables: GetResearchPaperQueryVariables;
+      response: GetResearchPaperQuery;
+    }
+  | {
+      name: 'listResearchPaperAnnotationsQuery';
+      variables: ListResearchPaperAnnotationsQueryVariables;
+      response: ListResearchPaperAnnotationsQuery;
+    }
+  | {
+      name: 'listResearchDocumentsQuery';
+      variables: ListResearchDocumentsQueryVariables;
+      response: ListResearchDocumentsQuery;
+    }
+  | {
+      name: 'getResearchDocumentQuery';
+      variables: GetResearchDocumentQueryVariables;
+      response: GetResearchDocumentQuery;
+    }
+  | {
+      name: 'listResearchReferencesQuery';
+      variables: ListResearchReferencesQueryVariables;
+      response: ListResearchReferencesQuery;
+    }
+  | {
+      name: 'auditResearchReferencesQuery';
+      variables: AuditResearchReferencesQueryVariables;
+      response: AuditResearchReferencesQuery;
+    }
+  | {
+      name: 'listLiteratureReviewEntriesQuery';
+      variables: ListLiteratureReviewEntriesQueryVariables;
+      response: ListLiteratureReviewEntriesQuery;
+    }
+  | {
+      name: 'listResearchTasksQuery';
+      variables: ListResearchTasksQueryVariables;
+      response: ListResearchTasksQuery;
+    }
+  | {
+      name: 'researchGapAnalysisAndRecommendationsQuery';
+      variables: ResearchGapAnalysisAndRecommendationsQueryVariables;
+      response: ResearchGapAnalysisAndRecommendationsQuery;
+    }
+  | {
       name: 'serverConfigQuery';
       variables: ServerConfigQueryVariables;
       response: ServerConfigQuery;
@@ -8787,6 +10887,186 @@ export type Mutations =
       name: 'removeAvatarMutation';
       variables: RemoveAvatarMutationVariables;
       response: RemoveAvatarMutation;
+    }
+  | {
+      name: 'enableResearchWorkspaceMutation';
+      variables: EnableResearchWorkspaceMutationVariables;
+      response: EnableResearchWorkspaceMutation;
+    }
+  | {
+      name: 'createResearchProjectMutation';
+      variables: CreateResearchProjectMutationVariables;
+      response: CreateResearchProjectMutation;
+    }
+  | {
+      name: 'updateResearchProjectMutation';
+      variables: UpdateResearchProjectMutationVariables;
+      response: UpdateResearchProjectMutation;
+    }
+  | {
+      name: 'deleteResearchProjectMutation';
+      variables: DeleteResearchProjectMutationVariables;
+      response: DeleteResearchProjectMutation;
+    }
+  | {
+      name: 'createResearchPaperMutation';
+      variables: CreateResearchPaperMutationVariables;
+      response: CreateResearchPaperMutation;
+    }
+  | {
+      name: 'updateResearchPaperMutation';
+      variables: UpdateResearchPaperMutationVariables;
+      response: UpdateResearchPaperMutation;
+    }
+  | {
+      name: 'markResearchPaperOpenedMutation';
+      variables: MarkResearchPaperOpenedMutationVariables;
+      response: MarkResearchPaperOpenedMutation;
+    }
+  | {
+      name: 'deleteResearchPaperMutation';
+      variables: DeleteResearchPaperMutationVariables;
+      response: DeleteResearchPaperMutation;
+    }
+  | {
+      name: 'importResearchPaperByDoiMutation';
+      variables: ImportResearchPaperByDoiMutationVariables;
+      response: ImportResearchPaperByDoiMutation;
+    }
+  | {
+      name: 'importResearchPaperByUrlMutation';
+      variables: ImportResearchPaperByUrlMutationVariables;
+      response: ImportResearchPaperByUrlMutation;
+    }
+  | {
+      name: 'createResearchPaperAnnotationMutation';
+      variables: CreateResearchPaperAnnotationMutationVariables;
+      response: CreateResearchPaperAnnotationMutation;
+    }
+  | {
+      name: 'updateResearchPaperAnnotationMutation';
+      variables: UpdateResearchPaperAnnotationMutationVariables;
+      response: UpdateResearchPaperAnnotationMutation;
+    }
+  | {
+      name: 'deleteResearchPaperAnnotationMutation';
+      variables: DeleteResearchPaperAnnotationMutationVariables;
+      response: DeleteResearchPaperAnnotationMutation;
+    }
+  | {
+      name: 'createResearchDocumentMutation';
+      variables: CreateResearchDocumentMutationVariables;
+      response: CreateResearchDocumentMutation;
+    }
+  | {
+      name: 'updateResearchDocumentMutation';
+      variables: UpdateResearchDocumentMutationVariables;
+      response: UpdateResearchDocumentMutation;
+    }
+  | {
+      name: 'deleteResearchDocumentMutation';
+      variables: DeleteResearchDocumentMutationVariables;
+      response: DeleteResearchDocumentMutation;
+    }
+  | {
+      name: 'previewFormatAsIeeeMutation';
+      variables: PreviewFormatAsIeeeMutationVariables;
+      response: PreviewFormatAsIeeeMutation;
+    }
+  | {
+      name: 'applyFormatAsIeeeMutation';
+      variables: ApplyFormatAsIeeeMutationVariables;
+      response: ApplyFormatAsIeeeMutation;
+    }
+  | {
+      name: 'undoResearchDocumentFormattingMutation';
+      variables: UndoResearchDocumentFormattingMutationVariables;
+      response: UndoResearchDocumentFormattingMutation;
+    }
+  | {
+      name: 'createResearchReferenceMutation';
+      variables: CreateResearchReferenceMutationVariables;
+      response: CreateResearchReferenceMutation;
+    }
+  | {
+      name: 'updateResearchReferenceMutation';
+      variables: UpdateResearchReferenceMutationVariables;
+      response: UpdateResearchReferenceMutation;
+    }
+  | {
+      name: 'deleteResearchReferenceMutation';
+      variables: DeleteResearchReferenceMutationVariables;
+      response: DeleteResearchReferenceMutation;
+    }
+  | {
+      name: 'importResearchReferenceByDoiMutation';
+      variables: ImportResearchReferenceByDoiMutationVariables;
+      response: ImportResearchReferenceByDoiMutation;
+    }
+  | {
+      name: 'importResearchReferencesBibtexMutation';
+      variables: ImportResearchReferencesBibtexMutationVariables;
+      response: ImportResearchReferencesBibtexMutation;
+    }
+  | {
+      name: 'importResearchReferencesRisMutation';
+      variables: ImportResearchReferencesRisMutationVariables;
+      response: ImportResearchReferencesRisMutation;
+    }
+  | {
+      name: 'formatDocumentCitationsMutation';
+      variables: FormatDocumentCitationsMutationVariables;
+      response: FormatDocumentCitationsMutation;
+    }
+  | {
+      name: 'upsertLiteratureReviewEntryMutation';
+      variables: UpsertLiteratureReviewEntryMutationVariables;
+      response: UpsertLiteratureReviewEntryMutation;
+    }
+  | {
+      name: 'deleteLiteratureReviewEntryMutation';
+      variables: DeleteLiteratureReviewEntryMutationVariables;
+      response: DeleteLiteratureReviewEntryMutation;
+    }
+  | {
+      name: 'extractPaperToLiteratureReviewMutation';
+      variables: ExtractPaperToLiteratureReviewMutationVariables;
+      response: ExtractPaperToLiteratureReviewMutation;
+    }
+  | {
+      name: 'synthesizeLiteratureReviewMutation';
+      variables: SynthesizeLiteratureReviewMutationVariables;
+      response: SynthesizeLiteratureReviewMutation;
+    }
+  | {
+      name: 'analyzeResearchPaperMutation';
+      variables: AnalyzeResearchPaperMutationVariables;
+      response: AnalyzeResearchPaperMutation;
+    }
+  | {
+      name: 'askResearchAiMutation';
+      variables: AskResearchAiMutationVariables;
+      response: AskResearchAiMutation;
+    }
+  | {
+      name: 'createResearchTaskMutation';
+      variables: CreateResearchTaskMutationVariables;
+      response: CreateResearchTaskMutation;
+    }
+  | {
+      name: 'updateResearchTaskMutation';
+      variables: UpdateResearchTaskMutationVariables;
+      response: UpdateResearchTaskMutation;
+    }
+  | {
+      name: 'deleteResearchTaskMutation';
+      variables: DeleteResearchTaskMutationVariables;
+      response: DeleteResearchTaskMutation;
+    }
+  | {
+      name: 'suggestResearchTasksMutation';
+      variables: SuggestResearchTasksMutationVariables;
+      response: SuggestResearchTasksMutation;
     }
   | {
       name: 'resumeSubscriptionMutation';

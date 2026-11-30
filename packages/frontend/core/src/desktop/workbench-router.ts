@@ -6,6 +6,46 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/chat/index'),
   },
   {
+    path: '/research',
+    lazy: () => import('./pages/workspace/research/dashboard/index'),
+  },
+  {
+    path: '/research/projects',
+    lazy: () => import('./pages/workspace/research/projects/index'),
+  },
+  {
+    path: '/research/projects/:projectId',
+    lazy: () => import('./pages/workspace/research/projects/index'),
+  },
+  {
+    path: '/research/library',
+    lazy: () => import('./pages/workspace/research/library/index'),
+  },
+  {
+    path: '/research/reader/:paperId',
+    lazy: () => import('./pages/workspace/research/reader/index'),
+  },
+  {
+    path: '/research/studio',
+    lazy: () => import('./pages/workspace/research/studio/index'),
+  },
+  {
+    path: '/research/studio/:docId',
+    lazy: () => import('./pages/workspace/research/studio/index'),
+  },
+  {
+    path: '/research/literature',
+    lazy: () => import('./pages/workspace/research/literature/index'),
+  },
+  {
+    path: '/research/references',
+    lazy: () => import('./pages/workspace/research/references/index'),
+  },
+  {
+    path: '/research/tasks',
+    lazy: () => import('./pages/workspace/research/tasks/index'),
+  },
+  {
     path: '/all',
     lazy: () => import('./pages/workspace/all-page/all-page'),
   },

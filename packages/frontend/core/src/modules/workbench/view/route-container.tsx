@@ -49,6 +49,10 @@ export const RouteContainer = () => {
   const workbench = useService(WorkbenchService).workbench;
   const view = useService(ViewService).view;
   const sidebarOpen = useLiveData(workbench.sidebarOpen$);
+  const viewPathname = useLiveData(
+    view.location$.selector(location => location.pathname)
+  );
+  const isResearchStudio = viewPathname.startsWith('/research/studio');
   const handleToggleSidebar = useCallback(() => {
     workbench.toggleSidebar();
   }, [workbench]);
@@ -57,28 +61,30 @@ export const RouteContainer = () => {
 
   return (
     <div className={styles.root}>
-      <div
-        className={styles.header}
-        data-show-switch={showSwitch && !leftSidebarOpen}
-      >
-        {showSwitch && (
-          <SidebarSwitch
-            show={!leftSidebarOpen}
-            className={styles.leftSidebarButton}
+      {!isResearchStudio ? (
+        <div
+          className={styles.header}
+          data-show-switch={showSwitch && !leftSidebarOpen}
+        >
+          {showSwitch && (
+            <SidebarSwitch
+              show={!leftSidebarOpen}
+              className={styles.leftSidebarButton}
+            />
+          )}
+          <ViewHeaderTarget
+            viewId={view.id}
+            className={styles.viewHeaderContainer}
           />
-        )}
-        <ViewHeaderTarget
-          viewId={view.id}
-          className={styles.viewHeaderContainer}
-        />
-        {!BUILD_CONFIG.isElectron && viewPosition.isLast && (
-          <ToggleButton
-            show={!sidebarOpen}
-            className={styles.rightSidebarButton}
-            onToggle={handleToggleSidebar}
-          />
-        )}
-      </div>
+          {!BUILD_CONFIG.isElectron && viewPosition.isLast && (
+            <ToggleButton
+              show={!sidebarOpen}
+              className={styles.rightSidebarButton}
+              onToggle={handleToggleSidebar}
+            />
+          )}
+        </div>
+      ) : null}
 
       <AffineErrorBoundary>
         <Suspense>

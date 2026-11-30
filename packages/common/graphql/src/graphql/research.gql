@@ -1,0 +1,1019 @@
+query getResearchWorkspaceProfile($workspaceId: String!) {
+  researchWorkspaceProfile(workspaceId: $workspaceId) {
+    workspaceId
+    kind
+    settings
+    createdAt
+    updatedAt
+  }
+}
+
+mutation enableResearchWorkspace(
+  $workspaceId: String!
+  $kind: String
+  $settings: JSON
+) {
+  enableResearchWorkspace(
+    workspaceId: $workspaceId
+    kind: $kind
+    settings: $settings
+  ) {
+    workspaceId
+    kind
+    settings
+    createdAt
+    updatedAt
+  }
+}
+
+query getResearchDashboard($workspaceId: String!) {
+  researchDashboard(workspaceId: $workspaceId) {
+    profile {
+      workspaceId
+      kind
+      settings
+      createdAt
+      updatedAt
+    }
+    activeProjects {
+      id
+      workspaceId
+      title
+      description
+      objectives
+      researchQuestions
+      timeline
+      status
+      createdBy
+      createdAt
+      updatedAt
+    }
+    recentPapers {
+      id
+      workspaceId
+      projectId
+      collectionName
+      title
+      abstract
+      authors
+      publicationYear
+      doi
+      publication
+      publicationUrl
+      keywords
+      tags
+      pdfBlobKey
+      metadata
+      personalNotesDocId
+      readingStatus
+      isFavorite
+      aiAnalysis
+      lastOpenedAt
+      createdAt
+      updatedAt
+    }
+    totalPapers
+    completedPapers
+    litReviewEntriesCount
+    pendingTasks {
+      id
+      workspaceId
+      projectId
+      title
+      description
+      category
+      status
+      priority
+      milestone
+      dueDate
+      aiSuggested
+      createdAt
+      updatedAt
+    }
+    totalTasks
+    completedTasks
+    recentReferences {
+      id
+      workspaceId
+      projectId
+      paperId
+      citeKey
+      title
+      authors
+      publicationYear
+      publication
+      doi
+      bibtex
+      citationStyle
+      citationMetadata
+      createdAt
+      updatedAt
+    }
+    recentDocuments {
+      id
+      workspaceId
+      projectId
+      docId
+      title
+      templateType
+      citationStyle
+      structuredContent
+      createdAt
+      updatedAt
+    }
+    recentNotes {
+      docId
+      title
+      summary
+      updatedAt
+    }
+  }
+}
+
+query listResearchProjects(
+  $workspaceId: String!
+  $status: ResearchProjectStatus
+) {
+  researchProjects(workspaceId: $workspaceId, status: $status) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}
+
+query getResearchProject($workspaceId: String!, $id: String!) {
+  researchProject(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}
+
+mutation createResearchProject($input: CreateResearchProjectInput!) {
+  createResearchProject(input: $input) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateResearchProject($input: UpdateResearchProjectInput!) {
+  updateResearchProject(input: $input) {
+    id
+    workspaceId
+    title
+    description
+    objectives
+    researchQuestions
+    timeline
+    status
+    createdBy
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteResearchProject($workspaceId: String!, $id: String!) {
+  deleteResearchProject(workspaceId: $workspaceId, id: $id)
+}
+
+query listResearchPapers(
+  $workspaceId: String!
+  $filter: ResearchPaperFilterInput
+) {
+  researchPapers(workspaceId: $workspaceId, filter: $filter) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}
+
+query getResearchPaper($workspaceId: String!, $id: String!) {
+  researchPaper(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+    extractedText
+  }
+}
+
+mutation createResearchPaper($input: CreateResearchPaperInput!) {
+  createResearchPaper(input: $input) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateResearchPaper($input: UpdateResearchPaperInput!) {
+  updateResearchPaper(input: $input) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}
+
+mutation markResearchPaperOpened($workspaceId: String!, $id: String!) {
+  markResearchPaperOpened(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteResearchPaper($workspaceId: String!, $id: String!) {
+  deleteResearchPaper(workspaceId: $workspaceId, id: $id)
+}
+
+mutation importResearchPaperByDoi(
+  $workspaceId: String!
+  $doi: String!
+  $projectId: String
+  $collectionName: String
+  $tags: [String!]
+) {
+  importResearchPaperByDoi(
+    workspaceId: $workspaceId
+    doi: $doi
+    projectId: $projectId
+    collectionName: $collectionName
+    tags: $tags
+  ) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}
+
+mutation importResearchPaperByUrl(
+  $workspaceId: String!
+  $url: String!
+  $projectId: String
+  $collectionName: String
+  $tags: [String!]
+) {
+  importResearchPaperByUrl(
+    workspaceId: $workspaceId
+    url: $url
+    projectId: $projectId
+    collectionName: $collectionName
+    tags: $tags
+  ) {
+    id
+    workspaceId
+    projectId
+    collectionName
+    title
+    abstract
+    authors
+    publicationYear
+    doi
+    publication
+    publicationUrl
+    keywords
+    tags
+    pdfBlobKey
+    metadata
+    personalNotesDocId
+    readingStatus
+    isFavorite
+    aiAnalysis
+    lastOpenedAt
+    createdAt
+    updatedAt
+  }
+}
+
+query listResearchPaperAnnotations($workspaceId: String!, $paperId: String!) {
+  researchPaperAnnotations(workspaceId: $workspaceId, paperId: $paperId) {
+    id
+    paperId
+    workspaceId
+    userId
+    type
+    pageNumber
+    rects
+    selectedText
+    color
+    commentText
+    linkedNoteDocId
+    createdAt
+    updatedAt
+  }
+}
+
+mutation createResearchPaperAnnotation(
+  $input: CreateResearchPaperAnnotationInput!
+) {
+  createResearchPaperAnnotation(input: $input) {
+    id
+    paperId
+    workspaceId
+    userId
+    type
+    pageNumber
+    rects
+    selectedText
+    color
+    commentText
+    linkedNoteDocId
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateResearchPaperAnnotation(
+  $input: UpdateResearchPaperAnnotationInput!
+) {
+  updateResearchPaperAnnotation(input: $input) {
+    id
+    paperId
+    workspaceId
+    userId
+    type
+    pageNumber
+    rects
+    selectedText
+    color
+    commentText
+    linkedNoteDocId
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteResearchPaperAnnotation($workspaceId: String!, $id: String!) {
+  deleteResearchPaperAnnotation(workspaceId: $workspaceId, id: $id)
+}
+
+query listResearchDocuments($workspaceId: String!, $projectId: String) {
+  researchDocuments(workspaceId: $workspaceId, projectId: $projectId) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}
+
+query getResearchDocument($workspaceId: String!, $id: String!) {
+  researchDocument(workspaceId: $workspaceId, id: $id) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}
+
+mutation createResearchDocument($input: CreateResearchDocumentInput!) {
+  createResearchDocument(input: $input) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateResearchDocument($input: UpdateResearchDocumentInput!) {
+  updateResearchDocument(input: $input) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteResearchDocument($workspaceId: String!, $id: String!) {
+  deleteResearchDocument(workspaceId: $workspaceId, id: $id)
+}
+
+mutation previewFormatAsIeee(
+  $workspaceId: String!
+  $rawText: String!
+  $templateType: ResearchTemplateType
+) {
+  previewFormatAsIeee(
+    workspaceId: $workspaceId
+    rawText: $rawText
+    templateType: $templateType
+  ) {
+    requiresConfirmation
+    structuredContent
+    missingSections
+    missingFields
+    ambiguousSegments
+    warnings
+    typstSource
+    latexPreview
+  }
+}
+
+mutation applyFormatAsIeee($input: ApplyFormatAsIeeeInput!) {
+  applyFormatAsIeee(input: $input) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}
+
+mutation undoResearchDocumentFormatting(
+  $workspaceId: String!
+  $documentId: String!
+) {
+  undoResearchDocumentFormatting(
+    workspaceId: $workspaceId
+    documentId: $documentId
+  ) {
+    id
+    workspaceId
+    projectId
+    docId
+    title
+    templateType
+    citationStyle
+    structuredContent
+    createdAt
+    updatedAt
+  }
+}
+
+query listResearchReferences(
+  $workspaceId: String!
+  $projectId: String
+  $query: String
+) {
+  researchReferences(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    query: $query
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}
+
+mutation createResearchReference($input: CreateResearchReferenceInput!) {
+  createResearchReference(input: $input) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateResearchReference($input: UpdateResearchReferenceInput!) {
+  updateResearchReference(input: $input) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteResearchReference($workspaceId: String!, $id: String!) {
+  deleteResearchReference(workspaceId: $workspaceId, id: $id)
+}
+
+mutation importResearchReferenceByDoi(
+  $workspaceId: String!
+  $doi: String!
+  $projectId: String
+  $citationStyle: CitationStyleType
+) {
+  importResearchReferenceByDoi(
+    workspaceId: $workspaceId
+    doi: $doi
+    projectId: $projectId
+    citationStyle: $citationStyle
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}
+
+mutation importResearchReferencesBibtex(
+  $workspaceId: String!
+  $bibtex: String!
+  $projectId: String
+) {
+  importResearchReferencesBibtex(
+    workspaceId: $workspaceId
+    bibtex: $bibtex
+    projectId: $projectId
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}
+
+mutation importResearchReferencesRis(
+  $workspaceId: String!
+  $ris: String!
+  $projectId: String
+) {
+  importResearchReferencesRis(
+    workspaceId: $workspaceId
+    ris: $ris
+    projectId: $projectId
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    citeKey
+    title
+    authors
+    doi
+    publicationYear
+    publication
+    citationMetadata
+    citationStyle
+    bibtex
+    createdAt
+    updatedAt
+  }
+}
+
+query auditResearchReferences($workspaceId: String!, $projectId: String) {
+  auditResearchReferences(workspaceId: $workspaceId, projectId: $projectId) {
+    duplicateGroups
+    missingMetadata
+    totalReferences
+  }
+}
+
+mutation formatDocumentCitations(
+  $workspaceId: String!
+  $text: String!
+  $style: CitationStyleType
+  $projectId: String
+) {
+  formatDocumentCitations(
+    workspaceId: $workspaceId
+    text: $text
+    style: $style
+    projectId: $projectId
+  ) {
+    style
+    renumberedText
+    citedOrder
+    formattedBibliography
+    bibliographyText
+    missingCitationKeys
+    uncitedReferences
+  }
+}
+
+query listLiteratureReviewEntries($workspaceId: String!, $projectId: String) {
+  literatureReviewEntries(workspaceId: $workspaceId, projectId: $projectId) {
+    id
+    workspaceId
+    projectId
+    paperId
+    objective
+    methodology
+    findings
+    limitations
+    futureScope
+    userNotes
+    aiExtracted
+    paperTitle
+    paperYear
+    paperAuthors
+    paperVenue
+    paperDoi
+    createdAt
+    updatedAt
+  }
+}
+
+mutation upsertLiteratureReviewEntry($input: UpsertLiteratureReviewEntryInput!) {
+  upsertLiteratureReviewEntry(input: $input) {
+    id
+    workspaceId
+    projectId
+    paperId
+    objective
+    methodology
+    findings
+    limitations
+    futureScope
+    userNotes
+    aiExtracted
+    paperTitle
+    paperYear
+    paperAuthors
+    paperVenue
+    paperDoi
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteLiteratureReviewEntry($workspaceId: String!, $id: String!) {
+  deleteLiteratureReviewEntry(workspaceId: $workspaceId, id: $id)
+}
+
+mutation extractPaperToLiteratureReview(
+  $workspaceId: String!
+  $projectId: String!
+  $paperId: String!
+) {
+  extractPaperToLiteratureReview(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    paperId: $paperId
+  ) {
+    id
+    workspaceId
+    projectId
+    paperId
+    objective
+    methodology
+    findings
+    limitations
+    futureScope
+    userNotes
+    aiExtracted
+    paperTitle
+    paperYear
+    paperAuthors
+    paperVenue
+    paperDoi
+    createdAt
+    updatedAt
+  }
+}
+
+mutation synthesizeLiteratureReview(
+  $workspaceId: String!
+  $projectId: String!
+  $entryIds: [String!]
+  $topic: String
+) {
+  synthesizeLiteratureReview(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    entryIds: $entryIds
+    topic: $topic
+  ) {
+    similarities
+    differences
+    researchGaps
+    outline
+    draftMarkdown
+    sourceCount
+  }
+}
+
+mutation analyzeResearchPaper($workspaceId: String!, $paperId: String!) {
+  analyzeResearchPaper(workspaceId: $workspaceId, paperId: $paperId) {
+    paperId
+    title
+    analysis
+    verifiedSources
+    aiSuggestions
+    modelId
+  }
+}
+
+mutation askResearchAi($input: AskResearchAiInput!) {
+  askResearchAi(input: $input) {
+    mode
+    answer
+    verifiedSources
+    aiSuggestions
+    paperAnalysis
+    citationRecommendations
+    modelId
+  }
+}
+
+query listResearchTasks(
+  $workspaceId: String!
+  $projectId: String
+  $status: ResearchTaskStatus
+) {
+  researchTasks(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    status: $status
+  ) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}
+
+mutation createResearchTask($input: CreateResearchTaskInput!) {
+  createResearchTask(input: $input) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}
+
+mutation updateResearchTask($input: UpdateResearchTaskInput!) {
+  updateResearchTask(input: $input) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}
+
+mutation deleteResearchTask($workspaceId: String!, $id: String!) {
+  deleteResearchTask(workspaceId: $workspaceId, id: $id)
+}
+
+mutation suggestResearchTasks($workspaceId: String!, $projectId: String!) {
+  suggestResearchTasks(workspaceId: $workspaceId, projectId: $projectId) {
+    id
+    workspaceId
+    projectId
+    title
+    description
+    category
+    status
+    priority
+    milestone
+    dueDate
+    aiSuggested
+    createdAt
+    updatedAt
+  }
+}
+
+query researchGapAnalysisAndRecommendations(
+  $workspaceId: String!
+  $projectId: String
+  $topicQuery: String
+) {
+  researchGapAnalysisAndRecommendations(
+    workspaceId: $workspaceId
+    projectId: $projectId
+    topicQuery: $topicQuery
+  ) {
+    gaps
+    underexploredThemes
+    recommendations
+  }
+}

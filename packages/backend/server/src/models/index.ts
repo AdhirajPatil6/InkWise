@@ -40,6 +40,7 @@ import {
   WorkspaceMemberModel,
 } from './permission-write';
 import { MODELS_SYMBOL } from './provider';
+import { ResearchModel } from './research';
 import { SessionModel } from './session';
 import { UserModel } from './user';
 import { UserDocModel } from './user-doc';
@@ -92,6 +93,7 @@ const MODELS = {
   calendarEventInstance: CalendarEventInstanceModel,
   workspaceCalendar: WorkspaceCalendarModel,
   workspaceAnalytics: WorkspaceAnalyticsModel,
+  research: ResearchModel,
 };
 
 type ModelsType = {
@@ -167,6 +169,7 @@ export * from './magic-link-otp';
 export * from './mail-delivery';
 export * from './notification';
 export * from './permission-write';
+export * from './research';
 export * from './session';
 export * from './user';
 export * from './user-doc';
