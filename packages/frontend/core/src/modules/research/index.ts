@@ -7,6 +7,7 @@ import { WorkspaceScope, WorkspaceService } from '../workspace';
 import { ResearchService } from './services/research';
 
 export * from './academic-engine';
+export * from './devil-advocate-events';
 export { ResearchService } from './services/research';
 export * from './types';
 export * from './validation';

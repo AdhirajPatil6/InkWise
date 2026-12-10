@@ -1,5 +1,6 @@
+import type {
+  PDF} from '@affine/core/modules/pdf';
 import {
-  PDF,
   type PDFBookmarkItem,
   type PDFPageTextLayout,
   type PDFSearchMatch,
@@ -7,9 +8,8 @@ import {
   PDFStatus,
   type PDFTextRun,
 } from '@affine/core/modules/pdf';
-import {
-  type NormalizedRect,
-} from '@affine/core/modules/pdf/renderer';
+import { type NormalizedRect } from '@affine/core/modules/pdf/renderer';
+import { KnowledgeGapService } from '@affine/core/modules/knowledge-gap';
 import {
   type ReaderAiAction,
   type ReaderAiResponse,
@@ -33,14 +33,12 @@ import {
   PageIcon,
   SearchIcon,
 } from '@blocksuite/icons/rc';
-import { useLiveData, useService } from '@toeverything/infra';
 import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+  useLiveData,
+  useService,
+  useServiceOptional,
+} from '@toeverything/infra';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import * as styles from '../research.css';
@@ -194,7 +192,8 @@ const ReaderPdfPage = ({
       }
     });
 
-    const text = sel.toString().trim() || selectedRuns.map(r => r.text).join(' ');
+    const text =
+      sel.toString().trim() || selectedRuns.map(r => r.text).join(' ');
     if (!text) return;
 
     onTextSelected({
@@ -344,6 +343,7 @@ export const ResearchPaperReaderPage = () => {
   const { paperId = '' } = useParams<{ paperId: string }>();
   const [searchParams] = useSearchParams();
   const researchService = useService(ResearchService);
+  const gapService = useServiceOptional(KnowledgeGapService);
   const pdfService = useService(PDFService);
   const workbench = useService(WorkbenchService).workbench;
 
@@ -478,11 +478,9 @@ export const ResearchPaperReaderPage = () => {
         paperId: paper.id,
         type,
         pageNumber: targetPage,
-        rects: (
-          type === ResearchAnnotationType.bookmark
-            ? []
-            : (selection?.rects ?? [])
-        ) as any,
+        rects: (type === ResearchAnnotationType.bookmark
+          ? []
+          : (selection?.rects ?? [])) as any,
         selectedText:
           type === ResearchAnnotationType.bookmark
             ? `Bookmark on Page ${targetPage}`
@@ -649,7 +647,9 @@ export const ResearchPaperReaderPage = () => {
             <button
               type="button"
               className={styles.secondaryBtn}
-              onClick={() => setZoom(z => Math.max(0.6, +(z - 0.15).toFixed(2)))}
+              onClick={() =>
+                setZoom(z => Math.max(0.6, +(z - 0.15).toFixed(2)))
+              }
             >
               -
             </button>
@@ -657,7 +657,9 @@ export const ResearchPaperReaderPage = () => {
             <button
               type="button"
               className={styles.secondaryBtn}
-              onClick={() => setZoom(z => Math.min(2.5, +(z + 0.15).toFixed(2)))}
+              onClick={() =>
+                setZoom(z => Math.min(2.5, +(z + 0.15).toFixed(2)))
+              }
             >
               +
             </button>
@@ -719,7 +721,12 @@ export const ResearchPaperReaderPage = () => {
             >
               <form
                 onSubmit={e => void handleRunSearch(e)}
-                style={{ display: 'flex', gap: 8, alignItems: 'center', flex: 1 }}
+                style={{
+                  display: 'flex',
+                  gap: 8,
+                  alignItems: 'center',
+                  flex: 1,
+                }}
               >
                 <SearchIcon />
                 <input
@@ -830,7 +837,10 @@ export const ResearchPaperReaderPage = () => {
               style={{ flex: 1, overflowY: 'auto', padding: '20px 16px' }}
             >
               {!paper?.pdfBlobKey && paper ? (
-                <div className={styles.panelCard} style={{ maxWidth: 680, margin: '24px auto' }}>
+                <div
+                  className={styles.panelCard}
+                  style={{ maxWidth: 680, margin: '24px auto' }}
+                >
                   <h2 className={styles.panelTitle}>{paper.title}</h2>
                   <p className={styles.heroSubtitle}>
                     No PDF file is attached to this paper record yet. Upload a
@@ -940,7 +950,11 @@ export const ResearchPaperReaderPage = () => {
                       </strong>
                       <div
                         className={styles.rowMeta}
-                        style={{ whiteSpace: 'normal', maxHeight: 80, overflow: 'auto' }}
+                        style={{
+                          whiteSpace: 'normal',
+                          maxHeight: 80,
+                          overflow: 'auto',
+                        }}
                       >
                         &ldquo;{selection.text}&rdquo;
                       </div>
@@ -979,7 +993,11 @@ export const ResearchPaperReaderPage = () => {
                   )}
 
                   {annotations.map(ann => (
-                    <div key={ann.id} className={styles.panelCard} style={{ padding: 12 }}>
+                    <div
+                      key={ann.id}
+                      className={styles.panelCard}
+                      style={{ padding: 12 }}
+                    >
                       <div className={styles.panelHeader}>
                         <button
                           type="button"
@@ -989,6 +1007,31 @@ export const ResearchPaperReaderPage = () => {
                         >
                           p. {ann.pageNumber} · {ann.type}
                         </button>
+                        {gapService && (ann.selectedText || ann.commentText) ? (
+                          <button
+                            type="button"
+                            className={styles.secondaryBtn}
+                            style={{ padding: '2px 8px', fontSize: 11 }}
+                            onClick={() =>
+                              void gapService.addSnippetToBin({
+                                sourceId: `paper:${paperId}`,
+                                sourceKind: 'research_paper',
+                                sourceTitle: paper?.title ?? 'Research Paper',
+                                paperId,
+                                annotationId: ann.id,
+                                pageNumber: ann.pageNumber,
+                                excerpt:
+                                  ann.selectedText || ann.commentText || '',
+                                comment: ann.commentText ?? undefined,
+                                tags: Array.isArray(paper?.tags)
+                                  ? paper.tags.map(String)
+                                  : [],
+                              })
+                            }
+                          >
+                            + Research Bin
+                          </button>
+                        ) : null}
                         <button
                           type="button"
                           className={styles.dangerBtn}
@@ -1010,7 +1053,10 @@ export const ResearchPaperReaderPage = () => {
                         </div>
                       ) : null}
                       {ann.commentText ? (
-                        <div className={styles.rowMeta} style={{ whiteSpace: 'normal' }}>
+                        <div
+                          className={styles.rowMeta}
+                          style={{ whiteSpace: 'normal' }}
+                        >
                           {ann.commentText}
                         </div>
                       ) : null}

@@ -7,6 +7,7 @@ import {
 } from '@affine/component';
 import { FavoriteButton } from '@affine/core/blocksuite/block-suite-header/favorite';
 import { InfoButton } from '@affine/core/blocksuite/block-suite-header/info';
+import { JournalAiRestructureButton } from '@affine/core/blocksuite/block-suite-header/journal/ai-restructure-button';
 import { JournalWeekDatePicker } from '@affine/core/blocksuite/block-suite-header/journal/date-picker';
 import { JournalTodayButton } from '@affine/core/blocksuite/block-suite-header/journal/today-button';
 import { PageHeaderMenuButton } from '@affine/core/blocksuite/block-suite-header/menu';
@@ -110,6 +111,7 @@ export function JournalPageHeader({ page, workspace }: PageHeaderProps) {
       </div>
       <TemplateMark className={styles.journalTemplateMark} />
       {hideToday ? null : <JournalTodayButton />}
+      <JournalAiRestructureButton page={page} />
       <HeaderDivider />
       <PageHeaderMenuButton
         isJournal

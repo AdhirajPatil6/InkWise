@@ -12,6 +12,7 @@ import { useAppSettingHelper } from '@affine/core/components/hooks/affine/use-ap
 import { useEnableAI } from '@affine/core/components/hooks/affine/use-enable-ai';
 import { useRegisterBlocksuiteEditorCommands } from '@affine/core/components/hooks/affine/use-register-blocksuite-editor-commands';
 import { useActiveBlocksuiteEditor } from '@affine/core/components/hooks/use-block-suite-editor';
+import { IdeaGardenOverlayHost } from '@affine/core/components/idea-garden';
 import { PageDetailEditor } from '@affine/core/components/page-detail-editor';
 import { WorkspacePropertySidebar } from '@affine/core/components/properties/sidebar';
 import { TrashPageFooter } from '@affine/core/components/pure/trash-page-footer';
@@ -74,11 +75,17 @@ import { useParams } from 'react-router-dom';
 import type { Subscription } from 'rxjs';
 
 import { PageNotFound } from '../../404';
-import { PageModeResearchSidebar } from '../research/components/page-mode-research-sidebar';
+import { DevilAdvocateDrawer } from '../research/components/devil-advocate-drawer';
+import {
+  PageModeResearchSidebar,
+  type PageModeResearchToolTab,
+} from '../research/components/page-mode-research-sidebar';
 import {
   PageModeRibbon,
   type PageModeSidebarTab,
 } from '../research/components/page-mode-ribbon';
+import { PageWritingCoachOverlay } from '../research/components/page-writing-coach-overlay';
+import { useDevilAdvocateController } from '../research/components/use-devil-advocate';
 import * as styles from './detail-page.css';
 import { DetailPageHeader } from './detail-page-header';
 import { DetailPageWrapper } from './detail-page-wrapper';
@@ -345,6 +352,10 @@ const DetailPageImpl = memo(function DetailPageImpl() {
   const [ribbonReadOnly, setRibbonReadOnly] = useState(false);
   const [ribbonFontFamily, setRibbonFontFamily] = useState('inherit');
   const [ribbonFontSize, setRibbonFontSize] = useState('inherit');
+  const [researchTabRequest, setResearchTabRequest] = useState<{
+    tab: PageModeResearchToolTab;
+    seq: number;
+  } | null>(null);
 
   // Ensure research documents list is loaded and auto-enable 2-col for IEEE papers
   useEffect(() => {
@@ -394,7 +405,7 @@ const DetailPageImpl = memo(function DetailPageImpl() {
             structuredContent: {
               ...sc,
               formatting: {
-                ...(sc.formatting ?? {}),
+                ...sc.formatting,
                 columnMode: next ? 'two' : 'one',
               },
             } as any,
@@ -408,6 +419,12 @@ const DetailPageImpl = memo(function DetailPageImpl() {
   const canEdit = useGuard('Doc_Update', doc.id);
 
   const readonly = !canEdit || isInTrash || ribbonReadOnly;
+
+  const devilAdvocate = useDevilAdvocateController({
+    docId: doc.id,
+    isActive: isActiveView,
+    getBlockSuiteDoc: () => doc.blockSuiteDoc,
+  });
 
   const activeSc = activeResearchDoc?.structuredContent as unknown as
     | AcademicDocumentContent
@@ -429,7 +446,7 @@ const DetailPageImpl = memo(function DetailPageImpl() {
         ...computePageLayoutCssVars({
           ...activeAcademicStyle,
           columnCount: ieeeTwoCol
-            ? Math.max(2, activeAcademicStyle.columnCount) as 1 | 2 | 3
+            ? (Math.max(2, activeAcademicStyle.columnCount) as 1 | 2 | 3)
             : 1,
         }),
         ...computeParagraphCssVars(activeAcademicStyle),
@@ -443,6 +460,24 @@ const DetailPageImpl = memo(function DetailPageImpl() {
     },
     [workbench, view]
   );
+
+  const handleOpenDeepInsights = useCallback(() => {
+    workbench.openSidebar();
+    view.activeSidebarTab('research');
+    setResearchTabRequest(prev => ({
+      tab: 'insights',
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  }, [workbench, view]);
+
+  const handleOpenWritingCoach = useCallback(() => {
+    workbench.openSidebar();
+    view.activeSidebarTab('research');
+    setResearchTabRequest(prev => ({
+      tab: 'writing-coach',
+      seq: (prev?.seq ?? 0) + 1,
+    }));
+  }, [workbench, view]);
 
   return (
     <FrameworkScope scope={editor.scope}>
@@ -470,6 +505,8 @@ const DetailPageImpl = memo(function DetailPageImpl() {
               canEdit={Boolean(canEdit && !isInTrash)}
               onToggleReadOnly={setRibbonReadOnly}
               onOpenSidebarTab={openSidebarTab}
+              onOpenDeepInsights={handleOpenDeepInsights}
+              onOpenWritingCoach={handleOpenWritingCoach}
               fontFamily={ribbonFontFamily}
               onFontFamilyChange={setRibbonFontFamily}
               fontSizePx={ribbonFontSize}
@@ -525,6 +562,29 @@ const DetailPageImpl = memo(function DetailPageImpl() {
             />
           </AffineErrorBoundary>
           {isInTrash ? <TrashPageFooter /> : null}
+          {mode === 'page' && editorContainer && !isInTrash ? (
+            <PageWritingCoachOverlay
+              doc={doc}
+              editorContainer={editorContainer}
+              onOpenSidebarCoach={handleOpenWritingCoach}
+            />
+          ) : null}
+          {mode === 'edgeless' && editorContainer && !isInTrash ? (
+            <IdeaGardenOverlayHost
+              doc={doc}
+              editorContainer={editorContainer}
+            />
+          ) : null}
+          <DevilAdvocateDrawer
+            open={devilAdvocate.open}
+            anchor={devilAdvocate.anchor}
+            loading={devilAdvocate.loading}
+            error={devilAdvocate.error}
+            analysis={devilAdvocate.analysis}
+            onClose={devilAdvocate.close}
+            onRetry={devilAdvocate.retry}
+            onReplaceSelection={devilAdvocate.replaceSelection}
+          />
         </div>
       </ViewBody>
 
@@ -544,11 +604,13 @@ const DetailPageImpl = memo(function DetailPageImpl() {
         unmountOnInactive={false}
       >
         <PageModeResearchSidebar
+          doc={doc}
           docId={doc.id}
           docTitle={doc.title$.value ?? ''}
           editorContainer={editorContainer}
           isTwoCol={ieeeTwoCol}
           onToggleTwoCol={handleToggleTwoCol}
+          requestedTab={researchTabRequest}
         />
       </ViewSidebarTab>
 

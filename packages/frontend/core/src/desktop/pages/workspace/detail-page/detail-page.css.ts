@@ -3,6 +3,7 @@ import { cssVarV2 } from '@toeverything/theme/v2';
 import { globalStyle, style } from '@vanilla-extract/css';
 
 export const mainContainer = style({
+  position: 'relative',
   containerType: 'inline-size',
   display: 'flex',
   flexDirection: 'column',
@@ -95,15 +96,12 @@ globalStyle(
   }
 );
 
-globalStyle(
-  `${affineDocViewport}[data-ieee-two-col="true"]`,
-  {
-    vars: {
-      '--affine-editor-width': '1060px',
-      '--affine-editor-side-padding': '40px',
-    },
-  }
-);
+globalStyle(`${affineDocViewport}[data-ieee-two-col="true"]`, {
+  vars: {
+    '--affine-editor-width': '1060px',
+    '--affine-editor-side-padding': '40px',
+  },
+});
 
 globalStyle(
   `${affineDocViewport}[data-ieee-two-col="true"] .affine-page-root-block-container`,
@@ -114,20 +112,14 @@ globalStyle(
   }
 );
 
-globalStyle(
-  `${affineDocViewport}[data-ieee-two-col="true"] doc-title`,
-  {
-    textAlign: 'center',
-  }
-);
+globalStyle(`${affineDocViewport}[data-ieee-two-col="true"] doc-title`, {
+  textAlign: 'center',
+});
 
-globalStyle(
-  `${affineDocViewport}[data-ieee-two-col="true"] affine-note`,
-  {
-    display: 'block',
-    width: '100%',
-  }
-);
+globalStyle(`${affineDocViewport}[data-ieee-two-col="true"] affine-note`, {
+  display: 'block',
+  width: '100%',
+});
 
 globalStyle(
   `${affineDocViewport}[data-ieee-two-col="true"] affine-note > .affine-note-block-container > .affine-block-children-container`,

@@ -6,6 +6,11 @@ import { PermissionAccess } from '../../../core/permission';
 import { Models } from '../../../models';
 import { CopilotEmbeddingClientService } from '../../copilot/embedding';
 import { CapabilityRuntime } from '../../copilot/runtime/capability-runtime';
+import {
+  WritingDnaConsistencyService,
+  WritingDnaMiddlewareService,
+  type WritingDnaTaskType,
+} from '../../writing-dna';
 import { CitationService } from './citation.service';
 
 export const ReaderAiActionSchema = z.enum([
@@ -203,7 +208,9 @@ export class ResearchAiService {
     private readonly citationService: CitationService,
     @Optional() private readonly runtime?: CapabilityRuntime,
     @Optional()
-    private readonly embeddingClients?: CopilotEmbeddingClientService
+    private readonly embeddingClients?: CopilotEmbeddingClientService,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService,
+    @Optional() private readonly dnaConsistency?: WritingDnaConsistencyService
   ) {}
 
   async runReaderAction(params: {
@@ -254,13 +261,31 @@ export class ResearchAiService {
       };
     }
 
-    const systemPrompt = [
+    const baseSystemPrompt = [
       'You are InkWise Research Paper Reader Assistant.',
       ACTION_INSTRUCTIONS[parsedAction.data],
       'CRITICAL PROVENANCE RULES:',
       '- Never invent citations, experiments, datasets, or numbers not present in the source.',
       '- Return valid JSON only with keys: "verifiedFromSource" (string[] of direct factual statements or quotes from the provided text with page number if known), "aiAnalysis" (string explanation), and "keyPoints" (string[]).',
     ].join('\n');
+
+    const readerTaskType: WritingDnaTaskType =
+      parsedAction.data === 'summarize_section' ||
+      parsedAction.data === 'extract_findings'
+        ? 'summarize'
+        : 'explain';
+    const personalizedReader = this.writingDna
+      ? await this.writingDna.personalizeSystemPrompt(baseSystemPrompt, {
+          userId: params.userId,
+          workspaceId: params.workspaceId,
+          taskType: readerTaskType,
+          featureKey:
+            readerTaskType === 'summarize' ? 'summarization' : 'explanation',
+          contextHint: 'academic_writing',
+          hasCanvasContext: true,
+        })
+      : { systemPrompt: baseSystemPrompt, directive: null };
+    const systemPrompt = personalizedReader.systemPrompt;
 
     const userPrompt = [
       `Paper Title: ${paper.title}`,
@@ -294,6 +319,15 @@ export class ResearchAiService {
 
       const rawText = response ?? '';
       const structured = parseAiJson(rawText);
+      const aiAnalysis = structured?.aiAnalysis ?? rawText;
+      if (aiAnalysis.trim()) {
+        void this.writingDna?.recordGeneratedOutput(
+          params.userId,
+          null,
+          `research_reader:${parsedAction.data}`,
+          aiAnalysis
+        );
+      }
       return {
         action: parsedAction.data,
         paperId: paper.id,
@@ -301,7 +335,7 @@ export class ResearchAiService {
         verifiedFromSource: structured?.verifiedFromSource?.length
           ? structured.verifiedFromSource
           : [sourceExcerpt.slice(0, 400)],
-        aiAnalysis: structured?.aiAnalysis ?? rawText,
+        aiAnalysis,
         keyPoints: structured?.keyPoints ?? [],
         modelId: 'configured-llm',
       };
@@ -356,22 +390,45 @@ export class ResearchAiService {
         action: parsedAction.data,
         originalText,
         suggestedText: originalText,
-        findings: [
-          'AI runtime unavailable; original text preserved verbatim.',
-        ],
+        findings: ['AI runtime unavailable; original text preserved verbatim.'],
         disclaimer:
           'Optional AI suggestion — document text is unchanged until you click Apply.',
         modelId: 'manual-preserve',
       };
     }
 
-    const systemPrompt = [
+    const baseSystemPrompt = [
       'You are InkWise Academic Writing Assistant.',
       WRITING_INSTRUCTIONS[parsedAction.data],
       'CRITICAL RULES:',
       '- Never fabricate citations, DOIs, dataset numbers, or author claims.',
       '- Return valid JSON with keys: "aiAnalysis" (string containing ONLY the revised academic text), and "keyPoints" (string[] listing specific issues/suggestions/unsupported claims found).',
     ].join('\n');
+
+    const writingTaskType: WritingDnaTaskType =
+      parsedAction.data === 'check_grammar'
+        ? 'grammar'
+        : parsedAction.data === 'shorten'
+          ? 'summarize'
+          : parsedAction.data === 'expand' ||
+              parsedAction.data === 'suggest_transitions'
+            ? 'writing_generation'
+            : 'rewrite';
+    const personalizedWriting = this.writingDna
+      ? await this.writingDna.personalizeSystemPrompt(baseSystemPrompt, {
+          userId: params.userId,
+          workspaceId: params.workspaceId,
+          taskType: writingTaskType,
+          featureKey:
+            writingTaskType === 'grammar'
+              ? 'grammar'
+              : writingTaskType === 'rewrite'
+                ? 'rewriting'
+                : 'writingAssistant',
+          contextHint: 'academic_writing',
+        })
+      : { systemPrompt: baseSystemPrompt, directive: null };
+    const systemPrompt = personalizedWriting.systemPrompt;
 
     try {
       const response = await this.runtime.text(
@@ -398,10 +455,36 @@ export class ResearchAiService {
       );
 
       const structured = parseAiJson(response ?? '');
+      let suggestedText = structured?.aiAnalysis ?? (response || originalText);
+      if (
+        this.dnaConsistency &&
+        personalizedWriting.directive?.applied &&
+        suggestedText.trim()
+      ) {
+        const checked = await this.dnaConsistency.checkAndOptionallyRefine({
+          text: suggestedText,
+          taskType: writingTaskType,
+          consistencyCheckEnabled:
+            personalizedWriting.directive.consistencyCheckEnabled,
+          vocabularyDna: personalizedWriting.directive.vocabularyDna,
+          structureDna: personalizedWriting.directive.structureDna,
+          toneDna: personalizedWriting.directive.toneDna,
+          styleInstruction: personalizedWriting.directive.directiveBlock,
+        });
+        suggestedText = checked.text;
+      }
+      if (suggestedText.trim() && suggestedText !== originalText) {
+        void this.writingDna?.recordGeneratedOutput(
+          params.userId,
+          null,
+          `writing_assist:${parsedAction.data}`,
+          suggestedText
+        );
+      }
       return {
         action: parsedAction.data,
         originalText,
-        suggestedText: structured?.aiAnalysis ?? (response || originalText),
+        suggestedText,
         findings: structured?.keyPoints ?? [],
         disclaimer:
           'AI Suggestion — review carefully. Your document will not be modified unless you explicitly click Accept Suggestion.',
@@ -469,7 +552,8 @@ export class ResearchAiService {
       researchProblem:
         paper.abstract?.slice(0, 320) ||
         'Not explicitly specified in available paper metadata.',
-      objectives: 'Not explicitly extracted yet (upload full PDF or review abstract).',
+      objectives:
+        'Not explicitly extracted yet (upload full PDF or review abstract).',
       proposedMethodology: 'Not explicitly extracted yet.',
       dataset: 'Not explicitly reported in available metadata.',
       algorithms: 'Not explicitly reported in available metadata.',
@@ -625,7 +709,10 @@ export class ResearchAiService {
       ),
       this.models.research.listReferences(params.workspaceId, params.projectId),
       params.documentId
-        ? this.models.research.getDocument(params.workspaceId, params.documentId)
+        ? this.models.research.getDocument(
+            params.workspaceId,
+            params.documentId
+          )
         : Promise.resolve(null),
       this.models.research.getDashboardData(params.workspaceId),
     ]);
@@ -638,9 +725,7 @@ export class ResearchAiService {
 
     const verifiedSources: VerifiedResearchSource[] = [];
     const blobToPaper = new Map(
-      allPapers
-        .filter(p => p.pdfBlobKey)
-        .map(p => [p.pdfBlobKey!, p])
+      allPapers.filter(p => p.pdfBlobKey).map(p => [p.pdfBlobKey!, p])
     );
 
     // Optional pgvector semantic retrieval when embeddings are active
@@ -657,12 +742,13 @@ export class ResearchAiService {
             }
           );
           if (queryVec?.embedding?.length) {
-            const chunks = await this.models.copilotWorkspace.matchBlobEmbedding(
-              params.workspaceId,
-              queryVec.embedding,
-              6,
-              0.78
-            );
+            const chunks =
+              await this.models.copilotWorkspace.matchBlobEmbedding(
+                params.workspaceId,
+                queryVec.embedding,
+                6,
+                0.78
+              );
             for (const c of chunks) {
               const paper = blobToPaper.get(c.blobId);
               if (paper) {
@@ -708,7 +794,9 @@ export class ResearchAiService {
       const sc = doc.structuredContent as Record<string, any> | null;
       const previewBody = Array.isArray(sc?.sections)
         ? sc.sections
-            .map((s: any) => `${s.heading}: ${String(s.body ?? '').slice(0, 200)}`)
+            .map(
+              (s: any) => `${s.heading}: ${String(s.body ?? '').slice(0, 200)}`
+            )
             .join(' | ')
         : '';
       verifiedSources.push({
@@ -755,7 +843,8 @@ export class ResearchAiService {
         params.projectId
       );
       citationRecommendations = refs.slice(0, 5).map(r => ({
-        claimExcerpt: params.selectedText?.slice(0, 120) || 'Manuscript context',
+        claimExcerpt:
+          params.selectedText?.slice(0, 120) || 'Manuscript context',
         suggestedCiteKey: r.citeKey,
         title: r.title,
         reason: `Available in workspace Reference Manager (${r.publicationYear ?? 'n.d.'}${r.doi ? `, DOI: ${r.doi}` : ''}).`,
@@ -808,7 +897,7 @@ export class ResearchAiService {
       };
     }
 
-    const systemPrompt = [
+    const baseSystemPrompt = [
       'You are InkWise AI Research Assistant.',
       MODE_SYSTEM_PROMPTS[mode],
       'STRICT PROVENANCE RULES:',
@@ -817,6 +906,18 @@ export class ResearchAiService {
       '3. NEVER fabricate citations, DOIs, authors, sample sizes, or experimental metrics.',
       '4. Return valid JSON ONLY with keys: "answer" (string grounded response citing sources), "aiSuggestions" (string[] explicitly marked as AI recommendations/next steps).',
     ].join('\n');
+
+    const personalizedAssistant = this.writingDna
+      ? await this.writingDna.personalizeSystemPrompt(baseSystemPrompt, {
+          userId: params.userId,
+          workspaceId: params.workspaceId,
+          taskType: 'canvas_grounded',
+          featureKey: 'canvasAi',
+          contextHint: 'academic_writing',
+          hasCanvasContext: true,
+        })
+      : { systemPrompt: baseSystemPrompt, directive: null };
+    const systemPrompt = personalizedAssistant.systemPrompt;
 
     try {
       const raw = await this.runtime.text(
@@ -855,6 +956,33 @@ export class ResearchAiService {
         }
       } catch {
         // Use plain response text cleanly
+      }
+
+      if (
+        this.dnaConsistency &&
+        personalizedAssistant.directive?.applied &&
+        parsedAnswer.trim()
+      ) {
+        const checked = await this.dnaConsistency.checkAndOptionallyRefine({
+          text: parsedAnswer,
+          taskType: 'canvas_grounded',
+          consistencyCheckEnabled:
+            personalizedAssistant.directive.consistencyCheckEnabled,
+          vocabularyDna: personalizedAssistant.directive.vocabularyDna,
+          structureDna: personalizedAssistant.directive.structureDna,
+          toneDna: personalizedAssistant.directive.toneDna,
+          styleInstruction: personalizedAssistant.directive.directiveBlock,
+        });
+        parsedAnswer = checked.text;
+      }
+
+      if (parsedAnswer.trim()) {
+        void this.writingDna?.recordGeneratedOutput(
+          params.userId,
+          null,
+          `research_assistant:${mode}`,
+          parsedAnswer
+        );
       }
 
       return {

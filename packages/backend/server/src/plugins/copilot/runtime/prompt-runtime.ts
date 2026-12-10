@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import { CopilotPromptNotFound } from '../../../base';
+import { WritingDnaMiddlewareService } from '../../writing-dna';
 import { PromptService } from '../prompt/service';
 import {
   type CopilotChatOptions,
@@ -25,7 +26,8 @@ export class PromptRuntime {
   constructor(
     private readonly prompts: PromptService,
     private readonly capabilityPolicy: CapabilityPolicyHost,
-    private readonly runtime: CapabilityRuntime
+    private readonly runtime: CapabilityRuntime,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService
   ) {}
 
   private async preparePrompt(
@@ -68,10 +70,21 @@ export class PromptRuntime {
     } = {}
   ) {
     const prepared = await this.preparePrompt(promptName, params, options);
+    const messages =
+      options.providerOptions?.user && this.writingDna
+        ? (
+            await this.writingDna.personalizeMessages(prepared.finalMessages, {
+              userId: options.providerOptions.user,
+              workspaceId: options.providerOptions.workspace,
+              promptName,
+              actionId: options.providerOptions.actionId,
+            })
+          ).messages
+        : prepared.finalMessages;
 
     return await this.runtime.text(
       { modelId: prepared.modelId },
-      prepared.finalMessages,
+      messages,
       {
         ...prepared.prompt.config,
         ...options.providerOptions,
@@ -93,10 +106,21 @@ export class PromptRuntime {
     }
   ) {
     const prepared = await this.preparePrompt(promptName, params, options);
+    const messages =
+      options.providerOptions?.user && this.writingDna
+        ? (
+            await this.writingDna.personalizeMessages(prepared.finalMessages, {
+              userId: options.providerOptions.user,
+              workspaceId: options.providerOptions.workspace,
+              promptName,
+              actionId: options.providerOptions.actionId,
+            })
+          ).messages
+        : prepared.finalMessages;
 
     return await this.runtime.generateStructuredValue(
       { modelId: prepared.modelId },
-      prepared.finalMessages,
+      messages,
       {
         ...prepared.prompt.config,
         ...options.providerOptions,

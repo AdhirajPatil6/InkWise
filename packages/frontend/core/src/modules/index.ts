@@ -34,13 +34,15 @@ import { configureFeatureFlagModule } from './feature-flag';
 import { configureGlobalContextModule } from './global-context';
 import { configureI18nModule } from './i18n';
 import { configureIconPickerModule } from './icon-picker';
-import { configureResearchModule } from './research';
+import { configureIdeaIntelligenceModule } from './idea-intelligence';
 import { configureImportModule } from './import';
 import { configureImportClipperModule } from './import-clipper';
 import { configureImportTemplateModule } from './import-template';
 import { configureIntegrationModule } from './integration';
 import { configureJournalModule } from './journal';
+import { configureKnowledgeGapModule } from './knowledge-gap';
 import { configureLifecycleModule } from './lifecycle';
+import { configureLifePagesModule } from './lifepages';
 import { configureMediaModule } from './media';
 import { configureNavigationModule } from './navigation';
 import { configureNavigationPanelModule } from './navigation-panel';
@@ -52,6 +54,7 @@ import { configurePDFModule } from './pdf';
 import { configurePeekViewModule } from './peek-view';
 import { configurePermissionsModule } from './permissions';
 import { configureQuickSearchModule } from './quicksearch';
+import { configureResearchModule } from './research';
 import { configSearchMenuModule } from './search-menu';
 import { configureShareDocsModule } from './share-doc';
 import { configureShareSettingModule } from './share-setting';
@@ -70,6 +73,7 @@ import { configureUserspaceModule } from './userspace';
 import { configureWorkspaceModule } from './workspace';
 import { configureIndexerEmbeddingModule } from './workspace-indexer-embedding';
 import { configureWorkspacePropertyModule } from './workspace-property';
+import { configureWritingDnaModule } from './writing-dna';
 
 export function configureCommonModules(framework: Framework) {
   configureI18nModule(framework);
@@ -137,5 +141,9 @@ export function configureCommonModules(framework: Framework) {
   configureDocSummaryModule(framework);
   configurePaywallModule(framework);
   configureIconPickerModule(framework);
+  configureIdeaIntelligenceModule(framework);
+  configureKnowledgeGapModule(framework);
   configureResearchModule(framework);
+  configureWritingDnaModule(framework);
+  configureLifePagesModule(framework);
 }

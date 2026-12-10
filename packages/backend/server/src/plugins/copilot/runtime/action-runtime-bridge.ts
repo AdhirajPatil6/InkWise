@@ -7,6 +7,7 @@ import {
   type NativeActionRuntimeInput,
   runNativeActionRecipePreparedStream,
 } from '../../../native';
+import { WritingDnaMiddlewareService } from '../../writing-dna';
 import type {
   CopilotImageOptions,
   CopilotProviderType,
@@ -107,7 +108,8 @@ export class ActionRuntimeBridge {
   constructor(
     private readonly models: Models,
     private readonly turnPersistence: TurnPersistence,
-    @Optional() private readonly plans?: ExecutionPlanBuilder
+    @Optional() private readonly plans?: ExecutionPlanBuilder,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService
   ) {}
 
   protected runNativeStream(
@@ -332,12 +334,22 @@ export class ActionRuntimeBridge {
         }
       }
 
+      const summaryText =
+        status === 'succeeded' ? summarizeActionResult(result) : null;
+      if (status === 'succeeded' && summaryText) {
+        void this.writingDna?.recordGeneratedOutput(
+          input.userId,
+          input.docId,
+          `action:${input.actionId}`,
+          summaryText
+        );
+      }
+
       await this.models.copilotActionRun.complete(run.id, {
         status,
         result: status === 'succeeded' ? result : undefined,
         artifacts: status === 'succeeded' ? artifacts : undefined,
-        resultSummary:
-          status === 'succeeded' ? summarizeActionResult(result) : null,
+        resultSummary: summaryText,
         errorCode,
         trace: finalEvent?.trace ?? undefined,
         assistantMessageId,

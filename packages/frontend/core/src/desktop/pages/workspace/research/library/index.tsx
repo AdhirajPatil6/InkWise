@@ -1,7 +1,8 @@
+import { GardenCanvas } from '@affine/core/desktop/pages/workspace/idea-garden/garden-canvas';
 import {
   type PaperAnalysisFields,
-  ResearchReadingStatus,
   type ResearchPaperObjectType,
+  ResearchReadingStatus,
   ResearchService,
 } from '@affine/core/modules/research';
 import {
@@ -24,7 +25,6 @@ import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { GardenCanvas } from '@affine/core/desktop/pages/workspace/idea-garden/garden-canvas';
 import { ResearchAiAssistantModal } from '../components/research-ai-panel';
 import * as styles from '../research.css';
 

@@ -1,7 +1,3 @@
-import {
-  createResearchProjectMutation,
-  enableResearchWorkspaceMutation,
-} from '@affine/graphql';
 import { Button, ConfirmModal, notify, RowInput } from '@affine/component';
 import { useAsyncCallback } from '@affine/core/components/hooks/affine-async-hooks';
 import {
@@ -16,6 +12,10 @@ import {
 } from '@affine/core/modules/dialogs';
 import { WorkspacesService } from '@affine/core/modules/workspace';
 import { buildShowcaseWorkspace } from '@affine/core/utils/first-app-data';
+import {
+  createResearchProjectMutation,
+  enableResearchWorkspaceMutation,
+} from '@affine/graphql';
 import { useI18n } from '@affine/i18n';
 import track from '@affine/track';
 import { FrameworkScope, useLiveData, useService } from '@toeverything/infra';

@@ -1,3 +1,4 @@
+import { KnowledgeGapPanel } from '@affine/core/components/idea-garden';
 import {
   type LiteratureReviewEntryObjectType,
   type LiteratureReviewSynthesisResult,
@@ -15,8 +16,8 @@ import { AiOutlineIcon, PlusIcon, ViewLayersIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useState } from 'react';
 
-import * as styles from '../research.css';
 import { ResearchAiAssistantModal } from '../components/research-ai-panel';
+import * as styles from '../research.css';
 
 export const LiteratureReviewPage = () => {
   const researchService = useService(ResearchService);
@@ -36,6 +37,7 @@ export const LiteratureReviewPage = () => {
   const [showAddPaper, setShowAddPaper] = useState(false);
   const [paperToAddId, setPaperToAddId] = useState('');
   const [aiAssistantOpen, setAiAssistantOpen] = useState(false);
+  const [gapDetectorOpen, setGapDetectorOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -174,9 +176,7 @@ export const LiteratureReviewPage = () => {
       workbench.openDoc(created.docId || created.id);
       workbench.openSidebar();
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to open in Studio'
-      );
+      setError(err instanceof Error ? err.message : 'Failed to open in Studio');
     } finally {
       setBusy(false);
     }
@@ -224,7 +224,8 @@ export const LiteratureReviewPage = () => {
               disabled={busy || entries.length === 0}
               onClick={() => void handleSynthesize()}
             >
-              <AiOutlineIcon /> Compare & Synthesize ({selectedIds.length || entries.length})
+              <AiOutlineIcon /> Compare & Synthesize (
+              {selectedIds.length || entries.length})
             </button>
             <button
               type="button"
@@ -232,6 +233,13 @@ export const LiteratureReviewPage = () => {
               onClick={() => setAiAssistantOpen(true)}
             >
               <AiOutlineIcon /> Ask AI
+            </button>
+            <button
+              type="button"
+              className={styles.secondaryBtn}
+              onClick={() => setGapDetectorOpen(v => !v)}
+            >
+              Knowledge Gaps
             </button>
           </div>
         </div>
@@ -577,6 +585,14 @@ export const LiteratureReviewPage = () => {
           initialMode="literature_review"
           projectId={projectId || undefined}
         />
+        {gapDetectorOpen ? (
+          <KnowledgeGapPanel
+            scopeKey={`lit-matrix:${projectId || 'all'}`}
+            initialScopeType="literature_matrix"
+            initialProjectId={projectId || undefined}
+            onClose={() => setGapDetectorOpen(false)}
+          />
+        ) : null}
       </ViewBody>
     </>
   );

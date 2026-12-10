@@ -567,7 +567,7 @@ export class IeeeFormattingService {
         line.length > 3 &&
         line.length <= 180 &&
         !/[.!?]$/.test(line) &&
-        !/:$/.test(line)
+        !line.endsWith(':')
       ) {
         title = line.replace(/^#\s*/, '');
         ambiguousSegments.push({

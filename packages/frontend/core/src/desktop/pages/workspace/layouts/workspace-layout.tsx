@@ -3,7 +3,6 @@ import { AiLoginRequiredModal } from '@affine/core/components/affine/auth/ai-log
 import { useResponsiveSidebar } from '@affine/core/components/hooks/use-responsive-siedebar';
 import { SWRConfigProvider } from '@affine/core/components/providers/swr-config-provider';
 import { WorkspaceSideEffects } from '@affine/core/components/providers/workspace-side-effects';
-import { AIIsland } from '@affine/core/desktop/components/ai-island';
 import { AppContainer } from '@affine/core/desktop/components/app-container';
 import { DocumentTitle } from '@affine/core/desktop/components/document-title';
 import { WorkspaceDialogs } from '@affine/core/desktop/dialogs';
@@ -32,9 +31,6 @@ export const WorkspaceLayout = function WorkspaceLayout({
       <DocumentTitle />
 
       <WorkspaceLayoutInner>{children}</WorkspaceLayoutInner>
-      {/* should show after workspace loaded */}
-      {/* FIXME: wait for better ai, <WorkspaceAIOnboarding /> */}
-      <AIIsland />
       <uniReactRoot.Root />
     </SWRConfigProvider>
   );

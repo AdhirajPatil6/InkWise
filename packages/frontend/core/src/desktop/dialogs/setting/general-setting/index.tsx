@@ -29,6 +29,7 @@ import { MeetingsSettings } from './meetings';
 import { NotificationSettings } from './notifications';
 import { AFFiNEPricingPlans } from './plans';
 import { Shortcuts } from './shortcuts';
+import { WritingDnaSettings } from './writing-dna';
 
 export type GeneralSettingList = SettingSidebarItem[];
 
@@ -135,6 +136,13 @@ export const useGeneralSettingList = (): GeneralSettingList => {
     }
 
     settings.push({
+      key: 'writing-dna',
+      title: 'Personal Writing DNA',
+      icon: <PenIcon />,
+      testId: 'writing-dna-panel-trigger',
+    });
+
+    settings.push({
       key: 'experimental-features',
       title: t['com.affine.settings.workspace.experimental-features'](),
       icon: <ExperimentIcon />,
@@ -178,6 +186,8 @@ export const GeneralSetting = ({
       return <BillingSettings onChangeSettingState={onChangeSettingState} />;
     case 'experimental-features':
       return <ExperimentalFeatures />;
+    case 'writing-dna':
+      return <WritingDnaSettings />;
     case 'backup':
       return <BackupSettingPanel />;
     default:

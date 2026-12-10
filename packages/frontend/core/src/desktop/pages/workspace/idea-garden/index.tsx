@@ -1,4 +1,3 @@
-import { useI18n } from '@affine/i18n';
 import {
   ViewBody,
   ViewHeader,
@@ -9,8 +8,6 @@ import { GardenCanvas } from './garden-canvas';
 import * as styles from './idea-garden.css';
 
 export const IdeaGardenPage = () => {
-  const t = useI18n();
-
   return (
     <>
       <ViewTitle title="Idea Garden" />

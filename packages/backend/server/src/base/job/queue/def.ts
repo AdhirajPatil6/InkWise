@@ -31,6 +31,7 @@ export enum Queue {
   CALENDAR = 'calendar',
   BACKENDRUNTIME = 'backendRuntime',
   INVITE_ABUSE = 'inviteAbuse',
+  RESEARCH = 'research',
 }
 
 export const QUEUES = Object.values(Queue);

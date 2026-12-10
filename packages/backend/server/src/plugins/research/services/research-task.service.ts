@@ -10,6 +10,7 @@ import { BadRequest, NotFound, safeFetch } from '../../../base';
 import { PermissionAccess } from '../../../core/permission';
 import { Models } from '../../../models';
 import { CapabilityRuntime } from '../../copilot/runtime/capability-runtime';
+import { WritingDnaMiddlewareService } from '../../writing-dna';
 
 const CreateTaskSchema = z.object({
   workspaceId: z.string().min(1),
@@ -57,7 +58,8 @@ export class ResearchTaskService {
   constructor(
     private readonly models: Models,
     private readonly ac: PermissionAccess,
-    @Optional() private readonly runtime?: CapabilityRuntime
+    @Optional() private readonly runtime?: CapabilityRuntime,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService
   ) {}
 
   async listTasks(
@@ -160,7 +162,10 @@ export class ResearchTaskService {
       .workspace(workspaceId)
       .assert('Workspace.CreateDoc');
 
-    const project = await this.models.research.getProject(workspaceId, projectId);
+    const project = await this.models.research.getProject(
+      workspaceId,
+      projectId
+    );
     if (!project) {
       throw new NotFound(`Research project ${projectId} not found`);
     }
@@ -182,13 +187,23 @@ export class ResearchTaskService {
 
     if (this.runtime) {
       try {
+        const baseSystemPrompt =
+          'Propose 3 concrete, actionable next research tasks for the researcher based strictly on the project state. Valid categories: literature_review, reading, experimentation, data_collection, writing, editing, submission. Valid priorities: low, medium, high, urgent. Return strict JSON array of objects with keys: title, description, category, priority, milestone.';
+        const personalized = this.writingDna
+          ? await this.writingDna.personalizeSystemPrompt(baseSystemPrompt, {
+              userId,
+              workspaceId,
+              taskType: 'explain',
+              featureKey: 'explanation',
+              contextHint: 'academic_writing',
+            })
+          : { systemPrompt: baseSystemPrompt };
         const raw = await this.runtime.text(
           {},
           [
             {
               role: 'system',
-              content:
-                'Propose 3 concrete, actionable next research tasks for the researcher based strictly on the project state. Valid categories: literature_review, reading, experimentation, data_collection, writing, editing, submission. Valid priorities: low, medium, high, urgent. Return strict JSON array of objects with keys: title, description, category, priority, milestone.',
+              content: personalized.systemPrompt,
             },
             {
               role: 'user',
@@ -197,7 +212,8 @@ export class ResearchTaskService {
                 objectives: project.objectives,
                 researchQuestions: project.researchQuestions,
                 paperCount: papers.length,
-                unreadPapers: papers.filter(p => p.readingStatus === 'unread').length,
+                unreadPapers: papers.filter(p => p.readingStatus === 'unread')
+                  .length,
                 literatureReviewCount: litEntries.length,
                 documentCount: docs.length,
                 existingTaskTitles: existingTasks.map(t => t.title),
@@ -221,7 +237,10 @@ export class ResearchTaskService {
         const arr = JSON.parse(cleaned);
         if (Array.isArray(arr)) {
           suggestedSpecs = arr.slice(0, 4).map((item: any) => ({
-            title: String(item.title || 'Follow-up research task').slice(0, 280),
+            title: String(item.title || 'Follow-up research task').slice(
+              0,
+              280
+            ),
             description: String(item.description || ''),
             category: ([
               'literature_review',
@@ -369,7 +388,8 @@ export class ResearchTaskService {
       ];
       for (const kw of kws) {
         const clean = String(kw).trim();
-        if (clean) keywordCounts.set(clean, (keywordCounts.get(clean) ?? 0) + 1);
+        if (clean)
+          keywordCounts.set(clean, (keywordCounts.get(clean) ?? 0) + 1);
       }
     }
     const underexploredThemes = Array.from(keywordCounts.entries())
@@ -419,8 +439,7 @@ export class ResearchTaskService {
               title: work.display_name || work.title || 'Untitled Paper',
               authors,
               publicationYear: work.publication_year ?? null,
-              publication:
-                work.primary_location?.source?.display_name ?? null,
+              publication: work.primary_location?.source?.display_name ?? null,
               doi: rawDoi,
               url: work.doi || work.id || null,
               citedByCount: Number(work.cited_by_count ?? 0),

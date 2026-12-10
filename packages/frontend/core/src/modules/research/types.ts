@@ -1,15 +1,8 @@
 import {
-  CitationStyleType,
-  ResearchAnnotationType,
-  ResearchProjectStatus,
-  ResearchReadingStatus,
-  ResearchTaskCategory,
-  ResearchTaskPriority,
-  ResearchTaskStatus,
-  ResearchTemplateType,
   type AnalyzeResearchPaperMutation,
   type AskResearchAiMutation,
   type AuditResearchReferencesQuery,
+  CitationStyleType,
   type FormatDocumentCitationsMutation,
   type GetResearchDashboardQuery,
   type GetResearchPaperQuery,
@@ -21,11 +14,19 @@ import {
   type ListResearchProjectsQuery,
   type ListResearchReferencesQuery,
   type PreviewFormatAsIeeeMutation,
+  ResearchAnnotationType,
   type ResearchGapAnalysisAndRecommendationsQuery,
+  ResearchProjectStatus,
+  ResearchReadingStatus,
+  ResearchTaskCategory,
   type ResearchTaskObjectType,
+  ResearchTaskPriority,
+  ResearchTaskStatus,
+  ResearchTemplateType,
   type SynthesizeLiteratureReviewMutation,
 } from '@affine/graphql';
 
+import type { NormalizedRect } from '../pdf';
 import type {
   AcademicAlgorithm,
   AcademicAuthorExtended,
@@ -33,7 +34,6 @@ import type {
   AcademicStyleCustomization,
   AcademicTitlePageMetadata,
 } from './academic-engine/core/types';
-import type { NormalizedRect } from '../pdf';
 
 export {
   CitationStyleType,
@@ -66,8 +66,7 @@ export type LiteratureReviewSynthesisResult =
 export type PaperAnalysisResult =
   AnalyzeResearchPaperMutation['analyzeResearchPaper'];
 
-export type ResearchAssistantResponse =
-  AskResearchAiMutation['askResearchAi'];
+export type ResearchAssistantResponse = AskResearchAiMutation['askResearchAi'];
 
 export type ResearchAssistantMode =
   | 'research_assistant'
@@ -289,6 +288,53 @@ export interface PaperRecommendationItem {
   source: string;
 }
 
+export const DEVIL_ADVOCATE_MAX_WORDS = 1500;
+
+export type DevilAdvocateStrength =
+  | 'Strong'
+  | 'Moderate'
+  | 'Weak'
+  | 'Not an Argument';
+
+export interface DevilAdvocateWeakness {
+  type: string;
+  severity: 'High' | 'Medium' | 'Low';
+  description: string;
+}
+
+export interface DevilAdvocateAssumption {
+  assumption: string;
+  explanation: string;
+}
+
+export interface DevilAdvocateCounterargument {
+  argument: string;
+  reasoning: string;
+}
+
+export interface DevilAdvocateMissingEvidence {
+  evidence_needed: string;
+  reason: string;
+}
+
+export interface DevilAdvocateResearchDirection {
+  question: string;
+  keywords: string[];
+}
+
+export interface DevilAdvocateAnalysis {
+  overall_assessment: {
+    strength: DevilAdvocateStrength;
+    summary: string;
+  };
+  weaknesses: DevilAdvocateWeakness[];
+  hidden_assumptions: DevilAdvocateAssumption[];
+  counterarguments: DevilAdvocateCounterargument[];
+  missing_evidence: DevilAdvocateMissingEvidence[];
+  research_directions: DevilAdvocateResearchDirection[];
+  improved_argument: string;
+}
+
 export interface PaperAnalysisFields {
   researchProblem?: string;
   objectives?: string[];
@@ -299,4 +345,429 @@ export interface PaperAnalysisFields {
   advantages?: string[];
   limitations?: string[];
   futureScope?: string;
+}
+
+export const ARCHITECT_MAX_RAW_CHARS = 150_000;
+
+export type ArchitectCategory =
+  | 'academic'
+  | 'professional'
+  | 'educational'
+  | 'technical'
+  | 'creative';
+
+export type ArchitectDocumentType =
+  | 'research_paper'
+  | 'literature_review'
+  | 'thesis'
+  | 'dissertation'
+  | 'academic_assignment'
+  | 'research_proposal'
+  | 'project_report'
+  | 'technical_report'
+  | 'business_proposal'
+  | 'project_documentation'
+  | 'case_study'
+  | 'business_report'
+  | 'study_notes'
+  | 'learning_guide'
+  | 'qa_document'
+  | 'summary_notes'
+  | 'technical_documentation'
+  | 'api_documentation'
+  | 'readme'
+  | 'software_project_report'
+  | 'blog_article'
+  | 'essay'
+  | 'newsletter';
+
+export type ArchitectTemplateId =
+  | 'ieee'
+  | 'apa_7'
+  | 'mla_9'
+  | 'chicago'
+  | 'generic_academic'
+  | 'project_report_standard'
+  | 'technical_spec'
+  | 'business_proposal_clean'
+  | 'study_guide_structured'
+  | 'editorial_clean'
+  | 'readme_markdown';
+
+export type ArchitectMode = 'format' | 'build';
+
+export type ArchitectBlockOrigin =
+  | 'author'
+  | 'ai_suggested'
+  | 'author_accepted_ai'
+  | 'author_edited';
+
+export type ArchitectBlockType =
+  | 'paragraph'
+  | 'ordered_list'
+  | 'unordered_list'
+  | 'table'
+  | 'figure'
+  | 'caption'
+  | 'equation'
+  | 'reference'
+  | 'page_break'
+  | 'code'
+  | 'callout';
+
+export type ArchitectSuggestionCategory =
+  | 'writing'
+  | 'structural'
+  | 'research'
+  | 'formatting';
+
+export type ArchitectSuggestionStatus =
+  | 'pending'
+  | 'accepted'
+  | 'rejected'
+  | 'ignored';
+
+export type ArchitectCompletenessStatus =
+  | 'Detected'
+  | 'Missing'
+  | 'Needs Review'
+  | 'Incomplete';
+
+export interface ArchitectSuggestion {
+  suggestion_id: string;
+  block_id?: string;
+  section_id?: string;
+  category: ArchitectSuggestionCategory;
+  title: string;
+  reason: string;
+  original_text: string;
+  suggested_text: string;
+  status: ArchitectSuggestionStatus;
+  edited_text?: string;
+}
+
+export interface ArchitectBlock {
+  block_id: string;
+  type: ArchitectBlockType;
+  original_text: string;
+  current_text: string;
+  origin: ArchitectBlockOrigin;
+  ai_modified: boolean;
+  source_index: number;
+  role?: string;
+  items?: string[];
+  table?: { caption?: string; headers: string[]; rows: string[][] };
+  figure?: { caption: string; description?: string; url?: string };
+  caption?: string;
+  equation_latex?: string;
+  suggestions: ArchitectSuggestion[];
+}
+
+export interface ArchitectSection {
+  section_id: string;
+  heading: string;
+  level: 1 | 2 | 3;
+  status: ArchitectCompletenessStatus;
+  source_order: number;
+  blocks: ArchitectBlock[];
+}
+
+export interface ArchitectCompletenessItem {
+  section: string;
+  status: ArchitectCompletenessStatus;
+  explanation: string;
+  guidance: string;
+}
+
+export interface ArchitectMissingQuestion {
+  id: string;
+  section: string;
+  question: string;
+  hint: string;
+  answer?: string;
+}
+
+export interface ArchitectVersionSnapshot {
+  version_id: string;
+  created_at: string;
+  label: string;
+  title: string;
+  template: ArchitectTemplateId;
+  sections: ArchitectSection[];
+  references: string[];
+}
+
+export interface ArchitectDocument {
+  title: string;
+  subtitle?: string;
+  authors: string[];
+  abstract?: string;
+  keywords: string[];
+  document_type: ArchitectDocumentType;
+  template: ArchitectTemplateId;
+  mode: ArchitectMode;
+  metadata: Record<string, string>;
+  sections: ArchitectSection[];
+  references: string[];
+  completeness: ArchitectCompletenessItem[];
+  missing_questions: ArchitectMissingQuestion[];
+  version_history: ArchitectVersionSnapshot[];
+}
+
+export interface ArchitectDocumentTypeCatalogItem {
+  type: ArchitectDocumentType;
+  label: string;
+  category: ArchitectCategory;
+  categoryLabel: string;
+  defaultTemplate: ArchitectTemplateId;
+  expectedSections: string[];
+  description: string;
+}
+
+export interface ArchitectHeadingRule {
+  size_pt: number;
+  bold: boolean;
+  italic: boolean;
+  uppercase: boolean;
+  alignment: 'left' | 'center' | 'right';
+  numbering: 'roman' | 'alpha' | 'decimal' | 'none';
+  spacing_before_pt: number;
+  spacing_after_pt: number;
+}
+
+export interface ArchitectTemplateConfig {
+  template_id: ArchitectTemplateId;
+  name: string;
+  description: string;
+  implemented_scope_note: string;
+  page: {
+    size: 'A4' | 'Letter';
+    width_inches: number;
+    height_inches: number;
+    columns: 1 | 2;
+    column_gap_inches: number;
+    margins: {
+      top: number;
+      bottom: number;
+      left: number;
+      right: number;
+    };
+    page_numbering: boolean;
+    header_text: string;
+    footer_text: string;
+    show_toc: boolean;
+  };
+  typography: {
+    body_font: string;
+    body_size: number;
+    heading_font: string;
+    line_spacing: number;
+    paragraph_spacing_pt: number;
+    alignment: 'left' | 'justify' | 'center';
+    first_line_indent_inches: number;
+  };
+  sections: {
+    title: {
+      size_pt: number;
+      bold: boolean;
+      alignment: 'left' | 'center';
+    };
+    abstract: {
+      enabled: boolean;
+      label: string;
+      size_pt: number;
+      italic_label: boolean;
+    };
+    heading_1: ArchitectHeadingRule;
+    heading_2: ArchitectHeadingRule;
+    heading_3: ArchitectHeadingRule;
+    references: {
+      heading: string;
+      style_label: string;
+      hanging_indent_inches: number;
+    };
+  };
+}
+
+export interface ArchitectTemplatesCatalogResponse {
+  document_types: ArchitectDocumentTypeCatalogItem[];
+  templates: ArchitectTemplateConfig[];
+}
+
+export interface ArchitectValidationResult {
+  completeness: ArchitectCompletenessItem[];
+  formatting_warnings: string[];
+  template_config: ArchitectTemplateConfig;
+}
+
+export interface ArchitectAnalyzeResponse {
+  requires_type_approval: boolean;
+  recommendation: {
+    document_type: ArchitectDocumentType;
+    label: string;
+    confidence: 'high' | 'medium' | 'low';
+    reason: string;
+    suggested_template: ArchitectTemplateId;
+  };
+  understanding: {
+    topic: string;
+    central_objective: string;
+    unit_count: number;
+    repetitive_unit_indices: number[];
+  };
+  document: ArchitectDocument;
+  validation: ArchitectValidationResult;
+}
+
+export type DeepInsightMode =
+  | 'deep_discovery'
+  | 'hidden_assumptions'
+  | 'consequence_explorer'
+  | 'thought_evolution'
+  | 'hypothesis_generator';
+
+export type DeepInsightSpeculationLevel =
+  | 'supported'
+  | 'reasoned_deduction'
+  | 'hypothesis'
+  | 'speculative';
+
+export interface DeepInsightEvidenceLocation {
+  unitId: string;
+  docId: string;
+  canvasId: string;
+  blockId: string;
+  docTitle?: string;
+  unitType: string;
+  excerpt: string;
+}
+
+export interface DeepInsightReasoningStep {
+  step: string;
+  kind: 'evidence' | 'inference';
+  unit_id?: string;
+}
+
+export interface DeepInsightDiscovery {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  jobId: string;
+  canvasId: string | null;
+  mode: DeepInsightMode;
+  category: string;
+  title: string;
+  summary: string;
+  noveltyScore: number;
+  confidenceScore: number;
+  speculationLevel: DeepInsightSpeculationLevel;
+  verificationStatus: 'verified' | 'hypothesis_retained' | 'rejected';
+  dismissed: boolean;
+  savedToDocId: string | null;
+  createdAt: string;
+  discoveryBody: {
+    connectedConcepts: string[];
+    supportingUnitIds: string[];
+    evidenceLocations: DeepInsightEvidenceLocation[];
+    reasoningChain: DeepInsightReasoningStep[];
+    counterEvidence: string[];
+    underlyingAssumptions: string[];
+    missingInformation: string[];
+    investigationSuggestions: string[];
+  };
+  verificationReport: {
+    verdict: string;
+    evidenceSupported: boolean;
+    reasoningCoherent: boolean;
+    isMereRestatement: boolean;
+    contradictionNotes?: string;
+    reviewerNotes?: string;
+  };
+}
+
+export interface DeepInsightGraphUnit {
+  id: string;
+  canvasId: string;
+  sourceDocId: string;
+  blockId: string;
+  flavour: string;
+  unitType: string;
+  originalText: string;
+  entities: string[];
+  metadata: {
+    docTitle?: string;
+    excerpt?: string;
+    domainTag?: string;
+  };
+}
+
+export interface DeepInsightGraphEdge {
+  id: string;
+  sourceUnitId: string;
+  targetUnitId: string;
+  relationshipType: string;
+  explanation: string;
+  evidenceExcerpt: string;
+  confidence: number;
+  crossDomain: boolean;
+}
+
+export interface DeepInsightJobStatus {
+  id: string;
+  workspaceId: string;
+  userId: string;
+  canvasId: string | null;
+  mode: DeepInsightMode;
+  status:
+    | 'queued'
+    | 'extracting'
+    | 'building_graph'
+    | 'discovering'
+    | 'verifying'
+    | 'completed'
+    | 'failed'
+    | 'canceled';
+  progressPct: number;
+  stageMessage: string;
+  error: string | null;
+}
+
+export interface DeepInsightWorkspaceOverview {
+  insights: DeepInsightDiscovery[];
+  graph: {
+    units: DeepInsightGraphUnit[];
+    edges: DeepInsightGraphEdge[];
+    entities: Array<{
+      id: string;
+      normalizedName: string;
+      displayName: string;
+      unitIds: string[];
+      docIds: string[];
+    }>;
+  };
+  canvases: Array<{
+    docId: string;
+    title: string;
+    mode: number;
+  }>;
+  latestJob: DeepInsightJobStatus | null;
+}
+
+export interface DeepInsightChallengeResponse {
+  insightId: string;
+  action: 'challenge' | 'counter_evidence';
+  analysis: {
+    critique_summary: string;
+    counterarguments: string[];
+    weakest_assumptions?: string[];
+    evidence_gaps?: string[];
+  };
+  matchedCounterUnits: Array<{
+    id: string;
+    source_doc_id: string;
+    block_id: string;
+    unit_type: string;
+    original_text: string;
+    distance: number;
+  }>;
 }

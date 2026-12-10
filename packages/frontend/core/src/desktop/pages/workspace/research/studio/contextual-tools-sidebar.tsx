@@ -1,4 +1,18 @@
 import {
+  type AcademicDocumentContent,
+  type AcademicFormattingConfig,
+  CitationStyleType,
+  type DocumentValidationIssue,
+  getDefaultFormattingForTemplate,
+  isIeeeLockedTemplate,
+  type ResearchDocumentObjectType,
+  type ResearchReferenceObjectType,
+  ResearchTemplateType,
+  type StudioContextSelection,
+  type WritingAssistanceAction,
+  type WritingAssistanceResponse,
+} from '@affine/core/modules/research';
+import {
   AiOutlineIcon,
   ArrowDownSmallIcon,
   ArrowRightSmallIcon,
@@ -13,20 +27,6 @@ import {
 } from '@blocksuite/icons/rc';
 import { useMemo, useState } from 'react';
 
-import {
-  type AcademicDocumentContent,
-  type AcademicFormattingConfig,
-  CitationStyleType,
-  type DocumentValidationIssue,
-  getDefaultFormattingForTemplate,
-  isIeeeLockedTemplate,
-  type ResearchDocumentObjectType,
-  type ResearchReferenceObjectType,
-  ResearchTemplateType,
-  type StudioContextSelection,
-  type WritingAssistanceAction,
-  type WritingAssistanceResponse,
-} from '@affine/core/modules/research';
 import * as styles from '../research.css';
 import * as studioStyles from './studio-layout.css';
 
@@ -127,10 +127,15 @@ export interface ContextualToolsSidebarProps {
   onOpenCiteModal: () => void;
   onOpenQuickRefTool: (mode: 'manual' | 'doi' | 'bibtex' | 'ris') => void;
   onRenumberBibliography: () => void;
-  onRunWritingAi: (action: WritingAssistanceAction, textOverride?: string) => void;
+  onRunWritingAi: (
+    action: WritingAssistanceAction,
+    textOverride?: string
+  ) => void;
   onRunAssistantPrompt: (prompt: string) => void;
   onAcceptAiSuggestion: () => void;
   onDismissAiSuggestion: () => void;
+  onOpenDeepInsights?: () => void;
+  onOpenWritingDnaSettings?: () => void;
   onExport: (format: 'pdf' | 'docx' | 'tex' | 'bib' | 'md') => void;
 }
 
@@ -156,9 +161,13 @@ export const ContextualToolsSidebar = ({
   onRunAssistantPrompt,
   onAcceptAiSuggestion,
   onDismissAiSuggestion,
+  onOpenDeepInsights,
+  onOpenWritingDnaSettings,
   onExport,
 }: ContextualToolsSidebarProps) => {
-  const [openSections, setOpenSections] = useState<Record<AccordionKey, boolean>>({
+  const [openSections, setOpenSections] = useState<
+    Record<AccordionKey, boolean>
+  >({
     formatting: true,
     citations: true,
     insert: false,
@@ -177,8 +186,7 @@ export const ContextualToolsSidebar = ({
     activeDoc?.templateType ?? ResearchTemplateType.ieee_conference;
   const ieeeLocked = isIeeeLockedTemplate(templateType);
   const formatting: AcademicFormattingConfig = useMemo(
-    () =>
-      content?.formatting ?? getDefaultFormattingForTemplate(templateType),
+    () => content?.formatting ?? getDefaultFormattingForTemplate(templateType),
     [content?.formatting, templateType]
   );
 
@@ -194,15 +202,14 @@ export const ContextualToolsSidebar = ({
     if (contextSelection.type !== 'citation' || !contextSelection.citeKey) {
       return null;
     }
-    return (
-      references.find(r => r.citeKey === contextSelection.citeKey) ?? null
-    );
+    return references.find(r => r.citeKey === contextSelection.citeKey) ?? null;
   }, [contextSelection, references]);
 
   const selectedFigure = useMemo(
     () =>
       contextSelection.type === 'figure'
-        ? content?.figures.find(f => f.id === contextSelection.figureId) ?? null
+        ? (content?.figures.find(f => f.id === contextSelection.figureId) ??
+          null)
         : null,
     [content?.figures, contextSelection]
   );
@@ -210,7 +217,7 @@ export const ContextualToolsSidebar = ({
   const selectedTable = useMemo(
     () =>
       contextSelection.type === 'table'
-        ? content?.tables.find(t => t.id === contextSelection.tableId) ?? null
+        ? (content?.tables.find(t => t.id === contextSelection.tableId) ?? null)
         : null,
     [content?.tables, contextSelection]
   );
@@ -218,8 +225,8 @@ export const ContextualToolsSidebar = ({
   const selectedEquation = useMemo(
     () =>
       contextSelection.type === 'equation'
-        ? content?.equations.find(e => e.id === contextSelection.equationId) ??
-          null
+        ? (content?.equations.find(e => e.id === contextSelection.equationId) ??
+          null)
         : null,
     [content?.equations, contextSelection]
   );
@@ -299,7 +306,10 @@ export const ContextualToolsSidebar = ({
                   style={{ height: 24, fontSize: 11 }}
                   disabled={aiBusy}
                   onClick={() =>
-                    onRunWritingAi('improve_tone', contextSelection.selectedText)
+                    onRunWritingAi(
+                      'improve_tone',
+                      contextSelection.selectedText
+                    )
                   }
                 >
                   Improve Tone
@@ -399,10 +409,7 @@ export const ContextualToolsSidebar = ({
                       t.id === selectedTable.id
                         ? {
                             ...t,
-                            rows: [
-                              ...t.rows,
-                              t.headers.map(() => '—'),
-                            ],
+                            rows: [...t.rows, t.headers.map(() => '—')],
                           }
                         : t
                     ),
@@ -418,7 +425,11 @@ export const ContextualToolsSidebar = ({
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <input
                 className={styles.inputControl}
-                style={{ padding: '4px 7px', fontSize: 12, fontFamily: 'monospace' }}
+                style={{
+                  padding: '4px 7px',
+                  fontSize: 12,
+                  fontFamily: 'monospace',
+                }}
                 value={selectedEquation.latex}
                 placeholder="LaTeX expression"
                 onChange={e =>
@@ -443,7 +454,9 @@ export const ContextualToolsSidebar = ({
                   <div style={{ color: '#777782', marginTop: 2 }}>
                     Key: [@{matchedCitation.citeKey}] ·{' '}
                     {matchedCitation.publicationYear ?? 'n.d.'}
-                    {matchedCitation.doi ? ` · DOI: ${matchedCitation.doi}` : ''}
+                    {matchedCitation.doi
+                      ? ` · DOI: ${matchedCitation.doi}`
+                      : ''}
                   </div>
                 </>
               ) : (
@@ -516,7 +529,8 @@ export const ContextualToolsSidebar = ({
                 >
                   <LockIcon style={{ fontSize: 16, flexShrink: 0 }} />
                   <span>
-                    IEEE specification locked (US Letter, 2-Col, 10pt, 0.75&quot;/1.0&quot;/0.625&quot;)
+                    IEEE specification locked (US Letter, 2-Col, 10pt,
+                    0.75&quot;/1.0&quot;/0.625&quot;)
                   </span>
                 </div>
               ) : null}
@@ -591,7 +605,10 @@ export const ContextualToolsSidebar = ({
                     value={formatting.figurePlacement}
                     onChange={e =>
                       updateFormatting({
-                        figurePlacement: e.target.value as 'top' | 'here' | 'bottom',
+                        figurePlacement: e.target.value as
+                          | 'top'
+                          | 'here'
+                          | 'bottom',
                       })
                     }
                   >
@@ -608,7 +625,10 @@ export const ContextualToolsSidebar = ({
                     value={formatting.tablePlacement}
                     onChange={e =>
                       updateFormatting({
-                        tablePlacement: e.target.value as 'top' | 'here' | 'bottom',
+                        tablePlacement: e.target.value as
+                          | 'top'
+                          | 'here'
+                          | 'bottom',
                       })
                     }
                   >
@@ -852,15 +872,13 @@ export const ContextualToolsSidebar = ({
             className={studioStyles.accordionTrigger}
             onClick={() => toggleSection('ai')}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
               <AiOutlineIcon style={{ fontSize: 16, color: '#171717' }} />
               E. AI Research Tools
             </span>
-            {openSections.ai ? (
-              <ArrowDownSmallIcon />
-            ) : (
-              <ArrowRightSmallIcon />
-            )}
+            {openSections.ai ? <ArrowDownSmallIcon /> : <ArrowRightSmallIcon />}
           </button>
           {openSections.ai ? (
             <div className={studioStyles.accordionBody}>
@@ -892,6 +910,27 @@ export const ContextualToolsSidebar = ({
                     {tool.label}
                   </button>
                 ))}
+                {onOpenDeepInsights ? (
+                  <button
+                    type="button"
+                    className={styles.primaryBtn}
+                    style={{ marginTop: 4, justifyContent: 'center' }}
+                    onClick={onOpenDeepInsights}
+                  >
+                    <AiOutlineIcon /> Open Deep Insight Engine
+                  </button>
+                ) : null}
+                {onOpenWritingDnaSettings ? (
+                  <button
+                    type="button"
+                    className={studioStyles.compactBtn}
+                    style={{ justifyContent: 'space-between' }}
+                    onClick={onOpenWritingDnaSettings}
+                  >
+                    <span>Personal Writing DNA</span>
+                    <span style={{ opacity: 0.7 }}>Settings →</span>
+                  </button>
+                ) : null}
               </div>
 
               {aiSuggestion ? (
@@ -917,7 +956,12 @@ export const ContextualToolsSidebar = ({
                     <button
                       type="button"
                       className={studioStyles.primaryActionBtn}
-                      style={{ height: 26, fontSize: 11, flex: 1, justifyContent: 'center' }}
+                      style={{
+                        height: 26,
+                        fontSize: 11,
+                        flex: 1,
+                        justifyContent: 'center',
+                      }}
                       onClick={onAcceptAiSuggestion}
                     >
                       Accept
@@ -959,7 +1003,9 @@ export const ContextualToolsSidebar = ({
             className={studioStyles.accordionTrigger}
             onClick={() => toggleSection('checker')}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <span
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
               <span>F. Document Checker</span>
               <span
                 className={

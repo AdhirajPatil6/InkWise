@@ -12,6 +12,7 @@ export type SettingTab =
   | 'backup' // electron only
   | 'experimental-features'
   | 'editor'
+  | 'writing-dna'
   | 'account'
   | 'meetings'
   | `workspace:${'preference' | 'properties' | 'members' | 'storage' | 'billing' | 'license' | 'integrations' | 'embedding' | 'byok' | 'search'}`;

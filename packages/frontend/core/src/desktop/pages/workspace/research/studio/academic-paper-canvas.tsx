@@ -68,6 +68,7 @@ export interface AcademicPaperCanvasProps {
     action: WritingAssistanceAction,
     text?: string
   ) => void;
+  onChallengeSelection?: (text?: string) => void;
   onRunAssistantPrompt: (prompt: string) => void;
   onAcceptAiSuggestion: () => void;
   onInsertAiAtCursor: (text: string) => void;
@@ -94,6 +95,7 @@ export const AcademicPaperCanvas = ({
   onCreatePaperClick,
   onOpenCitePicker,
   onRunAiImproveSelection,
+  onChallengeSelection,
   onRunAssistantPrompt,
   onAcceptAiSuggestion,
   onInsertAiAtCursor,
@@ -294,9 +296,7 @@ export const AcademicPaperCanvas = ({
             <span className={styles.badge}>
               {isTwoColPaper ? 'IEEE 2-Col Spec' : 'Single Column'}
             </span>
-            <span className={styles.badge}>
-              {content.wordCount ?? 0} words
-            </span>
+            <span className={styles.badge}>{content.wordCount ?? 0} words</span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <button
@@ -539,8 +539,7 @@ export const AcademicPaperCanvas = ({
             </div>
             {(content.references ?? []).length === 0 ? (
               <div style={{ fontSize: 12.5, color: '#777782' }}>
-                [1] Add citations using the Citation Tools panel or Cite
-                button.
+                [1] Add citations using the Citation Tools panel or Cite button.
               </div>
             ) : (
               (content.references ?? []).map((refLine, idx) => (
@@ -614,7 +613,9 @@ export const AcademicPaperCanvas = ({
               value={askPrompt}
               onChange={e => setAskPrompt(e.target.value)}
             />
-            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}>
+            <div
+              style={{ display: 'flex', justifyContent: 'flex-end', gap: 6 }}
+            >
               <button
                 type="submit"
                 className={studioStyles.primaryActionBtn}
@@ -667,7 +668,9 @@ export const AcademicPaperCanvas = ({
             >
               {aiSuggestion ? aiSuggestion.suggestedText : aiAssistantAnswer}
             </div>
-            <div style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>
+            <div
+              style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}
+            >
               {aiSuggestion ? (
                 <button
                   type="button"
@@ -722,11 +725,29 @@ export const AcademicPaperCanvas = ({
             className={studioStyles.selectionToolBtn}
             disabled={aiBusy}
             onClick={() =>
-              onRunAiImproveSelection('improve_tone', selectedPassage || undefined)
+              onRunAiImproveSelection(
+                'improve_tone',
+                selectedPassage || undefined
+              )
             }
           >
             Improve
           </button>
+          {onChallengeSelection ? (
+            <button
+              type="button"
+              className={studioStyles.selectionToolBtn}
+              disabled={aiBusy || !selectedPassage}
+              title={
+                selectedPassage
+                  ? 'Challenge selected reasoning with AI Devil’s Advocate'
+                  : 'Select text in the paper to challenge it'
+              }
+              onClick={() => onChallengeSelection(selectedPassage || undefined)}
+            >
+              Challenge with AI
+            </button>
+          ) : null}
           <button
             type="button"
             className={studioStyles.selectionToolBtn}

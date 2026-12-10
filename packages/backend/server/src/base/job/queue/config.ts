@@ -110,4 +110,12 @@ defineModuleConfig('job', {
     },
     schema,
   },
+
+  'queues.research': {
+    desc: 'The config for InkWise research and Deep Insight Engine job queue',
+    default: {
+      concurrency: 2,
+    },
+    schema,
+  },
 });

@@ -1,4 +1,5 @@
 import type { AffineEditorContainer } from '@affine/core/blocksuite/block-suite-editor';
+import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
 import { DocsService } from '@affine/core/modules/doc';
 import {
   type AcademicDocumentContent,
@@ -30,6 +31,8 @@ import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
+import { DevilAdvocateDrawer } from '../components/devil-advocate-drawer';
+import { useDevilAdvocateController } from '../components/use-devil-advocate';
 import * as styles from '../research.css';
 import { AcademicPaperCanvas } from './academic-paper-canvas';
 import { ContextualToolsSidebar } from './contextual-tools-sidebar';
@@ -80,6 +83,7 @@ export const AcademicWritingStudioPage = () => {
   const researchService = useService(ResearchService);
   const docsService = useService(DocsService);
   const workbench = useService(WorkbenchService).workbench;
+  const workspaceDialogService = useService(WorkspaceDialogService);
 
   const documents = useLiveData(researchService.documents$);
   const projects = useLiveData(researchService.projects$);
@@ -98,8 +102,9 @@ export const AcademicWritingStudioPage = () => {
   const [activeTab, setActiveTab] = useState<StudioWorkspaceTab>('editor');
   const [referenceBucket, setReferenceBucket] =
     useState<ReferenceFilterBucket>('all');
-  const [activeDoc, setActiveDoc] =
-    useState<ResearchDocumentObjectType | null>(null);
+  const [activeDoc, setActiveDoc] = useState<ResearchDocumentObjectType | null>(
+    null
+  );
   const [content, setContent] = useState<AcademicDocumentContent | null>(null);
   const [dirty, setDirty] = useState(false);
   const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
@@ -184,6 +189,61 @@ export const AcademicWritingStudioPage = () => {
       sub?.unsubscribe();
     };
   }, []);
+
+  const devilAdvocate = useDevilAdvocateController({
+    docId: activeDoc?.docId ?? '',
+    isActive: activeTab === 'editor' && Boolean(activeDoc),
+    getBlockSuiteDoc: () => editorContainerRef.current?.page ?? null,
+  });
+
+  const handleChallengeSelectionFromStudio = useCallback(
+    (fallbackText?: string) => {
+      const editor = editorContainerRef.current;
+      const textSel = editor?.std?.selection.find(TextSelection);
+      if (
+        editor &&
+        textSel &&
+        (Boolean(textSel.to) || textSel.from.length > 0)
+      ) {
+        const fromBlock = editor.page.getBlock(textSel.from.blockId)?.model;
+        const raw = fromBlock?.text?.toString() ?? '';
+        const selectedText = !textSel.to
+          ? raw.slice(
+              textSel.from.index,
+              textSel.from.index + textSel.from.length
+            )
+          : fallbackText || raw;
+        void devilAdvocate.runAnalysis({
+          docId: editor.page.id,
+          selectedText: selectedText || fallbackText || '',
+          from: {
+            blockId: textSel.from.blockId,
+            index: textSel.from.index,
+            length: textSel.from.length,
+          },
+          to: textSel.to
+            ? {
+                blockId: textSel.to.blockId,
+                index: textSel.to.index,
+                length: textSel.to.length,
+              }
+            : null,
+          blockIds: [textSel.from.blockId],
+        });
+        return;
+      }
+      if (fallbackText?.trim()) {
+        void devilAdvocate.runAnalysis({
+          docId: activeDoc?.docId ?? '',
+          selectedText: fallbackText.trim(),
+          from: { blockId: '', index: 0, length: 0 },
+          to: null,
+          blockIds: [],
+        });
+      }
+    },
+    [activeDoc?.docId, devilAdvocate]
+  );
 
   const explorerFolders: ResearchExplorerFolder[] = useMemo(() => {
     const settings = (profile?.settings ?? {}) as Record<string, unknown>;
@@ -400,7 +460,9 @@ export const AcademicWritingStudioPage = () => {
     }
   };
 
-  const handleCreateFromTemplate = async (templateType: ResearchTemplateType) => {
+  const handleCreateFromTemplate = async (
+    templateType: ResearchTemplateType
+  ) => {
     setSaving(true);
     setError(null);
     try {
@@ -656,10 +718,7 @@ export const AcademicWritingStudioPage = () => {
       if (!content) return;
       const { targetModel, cursorIndex } = getTargetCursorModel();
       if (targetModel?.text) {
-        const pos = Math.max(
-          0,
-          Math.min(cursorIndex, targetModel.text.length)
-        );
+        const pos = Math.max(0, Math.min(cursorIndex, targetModel.text.length));
         targetModel.text.insert(textToInsert, pos);
         lastCursorRef.current = {
           blockId: targetModel.id,
@@ -668,19 +727,26 @@ export const AcademicWritingStudioPage = () => {
         void syncFromBlockSuiteToState(content);
       } else {
         insertBlocksAtCursor([
-          { flavour: 'affine:paragraph', props: { text: new Text(textToInsert) } },
+          {
+            flavour: 'affine:paragraph',
+            props: { text: new Text(textToInsert) },
+          },
         ]);
         void syncFromBlockSuiteToState(content);
       }
     },
-    [content, getTargetCursorModel, insertBlocksAtCursor, syncFromBlockSuiteToState]
+    [
+      content,
+      getTargetCursorModel,
+      insertBlocksAtCursor,
+      syncFromBlockSuiteToState,
+    ]
   );
 
   const handleAddSectionAtCursor = useCallback(
     (level: 1 | 2) => {
       if (!content) return;
-      const headingText =
-        level === 1 ? 'New Section' : 'New Subsection';
+      const headingText = level === 1 ? 'New Section' : 'New Subsection';
       insertBlocksAtCursor([
         {
           flavour: 'affine:paragraph',
@@ -729,7 +795,9 @@ export const AcademicWritingStudioPage = () => {
           flavour: 'affine:paragraph',
           props: {
             type: 'quote',
-            text: new Text(`[Figure ${nextNum} Placeholder — Attach or Paste Image Here]`),
+            text: new Text(
+              `[Figure ${nextNum} Placeholder — Attach or Paste Image Here]`
+            ),
           },
         },
         {
@@ -1030,7 +1098,9 @@ export const AcademicWritingStudioPage = () => {
     <>
       <ViewTitle
         title={
-          content ? `${content.title} — InkWise Studio` : 'InkWise Research Studio'
+          content
+            ? `${content.title} — InkWise Studio`
+            : 'InkWise Research Studio'
         }
       />
       <ViewIcon icon="page" />
@@ -1052,7 +1122,9 @@ export const AcademicWritingStudioPage = () => {
             onToggleRightSidebar={() => setRightOpen(o => !o)}
             previewOpen={previewOpen}
             onTogglePreview={() => setPreviewOpen(p => !p)}
-            canUndo={Boolean(editorContainerRef.current?.page.canUndo || undoCount > 0)}
+            canUndo={Boolean(
+              editorContainerRef.current?.page.canUndo || undoCount > 0
+            )}
             canRedo={Boolean(editorContainerRef.current?.page.canRedo)}
             onUndo={() => {
               const page = editorContainerRef.current?.page;
@@ -1068,13 +1140,17 @@ export const AcademicWritingStudioPage = () => {
               if (!content) return;
               handleContentChange({ ...content, title: nextTitle });
             }}
-            onSave={() => void handleSaveManuscript({ syncToBlockSuite: false })}
+            onSave={() =>
+              void handleSaveManuscript({ syncToBlockSuite: false })
+            }
             onOpenSettings={() => setShowSettingsModal(true)}
             onShare={() => {
               if (!activeDoc) return;
               const url = window.location.href;
               void navigator.clipboard?.writeText(url);
-              setStatusMessage('Copied workspace manuscript link to clipboard.');
+              setStatusMessage(
+                'Copied workspace manuscript link to clipboard.'
+              );
             }}
             onExport={fmt => void handleExport(fmt)}
           />
@@ -1095,7 +1171,12 @@ export const AcademicWritingStudioPage = () => {
               <span>{statusMessage}</span>
               <button
                 type="button"
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#177A50' }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  color: '#177A50',
+                }}
                 onClick={() => setStatusMessage(null)}
               >
                 ×
@@ -1119,7 +1200,12 @@ export const AcademicWritingStudioPage = () => {
               <span>{error}</span>
               <button
                 type="button"
-                style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: '#DC2626' }}
+                style={{
+                  border: 'none',
+                  background: 'transparent',
+                  cursor: 'pointer',
+                  color: '#DC2626',
+                }}
                 onClick={() => setError(null)}
               >
                 ×
@@ -1151,7 +1237,9 @@ export const AcademicWritingStudioPage = () => {
                     void selectDocument(doc);
                     setActiveTab('editor');
                   }}
-                  onOpenPaper={paper => workbench.open(`/research/reader/${paper.id}`)}
+                  onOpenPaper={paper =>
+                    workbench.open(`/research/reader/${paper.id}`)
+                  }
                   onOpenTemplate={tpl => void handleCreateFromTemplate(tpl)}
                   onOpenReferencesBucket={bucket => {
                     setReferenceBucket(bucket);
@@ -1274,6 +1362,7 @@ export const AcademicWritingStudioPage = () => {
                   onRunAiImproveSelection={(action, text) =>
                     void handleRunWritingAi(action, text)
                   }
+                  onChallengeSelection={handleChallengeSelectionFromStudio}
                   onRunAssistantPrompt={p => void handleRunAssistantPrompt(p)}
                   onAcceptAiSuggestion={handleAcceptSuggestion}
                   onInsertAiAtCursor={txt => {
@@ -1339,7 +1428,8 @@ export const AcademicWritingStudioPage = () => {
                   onChangeContent={handleContentChange}
                   onChangeTemplate={nextTemplate => {
                     if (!activeDoc || !content) return;
-                    const nextFmt = getDefaultFormattingForTemplate(nextTemplate);
+                    const nextFmt =
+                      getDefaultFormattingForTemplate(nextTemplate);
                     void researchService
                       .updateDocument({
                         id: activeDoc.id,
@@ -1421,6 +1511,12 @@ export const AcademicWritingStudioPage = () => {
                   onRunAssistantPrompt={p => void handleRunAssistantPrompt(p)}
                   onAcceptAiSuggestion={handleAcceptSuggestion}
                   onDismissAiSuggestion={() => setAiSuggestion(null)}
+                  onOpenDeepInsights={() => setActiveTab('insights')}
+                  onOpenWritingDnaSettings={() =>
+                    workspaceDialogService.open('setting', {
+                      activeTab: 'writing-dna',
+                    })
+                  }
                   onExport={fmt => void handleExport(fmt)}
                 />
               </>
@@ -1713,7 +1809,9 @@ export const AcademicWritingStudioPage = () => {
               style={{ maxWidth: 620 }}
               onClick={e => e.stopPropagation()}
             >
-              <h3 style={{ margin: 0 }}>Insert Citation from Reference Manager</h3>
+              <h3 style={{ margin: 0 }}>
+                Insert Citation from Reference Manager
+              </h3>
               <label className={styles.formField}>
                 Target Section
                 <select
@@ -1820,7 +1918,10 @@ export const AcademicWritingStudioPage = () => {
                     placeholder="Authors (comma-separated)"
                     value={quickRefManual.authors}
                     onChange={e =>
-                      setQuickRefManual(p => ({ ...p, authors: e.target.value }))
+                      setQuickRefManual(p => ({
+                        ...p,
+                        authors: e.target.value,
+                      }))
                     }
                   />
                   <input
@@ -1939,7 +2040,9 @@ export const AcademicWritingStudioPage = () => {
                       setQuickRefModal('none');
                     } catch (err) {
                       setError(
-                        err instanceof Error ? err.message : 'Reference action failed'
+                        err instanceof Error
+                          ? err.message
+                          : 'Reference action failed'
                       );
                     }
                   }}
@@ -1950,6 +2053,16 @@ export const AcademicWritingStudioPage = () => {
             </div>
           </div>
         ) : null}
+        <DevilAdvocateDrawer
+          open={devilAdvocate.open}
+          anchor={devilAdvocate.anchor}
+          loading={devilAdvocate.loading}
+          error={devilAdvocate.error}
+          analysis={devilAdvocate.analysis}
+          onClose={devilAdvocate.close}
+          onRetry={devilAdvocate.retry}
+          onReplaceSelection={devilAdvocate.replaceSelection}
+        />
       </ViewBody>
     </>
   );

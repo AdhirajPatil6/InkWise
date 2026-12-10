@@ -195,9 +195,7 @@ export class ResearchModel extends BaseModel {
         const keywords = Array.isArray(paper.keywords)
           ? (paper.keywords as unknown[])
           : [];
-        const tags = Array.isArray(paper.tags)
-          ? (paper.tags as unknown[])
-          : [];
+        const tags = Array.isArray(paper.tags) ? (paper.tags as unknown[]) : [];
         const matchedTopic =
           keywords.some(k => String(k).toLowerCase().includes(needle)) ||
           tags.some(t => String(t).toLowerCase().includes(needle)) ||
@@ -734,4 +732,8 @@ export class ResearchModel extends BaseModel {
   }
 
   // #endregion
+
+  get client() {
+    return this.db;
+  }
 }

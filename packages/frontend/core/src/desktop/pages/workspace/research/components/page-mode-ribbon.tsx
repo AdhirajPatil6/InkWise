@@ -49,7 +49,10 @@ import { useLiveData, useService } from '@toeverything/infra';
 import clsx from 'clsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { buildClientTypstSource, IEEE_TYPST_FONT_URLS } from '../studio/ieee-typst';
+import {
+  buildClientTypstSource,
+  IEEE_TYPST_FONT_URLS,
+} from '../studio/ieee-typst';
 import { EdgelessInsertPicker } from './edgeless-insert-picker';
 import {
   applyParagraphStyle,
@@ -92,6 +95,8 @@ export interface PageModeRibbonProps {
   canEdit: boolean;
   onToggleReadOnly: (readOnly: boolean) => void;
   onOpenSidebarTab: (tabId: PageModeSidebarTab) => void;
+  onOpenDeepInsights?: () => void;
+  onOpenWritingCoach?: () => void;
   onFind?: () => void;
   onShare?: () => void;
   fontFamily: string;
@@ -127,6 +132,8 @@ export const PageModeRibbon = ({
   canEdit,
   onToggleReadOnly,
   onOpenSidebarTab,
+  onOpenDeepInsights,
+  onOpenWritingCoach,
   onFind,
   onShare,
   fontFamily,
@@ -218,7 +225,10 @@ export const PageModeRibbon = ({
   const handleCopySelection = useCallback(async () => {
     const selected =
       window.getSelection()?.toString() ||
-      getCursorModel(editorContainer, lastCursorRef.current).targetModel?.text?.toString() ||
+      getCursorModel(
+        editorContainer,
+        lastCursorRef.current
+      ).targetModel?.text?.toString() ||
       '';
     if (!selected) {
       showToast('Select text to copy');
@@ -232,12 +242,7 @@ export const PageModeRibbon = ({
     try {
       const clip = await navigator.clipboard?.readText();
       if (clip) {
-        insertTextAtCursor(
-          editorContainer,
-          clip,
-          getSnapshot(),
-          updateCursor
-        );
+        insertTextAtCursor(editorContainer, clip, getSnapshot(), updateCursor);
         showToast('Pasted from clipboard');
       }
     } catch {
@@ -326,8 +331,8 @@ export const PageModeRibbon = ({
     async (action: WritingAssistanceAction, label: string) => {
       const selected =
         window.getSelection()?.toString().trim() ||
-        getCursorModel(editorContainer, lastCursorRef.current).targetModel?.text
-          ?.toString()
+        getCursorModel(editorContainer, lastCursorRef.current)
+          .targetModel?.text?.toString()
           .trim() ||
         '';
       if (!selected) {
@@ -357,7 +362,15 @@ export const PageModeRibbon = ({
         setBusy(false);
       }
     },
-    [docTitle, editorContainer, getSnapshot, onOpenSidebarTab, researchService, showToast, updateCursor]
+    [
+      docTitle,
+      editorContainer,
+      getSnapshot,
+      onOpenSidebarTab,
+      researchService,
+      showToast,
+      updateCursor,
+    ]
   );
 
   const handleNewIeeePaper = useCallback(async () => {
@@ -401,7 +414,9 @@ export const PageModeRibbon = ({
         </div>
 
         <div className={styles.ribbonRightControls}>
-          {status ? <span className={styles.ribbonStatusChip}>{status}</span> : null}
+          {status ? (
+            <span className={styles.ribbonStatusChip}>{status}</span>
+          ) : null}
           <button
             type="button"
             className={styles.ribbonQuickBtn}
@@ -427,9 +442,7 @@ export const PageModeRibbon = ({
           <button
             type="button"
             className={styles.ribbonPrimaryQuickBtn}
-            onClick={() =>
-              onShare ? onShare() : void handleExport('pdf')
-            }
+            onClick={() => (onShare ? onShare() : void handleExport('pdf'))}
             title="Share or export paper"
           >
             <ShareIcon style={{ fontSize: 14 }} /> Share
@@ -509,10 +522,10 @@ export const PageModeRibbon = ({
                         <option value='Georgia, Cambria, "Times New Roman", serif'>
                           Georgia Serif
                         </option>
-                        <option value='Inter, system-ui, sans-serif'>
+                        <option value="Inter, system-ui, sans-serif">
                           Inter
                         </option>
-                        <option value='ui-monospace, SFMono-Regular, monospace'>
+                        <option value="ui-monospace, SFMono-Regular, monospace">
                           Monospace
                         </option>
                       </select>
@@ -707,11 +720,36 @@ export const PageModeRibbon = ({
                   <div className={styles.styleGallery}>
                     {(
                       [
-                        ['normal', 'AaBbCc', 'Normal', styles.styleTilePreviewNormal],
-                        ['h1', 'Heading 1', 'Section H1', styles.styleTilePreviewH1],
-                        ['h2', 'Heading 2', 'Subsec H2', styles.styleTilePreviewH2],
-                        ['h3', 'Heading 3', 'Sub-H3', styles.styleTilePreviewH2],
-                        ['quote', 'Quote', 'Abstract/Q', styles.styleTilePreviewSub],
+                        [
+                          'normal',
+                          'AaBbCc',
+                          'Normal',
+                          styles.styleTilePreviewNormal,
+                        ],
+                        [
+                          'h1',
+                          'Heading 1',
+                          'Section H1',
+                          styles.styleTilePreviewH1,
+                        ],
+                        [
+                          'h2',
+                          'Heading 2',
+                          'Subsec H2',
+                          styles.styleTilePreviewH2,
+                        ],
+                        [
+                          'h3',
+                          'Heading 3',
+                          'Sub-H3',
+                          styles.styleTilePreviewH2,
+                        ],
+                        [
+                          'quote',
+                          'Quote',
+                          'Abstract/Q',
+                          styles.styleTilePreviewSub,
+                        ],
                       ] as const
                     ).map(([kind, sample, label, previewCls]) => (
                       <button
@@ -757,7 +795,9 @@ export const PageModeRibbon = ({
                       type="button"
                       className={styles.ribbonToolBtn}
                       disabled={busy}
-                      onClick={() => void handleQuickAi('improve_tone', 'Improved tone')}
+                      onClick={() =>
+                        void handleQuickAi('improve_tone', 'Improved tone')
+                      }
                     >
                       <AiOutlineIcon style={{ fontSize: 14 }} /> AI Improve
                     </button>
@@ -770,8 +810,36 @@ export const PageModeRibbon = ({
                     <ExperimentIcon style={{ fontSize: 17 }} />
                     <span>Tools</span>
                   </button>
+                  <button
+                    type="button"
+                    className={styles.ribbonTallBtn}
+                    onClick={() =>
+                      onOpenDeepInsights
+                        ? onOpenDeepInsights()
+                        : onOpenSidebarTab('research')
+                    }
+                    title="Open Deep Insight Engine in sidebar"
+                  >
+                    <AiOutlineIcon style={{ fontSize: 17 }} />
+                    <span>Deep Insights</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.ribbonTallBtn}
+                    onClick={() =>
+                      onOpenWritingCoach
+                        ? onOpenWritingCoach()
+                        : onOpenSidebarTab('research')
+                    }
+                    title="Open live Canvas Writing Coach (shows what is missing from canvas)"
+                  >
+                    <ExperimentIcon style={{ fontSize: 17 }} />
+                    <span>Canvas Coach</span>
+                  </button>
                 </div>
-                <span className={styles.ribbonGroupLabel}>Editing & Research</span>
+                <span className={styles.ribbonGroupLabel}>
+                  Editing & Research
+                </span>
               </div>
             </>
           ) : null}
@@ -1065,7 +1133,9 @@ export const PageModeRibbon = ({
                   <ExperimentIcon style={{ fontSize: 14 }} /> Auto-Format IEEE
                 </button>
               </div>
-              <span className={styles.ribbonGroupLabel}>Academic Design & Templates</span>
+              <span className={styles.ribbonGroupLabel}>
+                Academic Design & Templates
+              </span>
             </div>
           ) : null}
 
@@ -1130,7 +1200,9 @@ export const PageModeRibbon = ({
                   </button>
                 ))}
               </div>
-              <span className={styles.ribbonGroupLabel}>Citations & Bibliography</span>
+              <span className={styles.ribbonGroupLabel}>
+                Citations & Bibliography
+              </span>
             </div>
           ) : null}
 
@@ -1152,7 +1224,9 @@ export const PageModeRibbon = ({
                   type="button"
                   className={styles.ribbonTallBtn}
                   disabled={busy}
-                  onClick={() => void handleQuickAi('simplify_writing', 'Simplified')}
+                  onClick={() =>
+                    void handleQuickAi('simplify_writing', 'Simplified')
+                  }
                 >
                   <AiOutlineIcon style={{ fontSize: 17 }} />
                   <span>Simplify</span>
@@ -1161,7 +1235,9 @@ export const PageModeRibbon = ({
                   type="button"
                   className={styles.ribbonTallBtn}
                   disabled={busy}
-                  onClick={() => void handleQuickAi('check_grammar', 'Grammar fix')}
+                  onClick={() =>
+                    void handleQuickAi('check_grammar', 'Grammar fix')
+                  }
                 >
                   <AiOutlineIcon style={{ fontSize: 17 }} />
                   <span>Grammar</span>
@@ -1175,7 +1251,9 @@ export const PageModeRibbon = ({
                   <span>Comments</span>
                 </button>
               </div>
-              <span className={styles.ribbonGroupLabel}>Review & AI Proofing</span>
+              <span className={styles.ribbonGroupLabel}>
+                Review & AI Proofing
+              </span>
             </div>
           ) : null}
 
@@ -1197,6 +1275,30 @@ export const PageModeRibbon = ({
                 >
                   <ExperimentIcon style={{ fontSize: 17 }} />
                   <span>Research</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.ribbonTallBtn}
+                  onClick={() =>
+                    onOpenDeepInsights
+                      ? onOpenDeepInsights()
+                      : onOpenSidebarTab('research')
+                  }
+                >
+                  <AiOutlineIcon style={{ fontSize: 17 }} />
+                  <span>Deep Insights</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.ribbonTallBtn}
+                  onClick={() =>
+                    onOpenWritingCoach
+                      ? onOpenWritingCoach()
+                      : onOpenSidebarTab('research')
+                  }
+                >
+                  <ExperimentIcon style={{ fontSize: 17 }} />
+                  <span>Canvas Coach</span>
                 </button>
                 <button
                   type="button"
@@ -1271,7 +1373,9 @@ export const PageModeRibbon = ({
                   <span>BibTeX</span>
                 </button>
               </div>
-              <span className={styles.ribbonGroupLabel}>Manuscript File & Export</span>
+              <span className={styles.ribbonGroupLabel}>
+                Manuscript File & Export
+              </span>
             </div>
           ) : null}
 
@@ -1290,7 +1394,8 @@ export const PageModeRibbon = ({
                   className={styles.ribbonToolBtn}
                   onClick={() => onOpenSidebarTab('chat')}
                 >
-                  <AiOutlineIcon style={{ fontSize: 14 }} /> InkWise AI Assistant
+                  <AiOutlineIcon style={{ fontSize: 14 }} /> InkWise AI
+                  Assistant
                 </button>
               </div>
               <span className={styles.ribbonGroupLabel}>Help & Shortcuts</span>

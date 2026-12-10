@@ -94,6 +94,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { getContentFromSlice } from '../../../utils/markdown-utils';
 import { openDocActions } from '../../editor-view/open-doc';
 import { copyAsImage, createCopyAsPngMenuItem } from './copy-as-image';
+import { devilAdvocateToolbarAction } from './devil-advocate';
 
 export function createToolbarMoreMenuConfig(framework: FrameworkProvider) {
   return {
@@ -272,6 +273,7 @@ function createCopyAsMarkdownMenuItem(
 function createToolbarMoreMenuConfigV2(baseUrl?: string) {
   return {
     actions: [
+      devilAdvocateToolbarAction,
       {
         placement: ActionPlacement.More,
         id: 'a.clipboard',

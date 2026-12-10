@@ -28,6 +28,8 @@ import { DocModel } from './doc';
 import { DocUserModel } from './doc-user';
 import { FeatureModel } from './feature';
 import { HistoryModel } from './history';
+import { IdeaGardenModel } from './idea-garden';
+import { JournalModel } from './journal';
 import { MagicLinkOtpModel } from './magic-link-otp';
 import { MailDeliveryModel } from './mail-delivery';
 import { McpCredentialModel } from './mcp-credential';
@@ -51,6 +53,7 @@ import { WorkspaceModel } from './workspace';
 import { WorkspaceAnalyticsModel } from './workspace-analytics';
 import { WorkspaceCalendarModel } from './workspace-calendar';
 import { WorkspaceUserModel } from './workspace-user';
+import { WritingDnaModel } from './writing-dna';
 
 const MODELS = {
   user: UserModel,
@@ -94,6 +97,9 @@ const MODELS = {
   workspaceCalendar: WorkspaceCalendarModel,
   workspaceAnalytics: WorkspaceAnalyticsModel,
   research: ResearchModel,
+  writingDna: WritingDnaModel,
+  journal: JournalModel,
+  ideaGarden: IdeaGardenModel,
 };
 
 type ModelsType = {
@@ -165,6 +171,7 @@ export * from './doc';
 export * from './doc-user';
 export * from './feature';
 export * from './history';
+export * from './journal';
 export * from './magic-link-otp';
 export * from './mail-delivery';
 export * from './notification';
@@ -181,3 +188,4 @@ export * from './workspace-analytics';
 export * from './workspace-calendar';
 export * from './workspace-user';
 export type { WorkspaceUserCompat } from './workspace-user-compat';
+export * from './writing-dna';

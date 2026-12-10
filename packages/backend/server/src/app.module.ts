@@ -57,12 +57,15 @@ import { CalendarModule } from './plugins/calendar';
 import { CaptchaModule } from './plugins/captcha';
 import { CopilotModule } from './plugins/copilot';
 import { GCloudModule } from './plugins/gcloud';
+import { IdeaGardenModule } from './plugins/idea-garden';
 import { IndexerModule } from './plugins/indexer';
 import { LicenseModule } from './plugins/license';
+import { LifePagesModule } from './plugins/lifepages';
 import { OAuthModule } from './plugins/oauth';
 import { PaymentModule } from './plugins/payment';
 import { ResearchModule } from './plugins/research';
 import { WorkerModule } from './plugins/worker';
+import { WritingDnaModule } from './plugins/writing-dna';
 import { ServerRealtimeHandlersModule } from './realtime-handlers.module';
 
 export const FunctionalityModules = [
@@ -208,6 +211,9 @@ export function buildAppModule(env: Env) {
       OAuthModule,
       CalendarModule,
       ResearchModule,
+      IdeaGardenModule,
+      WritingDnaModule,
+      LifePagesModule,
       TelemetryModule,
       CommentModule,
       QueueDashboardModule

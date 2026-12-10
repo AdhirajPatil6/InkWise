@@ -10,6 +10,7 @@ import { QuotaModule } from '../../core/quota';
 import { StorageModule } from '../../core/storage';
 import { WorkspaceModule } from '../../core/workspaces';
 import { IndexerModule } from '../indexer';
+import { WritingDnaCoreModule } from '../writing-dna';
 import { CopilotController } from './controller';
 import { WorkspaceMcpController } from './mcp/controller';
 import { McpCredentialService } from './mcp/credential';
@@ -31,12 +32,13 @@ const COPILOT_SHARED_IMPORTS = [
   StorageModule,
   WorkspaceModule,
   IndexerModule,
+  WritingDnaCoreModule,
 ];
 
 @Module({
   imports: [...COPILOT_SHARED_IMPORTS],
   providers: [...COPILOT_KERNEL_PROVIDERS],
-  exports: [...COPILOT_KERNEL_PROVIDERS],
+  exports: [...COPILOT_KERNEL_PROVIDERS, WritingDnaCoreModule],
 })
 export class CopilotKernelModule {}
 

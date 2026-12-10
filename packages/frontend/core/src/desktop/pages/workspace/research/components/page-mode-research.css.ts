@@ -668,3 +668,115 @@ export const edgelessListItem = style({
     },
   },
 });
+
+// ---------------------------------------------------------------------------
+// AI Devil's Advocate Drawer
+// ---------------------------------------------------------------------------
+
+export const daDrawer = style({
+  position: 'fixed',
+  top: 52,
+  right: 12,
+  bottom: 12,
+  width: 400,
+  maxWidth: 'calc(100vw - 24px)',
+  display: 'flex',
+  flexDirection: 'column',
+  borderRadius: 12,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  color: cssVar('textPrimaryColor'),
+  boxShadow: '0 16px 42px rgba(0, 0, 0, 0.28)',
+  zIndex: 45,
+  overflow: 'hidden',
+});
+
+export const daHeader = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  padding: '12px 14px',
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+});
+
+export const daBody = style({
+  flex: 1,
+  overflowY: 'auto',
+  padding: '12px 14px 20px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 10,
+});
+
+export const daQuoteCard = style({
+  padding: '9px 11px',
+  borderRadius: 8,
+  borderLeft: `3px solid ${cssVarV2.button.primary}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  fontSize: 12.5,
+  lineHeight: 1.5,
+  color: cssVar('textPrimaryColor'),
+  maxHeight: 120,
+  overflowY: 'auto',
+});
+
+export const daSectionCard = style({
+  borderRadius: 9,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVar('backgroundSecondaryColor'),
+  padding: '9px 11px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 7,
+});
+
+export const daSectionHeader = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  width: '100%',
+  border: 'none',
+  background: 'transparent',
+  color: cssVar('textPrimaryColor'),
+  padding: 0,
+  fontSize: 12.5,
+  fontWeight: 600,
+  cursor: 'pointer',
+  textAlign: 'left',
+});
+
+export const daItemCard = style({
+  padding: '8px 9px',
+  borderRadius: 7,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  backgroundColor: cssVarV2('layer/background/primary'),
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 4,
+  fontSize: 12.5,
+  lineHeight: 1.45,
+});
+
+export const daChipRow = style({
+  display: 'flex',
+  flexWrap: 'wrap',
+  gap: 4,
+});
+
+export const daKeywordChip = style({
+  fontSize: 11,
+  padding: '2px 7px',
+  borderRadius: 999,
+  backgroundColor: cssVarV2.layer.background.hoverOverlay,
+  color: cssVar('textSecondaryColor'),
+});
+
+export const daSkeletonLine = style({
+  height: 12,
+  borderRadius: 6,
+  backgroundColor: cssVarV2.layer.background.hoverOverlay,
+  opacity: 0.7,
+});

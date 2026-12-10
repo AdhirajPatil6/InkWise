@@ -1,13 +1,21 @@
 import {
   analyzeResearchPaperMutation,
+  type ApplyFormatAsIeeeInput,
   applyFormatAsIeeeMutation,
   askResearchAiMutation,
   auditResearchReferencesQuery,
+  type CitationStyleType,
+  type CreateResearchDocumentInput,
   createResearchDocumentMutation,
+  type CreateResearchPaperAnnotationInput,
   createResearchPaperAnnotationMutation,
+  type CreateResearchPaperInput,
   createResearchPaperMutation,
+  type CreateResearchProjectInput,
   createResearchProjectMutation,
+  type CreateResearchReferenceInput,
   createResearchReferenceMutation,
+  type CreateResearchTaskInput,
   createResearchTaskMutation,
   deleteLiteratureReviewEntryMutation,
   deleteResearchDocumentMutation,
@@ -39,34 +47,26 @@ import {
   markResearchPaperOpenedMutation,
   previewFormatAsIeeeMutation,
   researchGapAnalysisAndRecommendationsQuery,
-  suggestResearchTasksMutation,
-  synthesizeLiteratureReviewMutation,
-  type ApplyFormatAsIeeeInput,
-  type CitationStyleType,
-  type CreateResearchDocumentInput,
-  type CreateResearchPaperAnnotationInput,
-  type CreateResearchPaperInput,
-  type CreateResearchProjectInput,
-  type CreateResearchReferenceInput,
-  type CreateResearchTaskInput,
   type ResearchPaperFilterInput,
   type ResearchProjectStatus,
   type ResearchTaskStatus,
   type ResearchTemplateType,
-  type UpdateResearchDocumentInput,
-  type UpdateResearchPaperAnnotationInput,
-  type UpdateResearchPaperInput,
-  type UpdateResearchProjectInput,
-  type UpdateResearchReferenceInput,
-  type UpdateResearchTaskInput,
-  type UpsertLiteratureReviewEntryInput,
+  suggestResearchTasksMutation,
+  synthesizeLiteratureReviewMutation,
   undoResearchDocumentFormattingMutation,
+  type UpdateResearchDocumentInput,
   updateResearchDocumentMutation,
+  type UpdateResearchPaperAnnotationInput,
   updateResearchPaperAnnotationMutation,
+  type UpdateResearchPaperInput,
   updateResearchPaperMutation,
+  type UpdateResearchProjectInput,
   updateResearchProjectMutation,
+  type UpdateResearchReferenceInput,
   updateResearchReferenceMutation,
+  type UpdateResearchTaskInput,
   updateResearchTaskMutation,
+  type UpsertLiteratureReviewEntryInput,
   upsertLiteratureReviewEntryMutation,
 } from '@affine/graphql';
 import { Text } from '@blocksuite/affine/store';
@@ -78,6 +78,7 @@ import type { WorkbenchService } from '../../workbench';
 import type { WorkspaceService } from '../../workspace';
 import type {
   AcademicDocumentContent,
+  DevilAdvocateAnalysis,
   FormatAsIeeePreview,
   FormattedDocumentCitationsResult,
   GapAnalysisRecommendationsSummary,
@@ -101,20 +102,41 @@ import type {
   WritingAssistanceAction,
   WritingAssistanceResponse,
 } from '../types';
+import {
+  ARCHITECT_MAX_RAW_CHARS,
+  type ArchitectAnalyzeResponse,
+  type ArchitectDocument,
+  type ArchitectDocumentType,
+  type ArchitectMode,
+  type ArchitectSuggestion,
+  type ArchitectSuggestionCategory,
+  type ArchitectTemplateConfig,
+  type ArchitectTemplateId,
+  type ArchitectTemplatesCatalogResponse,
+  type ArchitectValidationResult,
+  type DeepInsightChallengeResponse,
+  type DeepInsightDiscovery,
+  type DeepInsightJobStatus,
+  type DeepInsightMode,
+  type DeepInsightWorkspaceOverview,
+  DEVIL_ADVOCATE_MAX_WORDS,
+} from '../types';
 import { getDefaultFormattingForTemplate } from '../validation';
 
 export class ResearchService extends Service {
-  readonly dashboard$ =
-    new LiveData<ResearchDashboardSummaryObjectType | null>(null);
-  readonly profile$ =
-    new LiveData<ResearchWorkspaceProfileObjectType | null>(null);
+  readonly dashboard$ = new LiveData<ResearchDashboardSummaryObjectType | null>(
+    null
+  );
+  readonly profile$ = new LiveData<ResearchWorkspaceProfileObjectType | null>(
+    null
+  );
   readonly projects$ = new LiveData<ResearchProjectObjectType[]>([]);
   readonly papers$ = new LiveData<ResearchPaperObjectType[]>([]);
   readonly documents$ = new LiveData<ResearchDocumentObjectType[]>([]);
   readonly references$ = new LiveData<ResearchReferenceObjectType[]>([]);
-  readonly literatureEntries$ = new LiveData<
-    LiteratureReviewEntryObjectType[]
-  >([]);
+  readonly literatureEntries$ = new LiveData<LiteratureReviewEntryObjectType[]>(
+    []
+  );
   readonly tasks$ = new LiveData<ResearchTaskObjectType[]>([]);
   readonly loadingDashboard$ = new LiveData(false);
   readonly loadingLibrary$ = new LiveData(false);
@@ -137,9 +159,7 @@ export class ResearchService extends Service {
   }
 
   get isCloudWorkspace() {
-    return (
-      this.workspaceService.workspace.flavour !== 'local' && !!this.server
-    );
+    return this.workspaceService.workspace.flavour !== 'local' && !!this.server;
   }
 
   private requireServer() {
@@ -550,7 +570,12 @@ export class ResearchService extends Service {
    */
   async saveQuoteToNotes(
     paper: ResearchPaperObjectType,
-    quote: { text: string; pageNumber: number; comment?: string; openAfterSave?: boolean }
+    quote: {
+      text: string;
+      pageNumber: number;
+      comment?: string;
+      openAfterSave?: boolean;
+    }
   ): Promise<{ noteDocId: string }> {
     let noteDocId = paper.personalNotesDocId ?? undefined;
     if (
@@ -628,7 +653,9 @@ export class ResearchService extends Service {
 
   // ================== Academic Writing Studio & IEEE Formatting ==================
 
-  async listDocuments(projectId?: string): Promise<ResearchDocumentObjectType[]> {
+  async listDocuments(
+    projectId?: string
+  ): Promise<ResearchDocumentObjectType[]> {
     if (!this.isCloudWorkspace) {
       this.documents$.next([]);
       return [];
@@ -755,7 +782,7 @@ export class ResearchService extends Service {
       acknowledgment: raw?.acknowledgment ?? '',
       references: Array.isArray(raw?.references) ? raw.references : [],
       wordCount: raw?.wordCount ?? wordCount,
-      formatting: { ...baseFormatting, ...(raw?.formatting ?? {}) },
+      formatting: { ...baseFormatting, ...raw?.formatting },
       undoHistory: raw?.undoHistory,
     };
   }
@@ -778,7 +805,8 @@ export class ResearchService extends Service {
       if (!noteBlock) return currentContent;
 
       const nextSections: AcademicDocumentContent['sections'] = [];
-      let activeSection: AcademicDocumentContent['sections'][number] | null = null;
+      let activeSection: AcademicDocumentContent['sections'][number] | null =
+        null;
       const nextEquations = [...(currentContent.equations ?? [])];
       let eqCounter = 0;
 
@@ -816,9 +844,18 @@ export class ResearchService extends Service {
           continue;
         }
 
-        if (flavour === 'affine:paragraph' && (type === 'h1' || type === 'h2' || type === 'h3')) {
-          const cleanHeading = textVal.replace(/^[IVXLCDM]+\.\s+|^[A-Z]\.\s+|^\d+\)\s+/i, '');
-          if (cleanHeading.toLowerCase() === 'references' || cleanHeading.toLowerCase() === 'acknowledgment') {
+        if (
+          flavour === 'affine:paragraph' &&
+          (type === 'h1' || type === 'h2' || type === 'h3')
+        ) {
+          const cleanHeading = textVal.replace(
+            /^[IVXLCDM]+\.\s+|^[A-Z]\.\s+|^\d+\)\s+/i,
+            ''
+          );
+          if (
+            cleanHeading.toLowerCase() === 'references' ||
+            cleanHeading.toLowerCase() === 'acknowledgment'
+          ) {
             activeSection = null;
             continue;
           }
@@ -1320,6 +1357,320 @@ export class ResearchService extends Service {
       },
     });
     return res.askResearchAi;
+  }
+
+  private async fetchRest(path: string, init: RequestInit): Promise<Response> {
+    const server = this.workspaceServerService.server;
+    const response = server
+      ? await server.fetch(path, init)
+      : await fetch(path, init);
+
+    if (!response.ok) {
+      let message = `Request failed (HTTP ${response.status}).`;
+      try {
+        const errBody = (await response.json()) as {
+          message?: string | string[];
+        };
+        if (Array.isArray(errBody?.message) && errBody.message[0]) {
+          message = errBody.message[0];
+        } else if (typeof errBody?.message === 'string' && errBody.message) {
+          message = errBody.message;
+        }
+      } catch {
+        // Keep HTTP fallback message
+      }
+      if (response.status === 429 && !/rate limit/i.test(message)) {
+        message =
+          'Rate limit reached while contacting Gemini. Wait a few seconds and retry.';
+      } else if (response.status === 503 && !/unavailable/i.test(message)) {
+        message =
+          'Gemini analysis service is temporarily unavailable. Please retry.';
+      }
+      throw new Error(message);
+    }
+
+    return response;
+  }
+
+  /**
+   * Calls InkWise's AI Devil's Advocate backend endpoint (`POST /api/devil-advocate/analyze`)
+   * strictly on user-selected text, reusing the existing server fetch client.
+   */
+  async analyzeDevilAdvocate(
+    selectedText: string,
+    signal?: AbortSignal
+  ): Promise<DevilAdvocateAnalysis> {
+    const trimmed = selectedText.trim();
+    if (!trimmed) {
+      throw new Error(
+        'Select a sentence or passage before running AI Devil’s Advocate.'
+      );
+    }
+    const wordCount = trimmed.split(/\s+/).filter(Boolean).length;
+    if (wordCount > DEVIL_ADVOCATE_MAX_WORDS) {
+      throw new Error(
+        `Selection has ${wordCount.toLocaleString()} words (limit is ${DEVIL_ADVOCATE_MAX_WORDS.toLocaleString()} words). Select a shorter passage.`
+      );
+    }
+
+    const response = await this.fetchRest('/api/devil-advocate/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ selected_text: trimmed }),
+      signal,
+    });
+
+    return (await response.json()) as DevilAdvocateAnalysis;
+  }
+
+  // ================== InkWise AI Document Architect REST API ==================
+
+  async getArchitectTemplates(
+    signal?: AbortSignal
+  ): Promise<ArchitectTemplatesCatalogResponse> {
+    const res = await this.fetchRest('/api/document-architect/templates', {
+      method: 'GET',
+      signal,
+    });
+    return (await res.json()) as ArchitectTemplatesCatalogResponse;
+  }
+
+  async analyzeArchitectContent(
+    input: {
+      raw_text: string;
+      mode: ArchitectMode;
+      selection_mode: 'manual' | 'auto_detect';
+      document_type?: ArchitectDocumentType;
+      template?: ArchitectTemplateId;
+      title_hint?: string;
+    },
+    signal?: AbortSignal
+  ): Promise<ArchitectAnalyzeResponse> {
+    const trimmed = input.raw_text.trim();
+    if (!trimmed) {
+      throw new Error('Please paste text, notes, or upload a document first.');
+    }
+    if (trimmed.length > ARCHITECT_MAX_RAW_CHARS) {
+      throw new Error(
+        `Input exceeds maximum length of ${ARCHITECT_MAX_RAW_CHARS.toLocaleString()} characters.`
+      );
+    }
+    const res = await this.fetchRest('/api/document-architect/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...input, raw_text: trimmed }),
+      signal,
+    });
+    return (await res.json()) as ArchitectAnalyzeResponse;
+  }
+
+  async structureArchitectDocument(
+    input: {
+      raw_text?: string;
+      document?: ArchitectDocument;
+      document_type?: ArchitectDocumentType;
+      template?: ArchitectTemplateId;
+      mode?: ArchitectMode;
+      user_answers?: Array<{
+        question_id: string;
+        section: string;
+        answer: string;
+      }>;
+      proposed_order?: string[];
+    },
+    signal?: AbortSignal
+  ): Promise<{
+    document: ArchitectDocument;
+    validation: ArchitectValidationResult;
+  }> {
+    const res = await this.fetchRest('/api/document-architect/structure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+      signal,
+    });
+    return (await res.json()) as {
+      document: ArchitectDocument;
+      validation: ArchitectValidationResult;
+    };
+  }
+
+  async generateArchitectSuggestions(
+    input: {
+      document: ArchitectDocument;
+      focus?: 'all' | ArchitectSuggestionCategory;
+    },
+    signal?: AbortSignal
+  ): Promise<{ suggestions: ArchitectSuggestion[] }> {
+    const res = await this.fetchRest('/api/document-architect/suggestions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        document: input.document,
+        focus: input.focus ?? 'all',
+      }),
+      signal,
+    });
+    return (await res.json()) as { suggestions: ArchitectSuggestion[] };
+  }
+
+  async formatArchitectDocument(
+    document: ArchitectDocument,
+    template: ArchitectTemplateId,
+    signal?: AbortSignal
+  ): Promise<{
+    document: ArchitectDocument;
+    template_config: ArchitectTemplateConfig;
+    validation: ArchitectValidationResult;
+  }> {
+    const res = await this.fetchRest('/api/document-architect/format', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ document, template }),
+      signal,
+    });
+    return (await res.json()) as {
+      document: ArchitectDocument;
+      template_config: ArchitectTemplateConfig;
+      validation: ArchitectValidationResult;
+    };
+  }
+
+  async validateArchitectDocument(
+    document: ArchitectDocument,
+    signal?: AbortSignal
+  ): Promise<ArchitectValidationResult> {
+    const res = await this.fetchRest('/api/document-architect/validate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ document }),
+      signal,
+    });
+    return (await res.json()) as ArchitectValidationResult;
+  }
+
+  async exportArchitectDocument(
+    document: ArchitectDocument,
+    format: 'pdf' | 'docx' | 'md',
+    signal?: AbortSignal
+  ): Promise<{ blob: Blob; fileName: string }> {
+    const res = await this.fetchRest('/api/document-architect/export', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ document, format }),
+      signal,
+    });
+    const disposition = res.headers.get('Content-Disposition') ?? '';
+    const match = /filename="([^"]+)"/.exec(disposition);
+    const fallbackName = `${(document.title || 'document').replace(/[^a-zA-Z0-9._-]+/g, '_').slice(0, 64)}.${format}`;
+    return {
+      blob: await res.blob(),
+      fileName: match?.[1] || fallbackName,
+    };
+  }
+
+  // ================== InkWise Deep Insight Engine REST API ==================
+
+  async startDeepInsightJob(
+    input: {
+      mode: DeepInsightMode;
+      canvasId?: string;
+      forceReindex?: boolean;
+    },
+    signal?: AbortSignal
+  ): Promise<DeepInsightJobStatus> {
+    const res = await this.fetchRest(
+      `/api/deep-insight/workspaces/${this.workspaceId}/jobs`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(input),
+        signal,
+      }
+    );
+    return (await res.json()) as DeepInsightJobStatus;
+  }
+
+  async getDeepInsightJobStatus(
+    jobId: string,
+    signal?: AbortSignal
+  ): Promise<DeepInsightJobStatus> {
+    const res = await this.fetchRest(
+      `/api/deep-insight/workspaces/${this.workspaceId}/jobs/${jobId}`,
+      { method: 'GET', signal }
+    );
+    return (await res.json()) as DeepInsightJobStatus;
+  }
+
+  async listDeepInsights(
+    params?: {
+      mode?: DeepInsightMode;
+      canvasId?: string;
+      includeDismissed?: boolean;
+    },
+    signal?: AbortSignal
+  ): Promise<DeepInsightWorkspaceOverview> {
+    const qs = new URLSearchParams();
+    if (params?.mode) qs.set('mode', params.mode);
+    if (params?.canvasId) qs.set('canvasId', params.canvasId);
+    if (params?.includeDismissed) qs.set('includeDismissed', 'true');
+    const suffix = qs.toString() ? `?${qs.toString()}` : '';
+    const res = await this.fetchRest(
+      `/api/deep-insight/workspaces/${this.workspaceId}/insights${suffix}`,
+      { method: 'GET', signal }
+    );
+    return (await res.json()) as DeepInsightWorkspaceOverview;
+  }
+
+  async challengeDeepInsight(
+    insightId: string,
+    action: 'challenge' | 'counter_evidence',
+    signal?: AbortSignal
+  ): Promise<DeepInsightChallengeResponse> {
+    const res = await this.fetchRest(
+      `/api/deep-insight/workspaces/${this.workspaceId}/insights/${insightId}/challenge`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action }),
+        signal,
+      }
+    );
+    return (await res.json()) as DeepInsightChallengeResponse;
+  }
+
+  async dismissDeepInsight(
+    insightId: string,
+    dismissed = true,
+    signal?: AbortSignal
+  ): Promise<DeepInsightDiscovery> {
+    const res = await this.fetchRest(
+      `/api/deep-insight/workspaces/${this.workspaceId}/insights/${insightId}/dismiss`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dismissed }),
+        signal,
+      }
+    );
+    return (await res.json()) as DeepInsightDiscovery;
+  }
+
+  async saveDeepInsightToCanvas(
+    insightId: string,
+    targetDocId?: string,
+    signal?: AbortSignal
+  ): Promise<{ docId: string; insightId: string }> {
+    const res = await this.fetchRest(
+      `/api/deep-insight/workspaces/${this.workspaceId}/insights/${insightId}/save-to-canvas`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ targetDocId: targetDocId || undefined }),
+        signal,
+      }
+    );
+    return (await res.json()) as { docId: string; insightId: string };
   }
 
   // ================== Research Tasks, Gaps & Paper Discovery ==================

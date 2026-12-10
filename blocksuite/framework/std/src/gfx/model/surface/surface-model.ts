@@ -404,23 +404,26 @@ export class SurfaceBlockModel extends BlockModel<SurfaceBlockProps> {
         switch (change?.action) {
           case 'add':
             if (element) {
+              const type = element.get('type') as string | undefined;
+              const elemId = (element.get('id') as string | undefined) ?? id;
+              if (!type || !this._elementCtorMap[type]) {
+                console.warn(
+                  `[SurfaceBlockModel] Skipping corrupted/unknown element "${id}" with type "${String(type)}"`
+                );
+                break;
+              }
               const hasModel = this._elementModels.has(id);
               const model = hasModel
                 ? this._elementModels.get(id)!
-                : this._createElementFromYMap(
-                    element.get('type') as string,
-                    element.get('id') as string,
-                    element,
-                    {
-                      onChange: payload => {
-                        this._emitElementUpdated(model.model, {
-                          ...payload,
-                          id,
-                        });
-                      },
-                      skipFieldInit: true,
-                    }
-                  );
+                : this._createElementFromYMap(type, elemId, element, {
+                    onChange: payload => {
+                      this._emitElementUpdated(model.model, {
+                        ...payload,
+                        id,
+                      });
+                    },
+                    skipFieldInit: true,
+                  });
 
               !hasModel && this._elementModels.set(id, model);
               addToType(model.model.type, model.model);
@@ -454,20 +457,23 @@ export class SurfaceBlockModel extends BlockModel<SurfaceBlockProps> {
     };
 
     elementsYMap.forEach((val, key) => {
-      const model = this._createElementFromYMap(
-        val.get('type') as string,
-        val.get('id') as string,
-        val,
-        {
-          onChange: payload => {
-            this._emitElementUpdated(model.model, {
-              ...payload,
-              id: key,
-            });
-          },
-          skipFieldInit: true,
-        }
-      );
+      const type = val?.get?.('type') as string | undefined;
+      const elemId = (val?.get?.('id') as string | undefined) ?? key;
+      if (!type || !this._elementCtorMap[type]) {
+        console.warn(
+          `[SurfaceBlockModel] Skipping corrupted/unknown initial element "${key}" with type "${String(type)}"`
+        );
+        return;
+      }
+      const model = this._createElementFromYMap(type, elemId, val, {
+        onChange: payload => {
+          this._emitElementUpdated(model.model, {
+            ...payload,
+            id: key,
+          });
+        },
+        skipFieldInit: true,
+      });
 
       this._elementModels.set(key, model);
     });

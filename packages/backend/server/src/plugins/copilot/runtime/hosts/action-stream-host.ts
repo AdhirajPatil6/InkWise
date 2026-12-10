@@ -1,6 +1,7 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
 import type { LlmImageResponse } from '../../../../native';
+import { WritingDnaMiddlewareService } from '../../../writing-dna';
 import { PromptService } from '../../prompt';
 import type { PromptMessage } from '../../providers/types';
 import type { ChatSession } from '../../session';
@@ -49,7 +50,8 @@ export class ActionStreamHost {
     private readonly conversations: ConversationHost,
     private readonly bridge: ActionRuntimeBridge,
     private readonly prompts: PromptService,
-    private readonly imageResults: ImageResultHost
+    private readonly imageResults: ImageResultHost,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService
   ) {}
 
   async stream(
@@ -80,11 +82,23 @@ export class ActionStreamHost {
       ...prepared.params,
       ...this.conversations.buildLatestTurnPromptParams(prepared.latestTurn),
     };
-    const finalMessage = await this.preparePromptMessages(
+    const baseMessage = await this.preparePromptMessages(
       actionId,
       prepared.session,
       params
     );
+    const finalMessage =
+      !isImageAction(actionId) && this.writingDna
+        ? (
+            await this.writingDna.personalizeMessages(baseMessage, {
+              userId,
+              workspaceId: prepared.session.config.workspaceId,
+              docId: prepared.session.config.docId ?? undefined,
+              actionId,
+              promptName: prepared.session.config.promptName,
+            })
+          ).messages
+        : baseMessage;
     const imageRoutes = await this.prepareImageRoutes(
       actionId,
       prepared.session,

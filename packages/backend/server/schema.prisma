@@ -57,7 +57,20 @@ model User {
   researchPapers              ResearchPaper[]
   researchPaperAnnotations    ResearchPaperAnnotation[]
   researchDocuments           ResearchDocument[]
+  deepInsightUnits            DeepInsightUnit[]
+  deepInsightJobs             DeepInsightJob[]
+  deepInsightDiscoveries      DeepInsightDiscovery[]
   researchTasks               ResearchTask[]
+  writingDnaPreference        WritingDnaPreference?
+  writingDnaProfiles          WritingDnaProfile[]
+  writingDnaSamples           WritingDnaSample[]
+  writingDnaSnapshots         WritingDnaSnapshot[]
+  writingDnaFingerprints      WritingDnaGeneratedFingerprint[]
+  journals                    Journal[]
+  journalMemories             JournalMemory[]
+  ideaGardenStates            IdeaGardenState[]
+  ideaGardenSuggestions       IdeaGardenSuggestion[]
+  ideaGardenOrganizationRuns  IdeaGardenOrganizationRun[]
 
   @@index([email])
   @@map("users")
@@ -222,6 +235,17 @@ model Workspace {
   literatureReviewEntries    LiteratureReviewEntry[]
   researchDocuments          ResearchDocument[]
   researchTasks              ResearchTask[]
+  deepInsightUnits           DeepInsightUnit[]
+  deepInsightEntities        DeepInsightEntity[]
+  deepInsightEdges           DeepInsightEdge[]
+  deepInsightJobs            DeepInsightJob[]
+  deepInsightDiscoveries     DeepInsightDiscovery[]
+  journals                   Journal[]
+  journalMemories            JournalMemory[]
+  ideaGardenStates           IdeaGardenState[]
+  ideaGardenNodeEmbeddings   IdeaGardenNodeEmbedding[]
+  ideaGardenSuggestions      IdeaGardenSuggestion[]
+  ideaGardenOrganizationRuns IdeaGardenOrganizationRun[]
 
   @@index([lastCheckEmbeddings])
   @@index([createdAt])
@@ -1827,4 +1851,434 @@ model ResearchTask {
   @@index([workspaceId, projectId, status])
   @@index([projectId, dueDate])
   @@map("research_tasks")
+}
+
+model DeepInsightUnit {
+  id              String                       @id @default(uuid()) @db.VarChar
+  workspaceId     String                       @map("workspace_id") @db.VarChar
+  userId          String                       @map("user_id") @db.VarChar
+  canvasId        String                       @map("canvas_id") @db.VarChar
+  sourceDocId     String                       @map("source_doc_id") @db.VarChar
+  blockId         String                       @map("block_id") @db.VarChar
+  flavour         String                       @db.VarChar
+  unitType        String                       @map("unit_type") @db.VarChar
+  originalText    String                       @map("original_text") @db.Text
+  contentHash     String                       @map("content_hash") @db.VarChar
+  positionIndex   Int                          @default(0) @map("position_index") @db.Integer
+  sourceCreatedAt DateTime                     @default(now()) @map("source_created_at") @db.Timestamptz(3)
+  entities        Json                         @default("[]") @db.JsonB
+  metadata        Json                         @default("{}") @db.JsonB
+  embedding       Unsupported("vector(1024)")?
+  createdAt       DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  outEdges  DeepInsightEdge[] @relation("DeepInsightEdgeSource")
+  inEdges   DeepInsightEdge[] @relation("DeepInsightEdgeTarget")
+
+  @@unique([workspaceId, userId, sourceDocId, blockId, contentHash, unitType, positionIndex])
+  @@index([workspaceId, userId, canvasId])
+  @@index([workspaceId, userId, contentHash])
+  @@index([workspaceId, userId, unitType])
+  @@map("deep_insight_units")
+}
+
+model DeepInsightEntity {
+  id             String   @id @default(uuid()) @db.VarChar
+  workspaceId    String   @map("workspace_id") @db.VarChar
+  normalizedName String   @map("normalized_name") @db.VarChar
+  displayName    String   @map("display_name") @db.VarChar
+  entityType     String   @default("concept") @map("entity_type") @db.VarChar
+  unitIds        Json     @default("[]") @map("unit_ids") @db.JsonB
+  docIds         Json     @default("[]") @map("doc_ids") @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, normalizedName])
+  @@map("deep_insight_entities")
+}
+
+model DeepInsightEdge {
+  id               String   @id @default(uuid()) @db.VarChar
+  workspaceId      String   @map("workspace_id") @db.VarChar
+  sourceUnitId     String   @map("source_unit_id") @db.VarChar
+  targetUnitId     String   @map("target_unit_id") @db.VarChar
+  relationshipType String   @map("relationship_type") @db.VarChar
+  explanation      String   @db.Text
+  evidenceExcerpt  String   @default("") @map("evidence_excerpt") @db.Text
+  confidence       Float    @default(0.5)
+  crossDomain      Boolean  @default(false) @map("cross_domain")
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace  Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sourceUnit DeepInsightUnit @relation("DeepInsightEdgeSource", fields: [sourceUnitId], references: [id], onDelete: Cascade)
+  targetUnit DeepInsightUnit @relation("DeepInsightEdgeTarget", fields: [targetUnitId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, sourceUnitId, targetUnitId, relationshipType])
+  @@index([workspaceId, relationshipType])
+  @@map("deep_insight_edges")
+}
+
+model DeepInsightJob {
+  id           String   @id @default(uuid()) @db.VarChar
+  workspaceId  String   @map("workspace_id") @db.VarChar
+  userId       String   @map("user_id") @db.VarChar
+  canvasId     String?  @map("canvas_id") @db.VarChar
+  mode         String   @db.VarChar
+  status       String   @default("queued") @db.VarChar
+  progressPct  Int      @default(0) @map("progress_pct") @db.Integer
+  stageMessage String   @default("Queued for analysis") @map("stage_message") @db.VarChar
+  error        String?  @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace   Workspace              @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  discoveries DeepInsightDiscovery[]
+
+  @@index([workspaceId, userId, createdAt])
+  @@map("deep_insight_jobs")
+}
+
+model DeepInsightDiscovery {
+  id                 String   @id @default(uuid()) @db.VarChar
+  workspaceId        String   @map("workspace_id") @db.VarChar
+  userId             String   @map("user_id") @db.VarChar
+  jobId              String   @map("job_id") @db.VarChar
+  canvasId           String?  @map("canvas_id") @db.VarChar
+  mode               String   @db.VarChar
+  category           String   @db.VarChar
+  title              String   @db.VarChar
+  summary            String   @db.Text
+  discoveryBody      Json     @default("{}") @map("discovery_body") @db.JsonB
+  fingerprintHash    String   @map("fingerprint_hash") @db.VarChar
+  noveltyScore       Float    @default(0.5) @map("novelty_score")
+  confidenceScore    Float    @default(0.5) @map("confidence_score")
+  speculationLevel   String   @default("reasoned_deduction") @map("speculation_level") @db.VarChar
+  verificationStatus String   @default("verified") @map("verification_status") @db.VarChar
+  verificationReport Json     @default("{}") @map("verification_report") @db.JsonB
+  dismissed          Boolean  @default(false)
+  savedToDocId       String?  @map("saved_to_doc_id") @db.VarChar
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job       DeepInsightJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, userId, mode, dismissed])
+  @@index([workspaceId, userId, fingerprintHash])
+  @@map("deep_insight_discoveries")
+}
+
+model WritingDnaPreference {
+  id                      String   @id @default(uuid()) @db.VarChar
+  userId                  String   @unique @map("user_id") @db.VarChar
+  personalizationEnabled  Boolean  @default(true) @map("personalization_enabled")
+  learningEnabled         Boolean  @default(true) @map("learning_enabled")
+  consistencyCheckEnabled Boolean  @default(false) @map("consistency_check_enabled")
+  manualContextKey        String?  @map("manual_context_key") @db.VarChar
+  minSamplesThreshold     Int      @default(3) @map("min_samples_threshold") @db.Integer
+  minWordsThreshold       Int      @default(250) @map("min_words_threshold") @db.Integer
+  featureConfig           Json     @default("{}") @map("feature_config") @db.JsonB
+  excludedDocIds          Json     @default("[]") @map("excluded_doc_ids") @db.JsonB
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("writing_dna_preferences")
+}
+
+model WritingDnaProfile {
+  id              String   @id @default(uuid()) @db.VarChar
+  userId          String   @map("user_id") @db.VarChar
+  contextKey      String   @map("context_key") @db.VarChar
+  label           String   @db.VarChar
+  isCustom        Boolean  @default(false) @map("is_custom")
+  version         Int      @default(1) @db.Integer
+  confidence      Float    @default(0)
+  sampleCount     Int      @default(0) @map("sample_count") @db.Integer
+  wordCount       Int      @default(0) @map("word_count") @db.Integer
+  vocabularyDna   Json     @default("{}") @map("vocabulary_dna") @db.JsonB
+  grammarDna      Json     @default("{}") @map("grammar_dna") @db.JsonB
+  structureDna    Json     @default("{}") @map("structure_dna") @db.JsonB
+  toneDna         Json     @default("{}") @map("tone_dna") @db.JsonB
+  explanationDna  Json     @default("{}") @map("explanation_dna") @db.JsonB
+  expressionDna   Json     @default("{}") @map("expression_dna") @db.JsonB
+  manualOverrides Json     @default("{}") @map("manual_overrides") @db.JsonB
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  snapshots WritingDnaSnapshot[]
+
+  @@unique([userId, contextKey])
+  @@index([userId, updatedAt])
+  @@map("writing_dna_profiles")
+}
+
+model WritingDnaSample {
+  id               String   @id @default(uuid()) @db.VarChar
+  userId           String   @map("user_id") @db.VarChar
+  workspaceId      String?  @map("workspace_id") @db.VarChar
+  docId            String?  @map("doc_id") @db.VarChar
+  contextKey       String   @map("context_key") @db.VarChar
+  sourceType       String   @map("source_type") @db.VarChar
+  contentHash      String   @map("content_hash") @db.VarChar
+  wordCount        Int      @default(0) @map("word_count") @db.Integer
+  excerpt          String   @db.Text
+  extractedSignals Json     @default("{}") @map("extracted_signals") @db.JsonB
+  provenanceStatus String   @default("accepted") @map("provenance_status") @db.VarChar
+  included         Boolean  @default(true)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentHash])
+  @@index([userId, contextKey, included])
+  @@index([userId, docId])
+  @@map("writing_dna_samples")
+}
+
+model WritingDnaSnapshot {
+  id             String   @id @default(uuid()) @db.VarChar
+  userId         String   @map("user_id") @db.VarChar
+  profileId      String   @map("profile_id") @db.VarChar
+  contextKey     String   @map("context_key") @db.VarChar
+  version        Int      @db.Integer
+  snapshotData   Json     @default("{}") @map("snapshot_data") @db.JsonB
+  evolutionDelta Json     @default("{}") @map("evolution_delta") @db.JsonB
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user    User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile WritingDnaProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([userId, contextKey, version])
+  @@map("writing_dna_snapshots")
+}
+
+model WritingDnaGeneratedFingerprint {
+  id            String   @id @default(uuid()) @db.VarChar
+  userId        String   @map("user_id") @db.VarChar
+  docId         String?  @map("doc_id") @db.VarChar
+  contentHash   String   @map("content_hash") @db.VarChar
+  sourceFeature String   @map("source_feature") @db.VarChar
+  expiresAt     DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, contentHash])
+  @@index([userId, expiresAt])
+  @@map("writing_dna_generated_fingerprints")
+}
+
+model Journal {
+  id              String    @id @default(uuid()) @db.VarChar
+  userId          String    @map("user_id") @db.VarChar
+  workspaceId     String    @map("workspace_id") @db.VarChar
+  title           String    @default("Untitled Memory") @db.VarChar
+  description     String    @default("") @db.Text
+  journalDate     DateTime? @map("journal_date") @db.Timestamptz(3)
+  endDate         DateTime? @map("end_date") @db.Timestamptz(3)
+  location        String?   @db.VarChar
+  writingStyle    String    @default("personal_diary") @map("writing_style") @db.VarChar
+  coverMediaId    String?   @map("cover_media_id") @db.VarChar
+  chapterTitle    String?   @map("chapter_title") @db.VarChar
+  tags            Json      @default("[]") @db.JsonB
+  generatedContent Json     @default("{}") @map("generated_content") @db.JsonB
+  originalInput   String    @default("") @map("original_input") @db.Text
+  companionNotes  Json      @default("[]") @map("companion_notes") @db.JsonB
+  status          String    @default("draft") @db.VarChar
+  processingStage String?   @map("processing_stage") @db.VarChar
+  error           String?   @db.Text
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  events    JournalEvent[]
+  media     JournalMedia[]
+  memories  JournalMemory[]
+
+  @@index([userId, workspaceId, updatedAt])
+  @@index([userId, journalDate])
+  @@map("journals")
+}
+
+model JournalEvent {
+  id              String    @id @default(uuid()) @db.VarChar
+  journalId       String    @map("journal_id") @db.VarChar
+  userId          String    @map("user_id") @db.VarChar
+  title           String    @db.VarChar
+  description     String    @default("") @db.Text
+  eventDate       DateTime? @map("event_date") @db.Timestamptz(3)
+  timeLabel       String?   @map("time_label") @db.VarChar
+  location        String?   @db.VarChar
+  peopleMentioned Json      @default("[]") @map("people_mentioned") @db.JsonB
+  uncertainTiming Boolean   @default(false) @map("uncertain_timing")
+  eventOrder      Int       @default(0) @map("event_order") @db.Integer
+  eventType       String    @default("moment") @map("event_type") @db.VarChar
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  journal Journal        @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  media   JournalMedia[]
+
+  @@index([journalId, eventOrder])
+  @@index([userId, eventDate])
+  @@map("journal_events")
+}
+
+model JournalMedia {
+  id                  String    @id @default(uuid()) @db.VarChar
+  journalId           String    @map("journal_id") @db.VarChar
+  userId              String    @map("user_id") @db.VarChar
+  eventId             String?   @map("event_id") @db.VarChar
+  sectionId           String?   @map("section_id") @db.VarChar
+  blobKey             String    @map("blob_key") @db.VarChar
+  fileUrl             String    @map("file_url") @db.VarChar
+  mimeType            String    @map("mime_type") @db.VarChar
+  fileType            String    @map("file_type") @db.VarChar
+  fileSize            Int       @default(0) @map("file_size") @db.Integer
+  originalFilename    String    @map("original_filename") @db.VarChar
+  contentHash         String    @map("content_hash") @db.VarChar
+  isDuplicateOf       String?   @map("is_duplicate_of") @db.VarChar
+  extractedText       String?   @map("extracted_text") @db.Text
+  imageDescription    String?   @map("image_description") @db.Text
+  transcript          String?   @db.Text
+  timestamp           DateTime? @db.Timestamptz(3)
+  exifMetadata        Json      @default("{}") @map("exif_metadata") @db.JsonB
+  placementMode       String    @default("inline") @map("placement_mode") @db.VarChar
+  placementConfidence Float     @default(0) @map("placement_confidence")
+  placementStatus     String    @default("unassigned") @map("placement_status") @db.VarChar
+  caption             String?   @db.VarChar
+  positionOrder       Int       @default(0) @map("position_order") @db.Integer
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  journal Journal       @relation(fields: [journalId], references: [id], onDelete: Cascade)
+  event   JournalEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([journalId, sectionId, positionOrder])
+  @@index([userId, contentHash])
+  @@map("journal_media")
+}
+
+model JournalMemory {
+  id          String                       @id @default(uuid()) @db.VarChar
+  userId      String                       @map("user_id") @db.VarChar
+  workspaceId String                       @map("workspace_id") @db.VarChar
+  journalId   String                       @map("journal_id") @db.VarChar
+  memoryType  String                       @map("memory_type") @db.VarChar
+  eventDate   DateTime?                    @map("event_date") @db.Timestamptz(3)
+  location    String?                      @db.VarChar
+  content     String                       @db.Text
+  metadata    Json                         @default("{}") @db.JsonB
+  embedding   Unsupported("vector(1024)")?
+  createdAt   DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  journal   Journal   @relation(fields: [journalId], references: [id], onDelete: Cascade)
+
+  @@index([userId, workspaceId, eventDate])
+  @@index([journalId])
+  @@map("journal_memories")
+}
+
+model IdeaGardenState {
+  id                      String   @id @default(uuid()) @db.VarChar
+  workspaceId             String   @map("workspace_id") @db.VarChar
+  userId                  String   @map("user_id") @db.VarChar
+  docId                   String   @map("doc_id") @db.VarChar
+  organizationMode        String   @default("manual") @map("organization_mode") @db.VarChar
+  discoveryEnabled        Boolean  @default(false) @map("discovery_enabled")
+  evolutionOverlayEnabled Boolean  @default(false) @map("evolution_overlay_enabled")
+  clusters                Json     @default("[]") @db.JsonB
+  evolutionChains         Json     @default("[]") @map("evolution_chains") @db.JsonB
+  excludedNodeIds         Json     @default("[]") @map("excluded_node_ids") @db.JsonB
+  lockedNodeIds           Json     @default("[]") @map("locked_node_ids") @db.JsonB
+  rejectedConnectionKeys  Json     @default("[]") @map("rejected_connection_keys") @db.JsonB
+  manualClusterOverrides  Json     @default("{}") @map("manual_cluster_overrides") @db.JsonB
+  createdAt               DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId, docId])
+  @@index([workspaceId, docId])
+  @@map("idea_garden_states")
+}
+
+model IdeaGardenNodeEmbedding {
+  id              String                       @id @default(uuid()) @db.VarChar
+  workspaceId     String                       @map("workspace_id") @db.VarChar
+  docId           String                       @map("doc_id") @db.VarChar
+  nodeId          String                       @map("node_id") @db.VarChar
+  nodeKind        String                       @default("note") @map("node_kind") @db.VarChar
+  contentHash     String                       @map("content_hash") @db.VarChar
+  textPreview     String                       @default("") @map("text_preview") @db.Text
+  tags            Json                         @default("[]") @db.JsonB
+  sourceCreatedAt DateTime?                    @map("source_created_at") @db.Timestamptz(3)
+  embedding       Unsupported("vector(1024)")?
+  embeddingJson   Json                         @default("[]") @map("embedding_json") @db.JsonB
+  createdAt       DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, docId, nodeId])
+  @@index([workspaceId, docId, contentHash])
+  @@map("idea_garden_node_embeddings")
+}
+
+model IdeaGardenSuggestion {
+  id                 String   @id @default(uuid()) @db.VarChar
+  workspaceId        String   @map("workspace_id") @db.VarChar
+  userId             String   @map("user_id") @db.VarChar
+  docId              String   @map("doc_id") @db.VarChar
+  category           String   @db.VarChar
+  suggestionKind     String   @map("suggestion_kind") @db.VarChar
+  sourceNodeId       String?  @map("source_node_id") @db.VarChar
+  targetNodeId       String?  @map("target_node_id") @db.VarChar
+  relatedNodeIds     Json     @default("[]") @map("related_node_ids") @db.JsonB
+  title              String   @default("") @db.VarChar
+  explanation        String   @db.Text
+  whySuggested       String   @default("") @map("why_suggested") @db.Text
+  strength           Float    @default(0.5)
+  tier               String   @default("exploratory") @db.VarChar
+  relationshipType   String   @default("synergy") @map("relationship_type") @db.VarChar
+  isCrossCluster     Boolean  @default(true) @map("is_cross_cluster")
+  status             String   @default("pending") @db.VarChar
+  connectorElementId String?  @map("connector_element_id") @db.VarChar
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, userId, docId, status])
+  @@map("idea_garden_suggestions")
+}
+
+model IdeaGardenOrganizationRun {
+  id              String   @id @default(uuid()) @db.VarChar
+  workspaceId     String   @map("workspace_id") @db.VarChar
+  userId          String   @map("user_id") @db.VarChar
+  docId           String   @map("doc_id") @db.VarChar
+  trigger         String   @db.VarChar
+  positionsBefore Json     @default("{}") @map("positions_before") @db.JsonB
+  clustersBefore  Json     @default("[]") @map("clusters_before") @db.JsonB
+  undone          Boolean  @default(false)
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId, userId, docId, undone, createdAt])
+  @@map("idea_garden_organization_runs")
 }

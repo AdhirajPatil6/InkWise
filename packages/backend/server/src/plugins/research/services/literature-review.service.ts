@@ -5,6 +5,7 @@ import { BadRequest, NotFound } from '../../../base';
 import { PermissionAccess } from '../../../core/permission';
 import { Models } from '../../../models';
 import { CapabilityRuntime } from '../../copilot/runtime/capability-runtime';
+import { WritingDnaMiddlewareService } from '../../writing-dna';
 
 const UpsertLitEntrySchema = z.object({
   workspaceId: z.string().min(1),
@@ -26,7 +27,8 @@ export class LiteratureReviewService {
   constructor(
     private readonly models: Models,
     private readonly ac: PermissionAccess,
-    @Optional() private readonly runtime?: CapabilityRuntime
+    @Optional() private readonly runtime?: CapabilityRuntime,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService
   ) {}
 
   async listEntries(userId: string, workspaceId: string, projectId?: string) {
@@ -220,10 +222,7 @@ export class LiteratureReviewService {
         params.projectId
       ),
       this.models.research.listPapers(params.workspaceId, {}),
-      this.models.research.listReferences(
-        params.workspaceId,
-        params.projectId
-      ),
+      this.models.research.listReferences(params.workspaceId, params.projectId),
     ]);
 
     const selected = params.entryIds?.length
@@ -258,13 +257,24 @@ export class LiteratureReviewService {
 
     if (this.runtime) {
       try {
+        const baseSystem =
+          'You are an academic Literature Review Synthesizer. Compare ONLY the provided papers. Always cite papers using their exact citeTag (e.g. [@smith2024]). Distinguish clearly between verified paper facts and AI synthesis. Return valid JSON with keys: "similarities" (string[]), "differences" (string[]), "researchGaps" (string[]), "outline" (string[]), "draftMarkdown" (string).';
+        const personalized = this.writingDna
+          ? await this.writingDna.personalizeSystemPrompt(baseSystem, {
+              userId: params.userId,
+              workspaceId: params.workspaceId,
+              taskType: 'canvas_grounded',
+              featureKey: 'canvasAi',
+              contextHint: 'academic_writing',
+              hasCanvasContext: true,
+            })
+          : { systemPrompt: baseSystem };
         const raw = await this.runtime.text(
           {},
           [
             {
               role: 'system',
-              content:
-                'You are an academic Literature Review Synthesizer. Compare ONLY the provided papers. Always cite papers using their exact citeTag (e.g. [@smith2024]). Distinguish clearly between verified paper facts and AI synthesis. Return valid JSON with keys: "similarities" (string[]), "differences" (string[]), "researchGaps" (string[]), "outline" (string[]), "draftMarkdown" (string).',
+              content: personalized.systemPrompt,
             },
             {
               role: 'user',

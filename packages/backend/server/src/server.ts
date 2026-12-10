@@ -1,6 +1,7 @@
 import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
+import type { NextFunction, Request, Response } from 'express';
 import graphqlUploadExpress from 'graphql-upload/graphqlUploadExpress.mjs';
 
 import {
@@ -86,12 +87,21 @@ export async function run() {
 
   app.use(serverTimingAndCache);
 
-  app.use(
-    graphqlUploadExpress({
-      maxFileSize: 100 * OneMB,
-      maxFiles: 32,
-    })
-  );
+  // Only run graphql-upload on GraphQL routes so REST multipart endpoints (e.g. /api/journals/:id/upload) use Multer cleanly.
+  const uploadMiddleware = graphqlUploadExpress({
+    maxFileSize: 100 * OneMB,
+    maxFiles: 32,
+  });
+  const graphqlPath = config.server.path
+    ? `${config.server.path.replace(/\/$/, '')}/graphql`
+    : '/graphql';
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    if (req.path === graphqlPath || req.path === '/graphql') {
+      uploadMiddleware(req, res, next);
+      return;
+    }
+    next();
+  });
 
   app.useGlobalGuards(app.get(AuthGuard), app.get(CloudThrottlerGuard));
   app.useGlobalInterceptors(app.get(CacheInterceptor));

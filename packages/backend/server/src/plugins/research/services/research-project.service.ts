@@ -3,8 +3,8 @@ import type { ResearchProjectStatus } from '@prisma/client';
 import { z } from 'zod';
 
 import { BadRequest, NotFound } from '../../../base';
-import { Models } from '../../../models';
 import { PermissionAccess } from '../../../core/permission';
+import { Models } from '../../../models';
 
 const CreateProjectSchema = z.object({
   workspaceId: z.string().min(1),

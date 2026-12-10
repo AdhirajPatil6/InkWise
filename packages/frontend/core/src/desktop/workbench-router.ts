@@ -46,6 +46,26 @@ export const workbenchRoutes = [
     lazy: () => import('./pages/workspace/research/tasks/index'),
   },
   {
+    path: '/research/architect',
+    lazy: () => import('./pages/workspace/research/architect/index'),
+  },
+  {
+    path: '/research/insights',
+    lazy: () => import('./pages/workspace/research/insights/index'),
+  },
+  {
+    path: '/lifepages',
+    lazy: () => import('./pages/workspace/lifepages/index'),
+  },
+  {
+    path: '/lifepages/new',
+    lazy: () => import('./pages/workspace/lifepages/new-journal'),
+  },
+  {
+    path: '/lifepages/:journalId',
+    lazy: () => import('./pages/workspace/lifepages/journal-editor'),
+  },
+  {
     path: '/all',
     lazy: () => import('./pages/workspace/all-page/all-page'),
   },

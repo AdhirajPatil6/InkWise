@@ -1,5 +1,6 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Optional } from '@nestjs/common';
 
+import { WritingDnaMiddlewareService } from '../../writing-dna';
 import { CopilotContextService } from '../context/service';
 import { type Turn } from '../core';
 import {
@@ -23,7 +24,8 @@ export class TurnOrchestrator {
     private readonly capabilityPolicy: CapabilityPolicyHost,
     private readonly runtime: CapabilityRuntime,
     private readonly imageResults: ImageResultHost,
-    private readonly turnPersistence: TurnPersistence
+    private readonly turnPersistence: TurnPersistence,
+    @Optional() private readonly writingDna?: WritingDnaMiddlewareService
   ) {}
 
   private async buildPromptParams(
@@ -68,10 +70,28 @@ export class TurnOrchestrator {
       latestTurn: prepared.latestTurn,
       includeContextFiles: selection.includeContextFiles,
     });
-    const finalMessage = prepared.session.finish({
+    const rawFinalMessage = prepared.session.finish({
       ...prepared.params,
       ...promptParams,
     });
+    const finalMessage =
+      selection.responseMode !== 'image' && this.writingDna
+        ? (
+            await this.writingDna.personalizeMessages(rawFinalMessage, {
+              userId,
+              workspaceId: prepared.session.config.workspaceId,
+              docId: prepared.session.config.docId ?? undefined,
+              promptName: prepared.session.config.promptName,
+              hasCanvasContext: Boolean(
+                Array.isArray(
+                  (promptParams as { contextFiles?: unknown[] }).contextFiles
+                ) &&
+                ((promptParams as { contextFiles?: unknown[] }).contextFiles
+                  ?.length ?? 0) > 0
+              ),
+            })
+          ).messages
+        : rawFinalMessage;
 
     return {
       prepared,
@@ -144,6 +164,14 @@ export class TurnOrchestrator {
       yield chunk;
     }
     await this.turnPersistence.persistTextResult(session, buffer, wasAborted());
+    if (!wasAborted() && buffer.trim()) {
+      void this.writingDna?.recordGeneratedOutput(
+        session.config.userId,
+        session.config.docId,
+        'chatbot',
+        buffer
+      );
+    }
   }
 
   async streamObject(

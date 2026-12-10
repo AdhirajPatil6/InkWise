@@ -1,7 +1,7 @@
 import {
   CitationStyleType,
-  ResearchProjectStatus,
   type ResearchPaperObjectType,
+  ResearchProjectStatus,
   ResearchService,
   ResearchTemplateType,
 } from '@affine/core/modules/research';

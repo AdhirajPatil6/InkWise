@@ -1,4 +1,14 @@
 import {
+  type AcademicDocumentContent,
+  type ResearchDocumentObjectType,
+  type ResearchExplorerFolder,
+  type ResearchPaperObjectType,
+  type ResearchProjectObjectType,
+  ResearchReadingStatus,
+  type ResearchReferenceObjectType,
+  ResearchTemplateType,
+} from '@affine/core/modules/research';
+import {
   ArrowDownSmallIcon,
   ArrowRightSmallIcon,
   BookPanelIcon,
@@ -18,19 +28,9 @@ import {
 } from '@blocksuite/icons/rc';
 import { useMemo, useState } from 'react';
 
-import {
-  type AcademicDocumentContent,
-  type ResearchDocumentObjectType,
-  type ResearchExplorerFolder,
-  type ResearchPaperObjectType,
-  type ResearchProjectObjectType,
-  ResearchReadingStatus,
-  type ResearchReferenceObjectType,
-  ResearchTemplateType,
-} from '@affine/core/modules/research';
 import * as styles from '../research.css';
-import type { StudioWorkspaceTab } from './studio-top-toolbar';
 import * as studioStyles from './studio-layout.css';
+import type { StudioWorkspaceTab } from './studio-top-toolbar';
 
 export type ReferenceFilterBucket = 'all' | 'ieee' | 'apa' | 'bibtex' | 'unverified';
 

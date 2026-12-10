@@ -492,7 +492,7 @@ export class ResearchLibraryService {
 
     // 2. arXiv URL (abs or pdf)
     const arxivMatch =
-      /arxiv\.org\/(?:abs|pdf)\/([0-9]{4}\.[0-9]{4,5}(?:v\d+)?|[a-z\-]+(?:\.[A-Z]{2})?\/\d{7}(?:v\d+)?)/i.exec(
+      /arxiv\.org\/(?:abs|pdf)\/([0-9]{4}\.[0-9]{4,5}(?:v\d+)?|[a-z-]+(?:\.[A-Z]{2})?\/\d{7}(?:v\d+)?)/i.exec(
         parsedUrl.toString()
       );
     if (arxivMatch) {
@@ -904,7 +904,7 @@ export class ResearchLibraryService {
       'Untitled Paper';
 
     const abstractMatch =
-      /(?:^|\n)\s*abstract[\s:—\-]*([\s\S]{40,2000}?)(?=\n\s*(?:index terms|keywords|1\.?\s+introduction|I\.\s+INTRODUCTION|introduction)\b)/i.exec(
+      /(?:^|\n)\s*abstract[\s:—-]*([\s\S]{40,2000}?)(?=\n\s*(?:index terms|keywords|1\.?\s+introduction|I\.\s+INTRODUCTION|introduction)\b)/i.exec(
         text
       );
 

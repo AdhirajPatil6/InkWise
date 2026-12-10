@@ -1,8 +1,5 @@
 import { CollapsibleSection } from '@affine/core/desktop/components/navigation-panel';
-import {
-  MenuItem,
-  MenuLinkItem,
-} from '@affine/core/modules/app-sidebar/views';
+import { MenuItem, MenuLinkItem } from '@affine/core/modules/app-sidebar/views';
 import {
   CitationStyleType,
   ResearchService,
@@ -25,8 +22,17 @@ import { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const RESEARCH_NAV_ITEMS = [
-  { label: 'Research Dashboard', to: '/research', icon: <ExperimentIcon />, exact: true },
-  { label: 'Research Projects', to: '/research/projects', icon: <FolderIcon /> },
+  {
+    label: 'Research Dashboard',
+    to: '/research',
+    icon: <ExperimentIcon />,
+    exact: true,
+  },
+  {
+    label: 'Research Projects',
+    to: '/research/projects',
+    icon: <FolderIcon />,
+  },
   { label: 'Paper Library', to: '/research/library', icon: <BookPanelIcon /> },
   {
     label: 'Literature Review',
@@ -34,6 +40,16 @@ const RESEARCH_NAV_ITEMS = [
     icon: <ViewLayersIcon />,
   },
   { label: 'References', to: '/research/references', icon: <QuoteIcon /> },
+  {
+    label: 'Document Architect',
+    to: '/research/architect',
+    icon: <AiOutlineIcon />,
+  },
+  {
+    label: 'Deep Insights',
+    to: '/research/insights',
+    icon: <ExperimentIcon />,
+  },
   {
     label: 'Research Tasks',
     to: '/research/tasks',
@@ -59,7 +75,9 @@ export const ResearchLabSidebarSection = () => {
     setOpeningEditor(true);
     try {
       const existing =
-        documents.length > 0 ? documents : await researchService.listDocuments();
+        documents.length > 0
+          ? documents
+          : await researchService.listDocuments();
       if (existing.length > 0) {
         const target = existing[0];
         workbench.openDoc(target.docId || target.id);
@@ -85,7 +103,12 @@ export const ResearchLabSidebarSection = () => {
           ? pathname === item.to
           : pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
-          <MenuLinkItem key={item.to} icon={item.icon} active={active} to={item.to}>
+          <MenuLinkItem
+            key={item.to}
+            icon={item.icon}
+            active={active}
+            to={item.to}
+          >
             {item.label}
           </MenuLinkItem>
         );

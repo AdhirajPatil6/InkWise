@@ -1,5 +1,7 @@
 import type { AffineEditorContainer } from '@affine/core/blocksuite/block-suite-editor';
 import { GardenCanvas } from '@affine/core/desktop/pages/workspace/idea-garden/garden-canvas';
+import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
+import { type Doc, DocsService } from '@affine/core/modules/doc';
 import {
   type AcademicDocumentContent,
   type AcademicEngineValidationIssue,
@@ -37,6 +39,7 @@ import { useLiveData, useService } from '@toeverything/infra';
 import clsx from 'clsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { DeepInsightsPanel } from '../insights';
 import { IEEE_TYPST_FONT_URLS } from '../studio/ieee-typst';
 import {
   CaptionsAndNotesPanel,
@@ -61,8 +64,18 @@ import {
   insertTextAtCursor,
 } from './page-mode-editor-helpers';
 import * as styles from './page-mode-research.css';
+import { PageWritingGapPanel } from './page-writing-gap-panel';
 
-type RightToolTab = 'format' | 'cite' | 'insert' | 'ai' | 'check' | 'library';
+export type PageModeResearchToolTab =
+  | 'format'
+  | 'cite'
+  | 'insert'
+  | 'ai'
+  | 'writing-coach'
+  | 'insights'
+  | 'check'
+  | 'library';
+type RightToolTab = PageModeResearchToolTab;
 type DetectedContextKind =
   | 'document'
   | 'paragraph'
@@ -73,11 +86,13 @@ type DetectedContextKind =
   | 'citation';
 
 export interface PageModeResearchSidebarProps {
+  doc?: Doc;
   docId: string;
   docTitle: string;
   editorContainer: AffineEditorContainer | null;
   isTwoCol: boolean;
   onToggleTwoCol: (twoCol: boolean) => void;
+  requestedTab?: { tab: PageModeResearchToolTab; seq: number } | null;
 }
 
 /**
@@ -85,21 +100,35 @@ export interface PageModeResearchSidebarProps {
  * AFFiNE Page Mode's right sidebar (<ViewSidebarTab tabId="research">).
  */
 export const PageModeResearchSidebar = ({
+  doc,
   docId,
   docTitle,
   editorContainer,
   isTwoCol,
   onToggleTwoCol,
+  requestedTab,
 }: PageModeResearchSidebarProps) => {
   const researchService = useService(ResearchService);
+  const docsService = useService(DocsService);
   const workbench = useService(WorkbenchService).workbench;
+  const workspaceDialogService = useService(WorkspaceDialogService);
+  const resolvedDoc = useMemo(
+    () => doc ?? docsService.loaded(docId)?.doc ?? null,
+    [doc, docId, docsService]
+  );
 
   const documents = useLiveData(researchService.documents$);
   const papers = useLiveData(researchService.papers$);
   const references = useLiveData(researchService.references$);
   const projects = useLiveData(researchService.projects$);
 
-  const [tab, setTab] = useState<RightToolTab>('format');
+  const [tab, setTab] = useState<RightToolTab>(requestedTab?.tab ?? 'format');
+
+  useEffect(() => {
+    if (requestedTab?.tab) {
+      setTab(requestedTab.tab);
+    }
+  }, [requestedTab]);
   const [openGroups, setOpenGroups] = useState<Set<ContextGroupId>>(
     () => new Set(['document', 'typography'])
   );
@@ -243,12 +272,12 @@ export const PageModeResearchSidebar = ({
   const activeStyle: AcademicStyleCustomization = useMemo(
     () => ({
       ...buildDefaultStyleCustomization(activeProfile),
-      ...(normalizedContent.academicStyle ?? {}),
+      ...normalizedContent.academicStyle,
       columnCount: isTwoCol
-        ? (Math.max(
-            2,
-            normalizedContent.academicStyle?.columnCount ?? 2
-          ) as 1 | 2 | 3)
+        ? (Math.max(2, normalizedContent.academicStyle?.columnCount ?? 2) as
+            | 1
+            | 2
+            | 3)
         : 1,
     }),
     [activeProfile, isTwoCol, normalizedContent.academicStyle]
@@ -429,8 +458,8 @@ export const PageModeResearchSidebar = ({
   ) => {
     const selectedText =
       window.getSelection()?.toString().trim() ||
-      getCursorModel(editorContainer, lastCursorRef.current).targetModel?.text
-        ?.toString()
+      getCursorModel(editorContainer, lastCursorRef.current)
+        .targetModel?.text?.toString()
         .trim() ||
       customContext ||
       '';
@@ -455,7 +484,9 @@ export const PageModeResearchSidebar = ({
     }
   };
 
-  const handleExport = async (format: 'pdf' | 'docx' | 'tex' | 'bib' | 'md') => {
+  const handleExport = async (
+    format: 'pdf' | 'docx' | 'tex' | 'bib' | 'md'
+  ) => {
     if (!activeResearchDoc) {
       setErr('Enable Research Paper Tools first to export academic formats.');
       return;
@@ -486,7 +517,9 @@ export const PageModeResearchSidebar = ({
           activeStyle,
           references
         );
-        const blob = new Blob([tex], { type: 'application/x-tex;charset=utf-8' });
+        const blob = new Blob([tex], {
+          type: 'application/x-tex;charset=utf-8',
+        });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -604,7 +637,9 @@ export const PageModeResearchSidebar = ({
             type="button"
             className={styles.secondaryBtn}
             style={{ padding: '4px 9px', fontSize: 11.5 }}
-            onClick={() => workbench.open(`/research/studio/${activeResearchDoc.id}`)}
+            onClick={() =>
+              workbench.open(`/research/studio/${activeResearchDoc.id}`)
+            }
           >
             Full Studio
           </button>
@@ -622,9 +657,7 @@ export const PageModeResearchSidebar = ({
         <span className={styles.mutedText}>
           Profile: <strong>{activeProfile.shortName}</strong>
         </span>
-        <span className={styles.ribbonStatusChip}>
-          Context: {contextKind}
-        </span>
+        <span className={styles.ribbonStatusChip}>Context: {contextKind}</span>
       </div>
 
       {!activeResearchDoc ? (
@@ -651,6 +684,8 @@ export const PageModeResearchSidebar = ({
             ['cite', `Cite (${references.length})`],
             ['insert', 'Insert'],
             ['ai', 'AI'],
+            ['writing-coach', 'Coach'],
+            ['insights', 'Insights'],
             ['check', `Check (${validationIssues.length})`],
             ['library', 'Library'],
           ] as const
@@ -1170,7 +1205,9 @@ export const PageModeResearchSidebar = ({
           </div>
 
           <div className={styles.cardBox}>
-            <div className={styles.sectionLabel}>Insert from Edgeless Canvas</div>
+            <div className={styles.sectionLabel}>
+              Insert from Edgeless Canvas
+            </div>
             <EdgelessInsertPicker
               docId={docId}
               editorContainer={editorContainer}
@@ -1207,6 +1244,20 @@ export const PageModeResearchSidebar = ({
               <AiOutlineIcon /> {label}
             </button>
           ))}
+
+          <button
+            type="button"
+            className={styles.secondaryBtn}
+            style={{ justifyContent: 'space-between', marginTop: 4 }}
+            onClick={() =>
+              workspaceDialogService.open('setting', {
+                activeTab: 'writing-dna',
+              })
+            }
+          >
+            <span>Personal Writing DNA</span>
+            <span style={{ opacity: 0.7, fontSize: 11 }}>Configure →</span>
+          </button>
 
           {aiSuggestion ? (
             <div className={styles.aiRevisionBox}>
@@ -1261,7 +1312,46 @@ export const PageModeResearchSidebar = ({
         </div>
       ) : null}
 
+      {/* CANVAS WRITING COACH TAB */}
+      {tab === 'writing-coach' ? (
+        <PageWritingGapPanel
+          doc={resolvedDoc}
+          editorContainer={editorContainer}
+          getSnapshot={getSnapshot}
+          onCursorMoved={updateCursor}
+          onInserted={m => setMsg(m)}
+        />
+      ) : null}
+
       {/* RESEARCH LIBRARY TAB */}
+      {tab === 'insights' ? (
+        <div
+          style={{
+            flex: 1,
+            minHeight: 520,
+            display: 'flex',
+            flexDirection: 'column',
+            borderRadius: 10,
+            overflow: 'hidden',
+            border: '1px solid var(--affine-border-color)',
+          }}
+        >
+          <DeepInsightsPanel
+            compact
+            defaultCanvasId={docId}
+            onInsertToActiveDoc={(heading, body) => {
+              insertTextAtCursor(
+                editorContainer,
+                `${heading}\n\n${body}`,
+                getSnapshot(),
+                updateCursor
+              );
+              setMsg(`Inserted "${heading}" into document.`);
+            }}
+          />
+        </div>
+      ) : null}
+
       {tab === 'library' ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 6 }}>
@@ -1320,7 +1410,9 @@ export const PageModeResearchSidebar = ({
                       type="button"
                       className={styles.secondaryBtn}
                       style={{ padding: '3px 9px', fontSize: 11.5 }}
-                      onClick={() => workbench.open(`/research/reader/${paper.id}`)}
+                      onClick={() =>
+                        workbench.open(`/research/reader/${paper.id}`)
+                      }
                     >
                       Open Reader
                     </button>

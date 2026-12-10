@@ -1,19 +1,19 @@
+import { WorkspaceNavigator } from '@affine/core/components/workspace-selector';
+import type { ResearchDocumentObjectType } from '@affine/core/modules/research';
 import {
   ArrowLeftSmallIcon,
   DownloadIcon,
-  SidebarIcon,
   PageIcon,
+  RedoIcon,
   RightSidebarIcon,
   SettingsIcon,
   ShareIcon,
+  SidebarIcon,
   UndoIcon,
-  RedoIcon,
   ViewLayersIcon,
 } from '@blocksuite/icons/rc';
 import { useState } from 'react';
 
-import { WorkspaceNavigator } from '@affine/core/components/workspace-selector';
-import type { ResearchDocumentObjectType } from '@affine/core/modules/research';
 import * as studioStyles from './studio-layout.css';
 
 export type StudioWorkspaceTab =
@@ -22,6 +22,7 @@ export type StudioWorkspaceTab =
   | 'literature'
   | 'references'
   | 'ai'
+  | 'insights'
   | 'templates';
 
 const WORKSPACE_TABS: Array<{ id: StudioWorkspaceTab; label: string }> = [
@@ -30,6 +31,7 @@ const WORKSPACE_TABS: Array<{ id: StudioWorkspaceTab; label: string }> = [
   { id: 'literature', label: 'Literature Review' },
   { id: 'references', label: 'References' },
   { id: 'ai', label: 'Research AI' },
+  { id: 'insights', label: 'Deep Insights' },
   { id: 'templates', label: 'Templates' },
 ];
 
@@ -174,7 +176,10 @@ export const StudioTopToolbar = ({
       </div>
 
       {/* CENTER SECTION */}
-      <nav className={studioStyles.toolbarCenter} aria-label="Research workspace views">
+      <nav
+        className={studioStyles.toolbarCenter}
+        aria-label="Research workspace views"
+      >
         {WORKSPACE_TABS.map(tab => (
           <button
             key={tab.id}
@@ -275,7 +280,9 @@ export const StudioTopToolbar = ({
                 }}
               >
                 <span>Export as PDF</span>
-                <span style={{ fontSize: 11, color: '#777782' }}>IEEE Typst</span>
+                <span style={{ fontSize: 11, color: '#777782' }}>
+                  IEEE Typst
+                </span>
               </button>
               <button
                 type="button"

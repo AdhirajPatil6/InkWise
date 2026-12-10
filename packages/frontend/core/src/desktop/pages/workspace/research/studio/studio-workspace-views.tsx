@@ -18,6 +18,7 @@ import {
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { DeepInsightsPanel } from '../insights';
 import * as styles from '../research.css';
 import type { ReferenceFilterBucket } from './research-explorer-sidebar';
 import * as studioStyles from './studio-layout.css';
@@ -160,8 +161,7 @@ export const StudioWorkspaceViews = ({
       if (refBucketState === 'unverified' && r.doi?.trim()) return false;
       if (!q) return true;
       return (
-        r.title.toLowerCase().includes(q) ||
-        r.citeKey.toLowerCase().includes(q)
+        r.title.toLowerCase().includes(q) || r.citeKey.toLowerCase().includes(q)
       );
     });
   }, [refBucketState, refQuery, references]);
@@ -187,9 +187,66 @@ export const StudioWorkspaceViews = ({
     [activeDoc?.projectId, researchService]
   );
 
+  if (activeTab === 'insights') {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            padding: '8px 16px',
+            borderBottom: '1px solid #E5E5EA',
+            background: '#FFFFFF',
+            flexShrink: 0,
+          }}
+        >
+          <span className={studioStyles.paperSectionBadge}>
+            Workspace Tool · DEEP INSIGHTS
+          </span>
+          <button
+            type="button"
+            className={studioStyles.compactBtn}
+            onClick={onReturnToEditor}
+          >
+            Back to Paper Editor
+          </button>
+        </div>
+        <div style={{ flex: 1, minHeight: 0, overflow: 'hidden' }}>
+          <DeepInsightsPanel
+            defaultCanvasId={activeDoc?.docId}
+            onInsertToActiveDoc={
+              activeDoc
+                ? (heading, body) => {
+                    onAppendTextToActiveDoc(heading, body);
+                    onReturnToEditor();
+                  }
+                : undefined
+            }
+          />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className={studioStyles.paperCanvasScroll}>
-      <div style={{ maxWidth: 960, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div
+        style={{
+          maxWidth: 960,
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 16,
+        }}
+      >
         <div
           style={{
             display: 'flex',
@@ -284,10 +341,23 @@ export const StudioWorkspaceViews = ({
             ) : (
               <>
                 <div className={styles.quickActionsRow}>
-                  <div style={{ flex: 1, display: 'flex', alignItems: 'center', gap: 6 }} className={styles.inputControl}>
+                  <div
+                    style={{
+                      flex: 1,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                    className={styles.inputControl}
+                  >
                     <SearchIcon style={{ color: '#777782' }} />
                     <input
-                      style={{ border: 'none', outline: 'none', width: '100%', fontSize: 13 }}
+                      style={{
+                        border: 'none',
+                        outline: 'none',
+                        width: '100%',
+                        fontSize: 13,
+                      }}
                       placeholder="Search papers by title or abstract..."
                       value={paperQuery}
                       onChange={e => setPaperQuery(e.target.value)}
@@ -308,11 +378,15 @@ export const StudioWorkspaceViews = ({
                       setBusy(true);
                       setErr(null);
                       try {
-                        const p = await researchService.importPaperByDoi(doiImport.trim());
+                        const p = await researchService.importPaperByDoi(
+                          doiImport.trim()
+                        );
                         setDoiImport('');
                         setMsg(`Imported "${p.title}" via DOI.`);
                       } catch (e) {
-                        setErr(e instanceof Error ? e.message : 'DOI import failed');
+                        setErr(
+                          e instanceof Error ? e.message : 'DOI import failed'
+                        );
                       } finally {
                         setBusy(false);
                       }
@@ -334,9 +408,13 @@ export const StudioWorkspaceViews = ({
                           <span className={styles.rowTitle}>{paper.title}</span>
                           <span className={styles.rowMeta}>
                             {Array.isArray(paper.authors)
-                              ? (paper.authors as string[]).slice(0, 3).join(', ')
+                              ? (paper.authors as string[])
+                                  .slice(0, 3)
+                                  .join(', ')
                               : ''}{' '}
-                            {paper.publicationYear ? `· ${paper.publicationYear}` : ''}{' '}
+                            {paper.publicationYear
+                              ? `· ${paper.publicationYear}`
+                              : ''}{' '}
                             {paper.publication ? `· ${paper.publication}` : ''}
                           </span>
                         </div>
@@ -348,19 +426,30 @@ export const StudioWorkspaceViews = ({
                             onChange={e =>
                               void researchService.updatePaper({
                                 id: paper.id,
-                                readingStatus: e.target.value as ResearchReadingStatus,
+                                readingStatus: e.target
+                                  .value as ResearchReadingStatus,
                               })
                             }
                           >
-                            <option value={ResearchReadingStatus.unread}>Unread</option>
-                            <option value={ResearchReadingStatus.reading}>Reading</option>
-                            <option value={ResearchReadingStatus.completed}>Completed</option>
-                            <option value={ResearchReadingStatus.important}>Important</option>
+                            <option value={ResearchReadingStatus.unread}>
+                              Unread
+                            </option>
+                            <option value={ResearchReadingStatus.reading}>
+                              Reading
+                            </option>
+                            <option value={ResearchReadingStatus.completed}>
+                              Completed
+                            </option>
+                            <option value={ResearchReadingStatus.important}>
+                              Important
+                            </option>
                           </select>
                           <button
                             type="button"
                             className={styles.secondaryBtn}
-                            onClick={() => workbench.open(`/research/reader/${paper.id}`)}
+                            onClick={() =>
+                              workbench.open(`/research/reader/${paper.id}`)
+                            }
                           >
                             Open Reader
                           </button>
@@ -403,12 +492,15 @@ export const StudioWorkspaceViews = ({
                     setBusy(true);
                     setErr(null);
                     try {
-                      const res = await researchService.synthesizeLiteratureReview(
-                        litProjectId
-                      );
+                      const res =
+                        await researchService.synthesizeLiteratureReview(
+                          litProjectId
+                        );
                       setLitSynthesis(res);
                     } catch (e) {
-                      setErr(e instanceof Error ? e.message : 'Synthesis failed');
+                      setErr(
+                        e instanceof Error ? e.message : 'Synthesis failed'
+                      );
                     } finally {
                       setBusy(false);
                     }
@@ -420,7 +512,10 @@ export const StudioWorkspaceViews = ({
             </div>
 
             {litSynthesis ? (
-              <div className={styles.panelCard} style={{ background: '#F0EAFE' }}>
+              <div
+                className={styles.panelCard}
+                style={{ background: '#F0EAFE' }}
+              >
                 <div className={styles.panelHeader}>
                   <strong>AI Literature Synthesis</strong>
                   {activeDoc ? (
@@ -448,7 +543,8 @@ export const StudioWorkspaceViews = ({
             <div className={styles.listStack}>
               {entries.length === 0 ? (
                 <div className={styles.emptyBox}>
-                  No literature matrix entries yet. Open Full Matrix or extract papers from Library.
+                  No literature matrix entries yet. Open Full Matrix or extract
+                  papers from Library.
                 </div>
               ) : (
                 entries.map(entry => (
@@ -513,7 +609,9 @@ export const StudioWorkspaceViews = ({
                   key={b}
                   type="button"
                   className={
-                    refBucketState === b ? styles.primaryBtn : styles.secondaryBtn
+                    refBucketState === b
+                      ? styles.primaryBtn
+                      : styles.secondaryBtn
                   }
                   onClick={() => setRefBucketState(b)}
                 >
@@ -551,9 +649,15 @@ export const StudioWorkspaceViews = ({
                         );
                         setBibtexDraft('');
                         setShowBibtexBox(false);
-                        setMsg(`Imported ${imported.length} BibTeX reference(s).`);
+                        setMsg(
+                          `Imported ${imported.length} BibTeX reference(s).`
+                        );
                       } catch (e) {
-                        setErr(e instanceof Error ? e.message : 'BibTeX import failed');
+                        setErr(
+                          e instanceof Error
+                            ? e.message
+                            : 'BibTeX import failed'
+                        );
                       } finally {
                         setBusy(false);
                       }
@@ -617,7 +721,9 @@ export const StudioWorkspaceViews = ({
                 <button
                   key={m}
                   type="button"
-                  className={aiMode === m ? styles.primaryBtn : styles.secondaryBtn}
+                  className={
+                    aiMode === m ? styles.primaryBtn : styles.secondaryBtn
+                  }
                   onClick={() => setAiMode(m)}
                 >
                   {label}
@@ -643,13 +749,16 @@ export const StudioWorkspaceViews = ({
                   try {
                     const resp = await researchService.askResearchAi({
                       mode: aiMode,
-                      prompt: aiPrompt.trim() || 'Analyze active research context',
+                      prompt:
+                        aiPrompt.trim() || 'Analyze active research context',
                       projectId: activeDoc?.projectId ?? undefined,
                       documentId: activeDoc?.id,
                     });
                     setAiResult(resp);
                   } catch (e) {
-                    setErr(e instanceof Error ? e.message : 'Research AI failed');
+                    setErr(
+                      e instanceof Error ? e.message : 'Research AI failed'
+                    );
                   } finally {
                     setBusy(false);
                   }
@@ -660,7 +769,10 @@ export const StudioWorkspaceViews = ({
             </div>
 
             {aiResult ? (
-              <div className={styles.panelCard} style={{ background: '#FAFAFC' }}>
+              <div
+                className={styles.panelCard}
+                style={{ background: '#FAFAFC' }}
+              >
                 <div className={styles.panelHeader}>
                   <strong>AI Output ({aiResult.mode})</strong>
                   {activeDoc ? (
@@ -668,7 +780,10 @@ export const StudioWorkspaceViews = ({
                       type="button"
                       className={styles.secondaryBtn}
                       onClick={() => {
-                        onAppendTextToActiveDoc('AI Research Notes', aiResult.answer);
+                        onAppendTextToActiveDoc(
+                          'AI Research Notes',
+                          aiResult.answer
+                        );
                         onReturnToEditor();
                       }}
                     >
@@ -693,7 +808,14 @@ export const StudioWorkspaceViews = ({
                   <strong style={{ fontSize: 14 }}>{tpl.name}</strong>
                   <span className={styles.badgePrimary}>{tpl.badge}</span>
                 </div>
-                <p style={{ margin: 0, fontSize: 12.5, color: '#777782', lineHeight: 1.5 }}>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: 12.5,
+                    color: '#777782',
+                    lineHeight: 1.5,
+                  }}
+                >
                   {tpl.description}
                 </p>
                 <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
