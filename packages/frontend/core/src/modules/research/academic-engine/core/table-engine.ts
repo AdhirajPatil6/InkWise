@@ -52,7 +52,10 @@ export function parseCsvOrTsvToTable(raw: string): {
   const pad = (row: string[]) =>
     Array.from({ length: width }, (_, idx) => row[idx] ?? '');
   const headers = pad(parsed[0]);
-  const rows = parsed.length > 1 ? parsed.slice(1).map(pad) : [Array(width).fill('')];
+  const rows =
+    parsed.length > 1
+      ? parsed.slice(1).map(pad)
+      : [Array.from({ length: width }, () => '')];
   return { headers, rows };
 }
 
@@ -62,7 +65,7 @@ export function addTableRow(
   const colCount = Math.max(table.headers.length, 1);
   return {
     ...table,
-    rows: [...table.rows, Array(colCount).fill('')],
+    rows: [...table.rows, Array.from({ length: colCount }, () => '')],
   };
 }
 

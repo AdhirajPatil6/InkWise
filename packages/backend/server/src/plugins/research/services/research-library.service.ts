@@ -371,18 +371,22 @@ export class ResearchLibraryService {
     await this.ensureReferenceForPaper(paper);
 
     if (extractedChunks.length > 0) {
-      void this.indexPdfEmbeddings(
+      this.indexPdfEmbeddings(
         workspaceId,
         blobKey,
         extractedChunks,
         userId
-      );
+      ).catch(() => undefined);
     }
 
     return paper;
   }
 
-  async getPaperPdfStream(userId: string, workspaceId: string, paperId: string) {
+  async getPaperPdfStream(
+    userId: string,
+    workspaceId: string,
+    paperId: string
+  ) {
     await this.ac.user(userId).workspace(workspaceId).assert('Workspace.Read');
     const paper = await this.models.research.getPaper(workspaceId, paperId);
     if (!paper || !paper.pdfBlobKey) {
@@ -418,7 +422,10 @@ export class ResearchLibraryService {
       throw new BadRequest(`Invalid DOI format: ${options.doi}`);
     }
 
-    const existing = await this.models.research.findPaperByDoi(workspaceId, doi);
+    const existing = await this.models.research.findPaperByDoi(
+      workspaceId,
+      doi
+    );
     if (existing) {
       return existing;
     }
@@ -552,7 +559,8 @@ export class ResearchLibraryService {
     const html = buf.toString('utf-8');
     const metaTags = extractMetaTags(html);
 
-    const doiFromMeta = metaTags['citation_doi']?.[0] || metaTags['dc.identifier']?.[0];
+    const doiFromMeta =
+      metaTags['citation_doi']?.[0] || metaTags['dc.identifier']?.[0];
     if (doiFromMeta && /^10\.\d{4,9}\//i.test(cleanDoiString(doiFromMeta))) {
       try {
         return await this.importPaperByDoi({
@@ -601,7 +609,8 @@ export class ResearchLibraryService {
       metaTags['og:site_name']?.[0] ||
       null;
 
-    const keywordsRaw = metaTags['citation_keywords'] || metaTags['keywords'] || [];
+    const keywordsRaw =
+      metaTags['citation_keywords'] || metaTags['keywords'] || [];
     const keywords = keywordsRaw
       .flatMap(k => k.split(/[,;]/))
       .map(k => k.trim())
@@ -656,8 +665,12 @@ export class ResearchLibraryService {
     const titleMatch = /<title>([\s\S]*?)<\/title>/i.exec(entry);
     const summaryMatch = /<summary>([\s\S]*?)<\/summary>/i.exec(entry);
     const publishedMatch = /<published>(\d{4})-/i.exec(entry);
-    const authorMatches = [...entry.matchAll(/<author>\s*<name>([\s\S]*?)<\/name>/gi)];
-    const categoryMatches = [...entry.matchAll(/<category[^>]*term=["']([^"']+)["']/gi)];
+    const authorMatches = [
+      ...entry.matchAll(/<author>\s*<name>([\s\S]*?)<\/name>/gi),
+    ];
+    const categoryMatches = [
+      ...entry.matchAll(/<category[^>]*term=["']([^"']+)["']/gi),
+    ];
 
     const title = titleMatch
       ? titleMatch[1].replace(/\s+/g, ' ').trim()
@@ -752,9 +765,7 @@ export class ResearchLibraryService {
         const json = (await res.json()) as { message?: Record<string, any> };
         const m = json.message;
         if (m) {
-          const title = Array.isArray(m.title)
-            ? m.title[0]
-            : m.title || doi;
+          const title = Array.isArray(m.title) ? m.title[0] : m.title || doi;
           const authors = Array.isArray(m.author)
             ? m.author
                 .map((a: any) =>
@@ -814,7 +825,10 @@ export class ResearchLibraryService {
       oaUrl,
       {
         method: 'GET',
-        headers: { 'User-Agent': 'InkWise-Research/1.0', Accept: 'application/json' },
+        headers: {
+          'User-Agent': 'InkWise-Research/1.0',
+          Accept: 'application/json',
+        },
       },
       { timeoutMs: 12_000, maxRedirects: 3, maxBytes: 5 * 1024 * 1024 }
     );
@@ -823,9 +837,7 @@ export class ResearchLibraryService {
     }
     const oa = (await oaRes.json()) as Record<string, any>;
     const authors = Array.isArray(oa.authorships)
-      ? oa.authorships
-          .map((a: any) => a?.author?.display_name)
-          .filter(Boolean)
+      ? oa.authorships.map((a: any) => a?.author?.display_name).filter(Boolean)
       : [];
 
     // Reconstruct abstract from OpenAlex inverted index if present
@@ -846,8 +858,7 @@ export class ResearchLibraryService {
       abstract = words.map(w => w[1]).join(' ');
     }
 
-    const publication =
-      oa.primary_location?.source?.display_name || null;
+    const publication = oa.primary_location?.source?.display_name || null;
 
     return {
       source: 'openalex',
@@ -857,7 +868,8 @@ export class ResearchLibraryService {
       publicationYear:
         typeof oa.publication_year === 'number' ? oa.publication_year : null,
       publication,
-      publicationUrl: oa.primary_location?.landing_page_url || `https://doi.org/${doi}`,
+      publicationUrl:
+        oa.primary_location?.landing_page_url || `https://doi.org/${doi}`,
       keywords: Array.isArray(oa.concepts)
         ? oa.concepts
             .slice(0, 8)
@@ -899,7 +911,9 @@ export class ResearchLibraryService {
       .filter(l => l.length > 0);
 
     const firstHeading =
-      lines.find(l => l.length >= 8 && l.length <= 200 && !/^arxiv:/i.test(l)) ||
+      lines.find(
+        l => l.length >= 8 && l.length <= 200 && !/^arxiv:/i.test(l)
+      ) ||
       cleanName ||
       'Untitled Paper';
 
@@ -913,7 +927,9 @@ export class ResearchLibraryService {
 
     return {
       title: firstHeading.slice(0, 300),
-      abstract: abstractMatch ? abstractMatch[1].replace(/\s+/g, ' ').trim() : null,
+      abstract: abstractMatch
+        ? abstractMatch[1].replace(/\s+/g, ' ').trim()
+        : null,
       authors: [] as string[],
       publicationYear: yearMatch ? Number(yearMatch[1]) : null,
       doi: doiMatch ? cleanDoiString(doiMatch[1]) : null,

@@ -321,12 +321,14 @@ export class ResearchAiService {
       const structured = parseAiJson(rawText);
       const aiAnalysis = structured?.aiAnalysis ?? rawText;
       if (aiAnalysis.trim()) {
-        void this.writingDna?.recordGeneratedOutput(
-          params.userId,
-          null,
-          `research_reader:${parsedAction.data}`,
-          aiAnalysis
-        );
+        this.writingDna
+          ?.recordGeneratedOutput(
+            params.userId,
+            null,
+            `research_reader:${parsedAction.data}`,
+            aiAnalysis
+          )
+          .catch(() => undefined);
       }
       return {
         action: parsedAction.data,
@@ -474,12 +476,14 @@ export class ResearchAiService {
         suggestedText = checked.text;
       }
       if (suggestedText.trim() && suggestedText !== originalText) {
-        void this.writingDna?.recordGeneratedOutput(
-          params.userId,
-          null,
-          `writing_assist:${parsedAction.data}`,
-          suggestedText
-        );
+        this.writingDna
+          ?.recordGeneratedOutput(
+            params.userId,
+            null,
+            `writing_assist:${parsedAction.data}`,
+            suggestedText
+          )
+          .catch(() => undefined);
       }
       return {
         action: parsedAction.data,
@@ -717,15 +721,16 @@ export class ResearchAiService {
       this.models.research.getDashboardData(params.workspaceId),
     ]);
 
-    const targetPapers = params.paperIds?.length
-      ? allPapers.filter(p => params.paperIds!.includes(p.id))
+    const paperIdFilter = params.paperIds;
+    const targetPapers = paperIdFilter?.length
+      ? allPapers.filter(p => paperIdFilter.includes(p.id))
       : params.paperId
         ? allPapers.filter(p => p.id === params.paperId)
         : allPapers.slice(0, 8);
 
     const verifiedSources: VerifiedResearchSource[] = [];
     const blobToPaper = new Map(
-      allPapers.filter(p => p.pdfBlobKey).map(p => [p.pdfBlobKey!, p])
+      allPapers.flatMap(p => (p.pdfBlobKey ? [[p.pdfBlobKey, p] as const] : []))
     );
 
     // Optional pgvector semantic retrieval when embeddings are active
@@ -977,12 +982,14 @@ export class ResearchAiService {
       }
 
       if (parsedAnswer.trim()) {
-        void this.writingDna?.recordGeneratedOutput(
-          params.userId,
-          null,
-          `research_assistant:${mode}`,
-          parsedAnswer
-        );
+        this.writingDna
+          ?.recordGeneratedOutput(
+            params.userId,
+            null,
+            `research_assistant:${mode}`,
+            parsedAnswer
+          )
+          .catch(() => undefined);
       }
 
       return {

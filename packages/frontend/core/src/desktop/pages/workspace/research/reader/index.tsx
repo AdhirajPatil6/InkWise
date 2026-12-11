@@ -1,6 +1,6 @@
-import type {
-  PDF} from '@affine/core/modules/pdf';
+import { KnowledgeGapService } from '@affine/core/modules/knowledge-gap';
 import {
+  type PDF,
   type PDFBookmarkItem,
   type PDFPageTextLayout,
   type PDFSearchMatch,
@@ -9,7 +9,6 @@ import {
   type PDFTextRun,
 } from '@affine/core/modules/pdf';
 import { type NormalizedRect } from '@affine/core/modules/pdf/renderer';
-import { KnowledgeGapService } from '@affine/core/modules/knowledge-gap';
 import {
   type ReaderAiAction,
   type ReaderAiResponse,
@@ -399,7 +398,7 @@ export const ResearchPaperReaderPage = () => {
   }, [paperId, researchService]);
 
   useEffect(() => {
-    void loadPaperAndPdf();
+    loadPaperAndPdf().catch(() => undefined);
   }, [loadPaperAndPdf]);
 
   useEffect(() => {
@@ -586,12 +585,17 @@ export const ResearchPaperReaderPage = () => {
                 className={styles.inputControl}
                 aria-label="Reading status"
                 value={paper.readingStatus}
-                onChange={async e => {
-                  const updated = await researchService.updatePaper({
-                    id: paper.id,
-                    readingStatus: e.target.value as ResearchReadingStatus,
-                  });
-                  setPaper(updated);
+                onChange={e => {
+                  const status = e.target.value as ResearchReadingStatus;
+                  researchService
+                    .updatePaper({
+                      id: paper.id,
+                      readingStatus: status,
+                    })
+                    .then(updated => {
+                      setPaper(updated);
+                    })
+                    .catch(() => undefined);
                 }}
               >
                 <option value={ResearchReadingStatus.unread}>Unread</option>

@@ -3,6 +3,7 @@
  */
 import { WritingDnaService } from '@affine/core/modules/writing-dna';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type * as InfraModule from '@toeverything/infra';
 import { LiveData } from '@toeverything/infra';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -130,7 +131,7 @@ const mockDnaService = {
 };
 
 vi.mock('@toeverything/infra', async importOriginal => {
-  const actual = await importOriginal<typeof import('@toeverything/infra')>();
+  const actual = await importOriginal<typeof InfraModule>();
   return {
     ...actual,
     useService: (token: unknown) => {

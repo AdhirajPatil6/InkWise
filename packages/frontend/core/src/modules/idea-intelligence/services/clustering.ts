@@ -7,7 +7,7 @@ import type {
   IdeaBounds,
   IdeaCluster,
 } from '../types';
-import type { IdeaEmbeddingService} from './embedding';
+import type { IdeaEmbeddingService } from './embedding';
 import { tokenizeSemanticTerms } from './embedding';
 
 export interface ClusteringOptions {
@@ -493,11 +493,9 @@ export class IdeaClusteringService extends Service {
       // Compute most connected idea & strongest relationships
       const scoreByMember = new Map<string, number>();
       const rels: ClusterRelationshipSummary[] = [];
-      for (let i = 0; i < members.length; i++) {
-        const a = members[i];
+      for (const a of members) {
         let total = a.permanentNeighborIds.length * 0.5;
-        for (let j = 0; j < activeNodes.length; j++) {
-          const b = activeNodes[j];
+        for (const b of activeNodes) {
           if (a.id === b.id) continue;
           const sim = this.embeddingService.getPairSimilarity(
             similarityMatrix,

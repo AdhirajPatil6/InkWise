@@ -302,12 +302,11 @@ export class JournalService {
 
     try {
       // 1. Gather multimodal processed inputs
-      const voiceTranscripts = journal.media
-        .filter(m => m.fileType === 'audio' && m.transcript)
-        .map(m => ({
-          filename: m.originalFilename,
-          transcript: m.transcript!,
-        }));
+      const voiceTranscripts = journal.media.flatMap(m =>
+        m.fileType === 'audio' && m.transcript
+          ? [{ filename: m.originalFilename, transcript: m.transcript }]
+          : []
+      );
       const imageSummaries = journal.media
         .filter(m => m.fileType === 'image')
         .map(m => ({

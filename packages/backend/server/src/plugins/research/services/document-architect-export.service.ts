@@ -107,7 +107,16 @@ function sanitizeWinAnsi(text: string): string {
     .replace(/\u2026/g, '...')
     .replace(/\u2022/g, '*')
     .replace(/\u00A0/g, ' ')
-    .replace(/[^\x09\x0A\x0D\x20-\x7E\xA0-\xFF]/g, '?');
+    .replace(/[\s\S]/g, ch => {
+      const code = ch.charCodeAt(0);
+      return code === 9 ||
+        code === 10 ||
+        code === 13 ||
+        (code >= 0x20 && code <= 0x7e) ||
+        (code >= 0xa0 && code <= 0xff)
+        ? ch
+        : '?';
+    });
 }
 
 function wrapTextToWidth(

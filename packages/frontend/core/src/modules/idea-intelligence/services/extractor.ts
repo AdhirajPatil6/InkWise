@@ -128,10 +128,12 @@ export class IdeaExtractorService extends Service {
         const src = conn.source?.id;
         const tgt = conn.target?.id;
         if (src && tgt && src !== tgt) {
-          if (!neighborMap.has(src)) neighborMap.set(src, new Set());
-          if (!neighborMap.has(tgt)) neighborMap.set(tgt, new Set());
-          neighborMap.get(src)!.add(tgt);
-          neighborMap.get(tgt)!.add(src);
+          const srcSet = neighborMap.get(src) ?? new Set<string>();
+          srcSet.add(tgt);
+          neighborMap.set(src, srcSet);
+          const tgtSet = neighborMap.get(tgt) ?? new Set<string>();
+          tgtSet.add(src);
+          neighborMap.set(tgt, tgtSet);
         }
       }
     }

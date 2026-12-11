@@ -9,6 +9,7 @@ import {
 import { WorkbenchService } from '@affine/core/modules/workbench';
 import {
   AiOutlineIcon,
+  ExperimentIcon,
   FrameIcon,
   PlusIcon,
   ResetIcon,
@@ -27,7 +28,8 @@ import {
   insertTextAtCursor,
   insertWorkspaceCanvasDocAtCursor,
 } from './page-mode-editor-helpers';
-import * as styles from './page-mode-research.css';
+import * as baseStyles from './page-mode-research.css';
+import * as styles from './page-writing-coach.css';
 
 const KIND_LABELS: Record<CanvasMaterialKind, string> = {
   canvas_note: 'Canvas Note',
@@ -40,6 +42,8 @@ const KIND_LABELS: Record<CanvasMaterialKind, string> = {
   bookmark: 'Bookmark',
   bin_snippet: 'Research Bin',
 };
+
+type CoachSubTab = 'missing' | 'facets' | 'covered';
 
 export interface PageWritingGapPanelProps {
   doc: Doc | null;
@@ -72,7 +76,7 @@ export const PageWritingGapPanel = ({
     pageWritingGap && doc ? pageWritingGap.getSnapshot$(doc.id) : undefined
   );
   const [aiBusyId, setAiBusyId] = useState<string | null>(null);
-  const [showCovered, setShowCovered] = useState(false);
+  const [subTab, setSubTab] = useState<CoachSubTab>('missing');
 
   const handleInsertText = useCallback(
     (text: string, label: string) => {
@@ -167,8 +171,8 @@ export const PageWritingGapPanel = ({
 
   if (!pageWritingGap || !doc || !snap) {
     return (
-      <div className={styles.cardBox}>
-        <div className={styles.mutedText}>
+      <div className={styles.telemetryCard}>
+        <div className={baseStyles.mutedText}>
           Canvas Writing Coach is initializing for this document...
         </div>
       </div>
@@ -182,23 +186,30 @@ export const PageWritingGapPanel = ({
   const dismissed = snap.suggestions.filter(s => s.status === 'dismissed');
   const displayedActionable = compact ? actionable.slice(0, 4) : actionable;
 
+  const meterColor =
+    snap.coveragePercent >= 75
+      ? '#10b981'
+      : snap.coveragePercent >= 40
+        ? '#1e96eb'
+        : '#f59e0b';
+
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-      {/* Coverage Header & Source Scope */}
-      <div className={styles.cardBox}>
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 6,
-          }}
-        >
-          <strong style={{ fontSize: 12.5 }}>Canvas Writing Coach</strong>
+    <div className={styles.coachRoot}>
+      {/* Telemetry & Source Scope Header */}
+      <div className={styles.telemetryCard}>
+        <div className={styles.telemetryHeader}>
+          <div className={styles.telemetryTitleGroup}>
+            <span className={styles.telemetryIcon}>
+              <ExperimentIcon style={{ fontSize: 14 }} />
+            </span>
+            <strong style={{ fontSize: 12.5, letterSpacing: '-0.01em' }}>
+              Canvas Writing Coach
+            </strong>
+          </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button
               type="button"
-              className={styles.secondaryBtn}
+              className={baseStyles.secondaryBtn}
               style={{ padding: '3px 7px', fontSize: 11 }}
               onClick={() => pageWritingGap.analyzePageWriting(doc)}
               title="Re-scan draft against canvas materials"
@@ -208,8 +219,8 @@ export const PageWritingGapPanel = ({
             {compact && onExpandToSidebar ? (
               <button
                 type="button"
-                className={styles.secondaryBtn}
-                style={{ padding: '3px 7px', fontSize: 11 }}
+                className={baseStyles.secondaryBtn}
+                style={{ padding: '3px 8px', fontSize: 11 }}
                 onClick={onExpandToSidebar}
               >
                 Full Panel
@@ -219,12 +230,12 @@ export const PageWritingGapPanel = ({
         </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-          <span className={styles.mutedText} style={{ fontSize: 11 }}>
+          <span className={baseStyles.mutedText} style={{ fontSize: 11 }}>
             Compare writing against canvas source:
           </span>
           <select
-            className={styles.inputControl}
-            style={{ fontSize: 11.5, padding: '4px 6px' }}
+            className={baseStyles.inputControl}
+            style={{ fontSize: 11.5, padding: '4px 7px' }}
             value={
               snap.sourceMode === 'specific_canvas_doc' &&
               snap.targetCanvasDocId
@@ -263,275 +274,289 @@ export const PageWritingGapPanel = ({
         </label>
 
         {snap.totalCanvasMaterials === 0 ? (
-          <div className={styles.mutedText} style={{ fontSize: 11.5 }}>
+          <div className={baseStyles.mutedText} style={{ fontSize: 11.5 }}>
             No canvas materials found yet in this scope. Add notes, shapes, mind
             maps, or frames in Edgeless Canvas (or clip snippets to Research
             Bin) — they will appear here live as you write.
           </div>
         ) : (
           <>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                fontSize: 11.5,
-              }}
-            >
+            <div className={styles.telemetryStatsRow}>
               <span>
                 <strong>{snap.coveredCount}</strong> /{' '}
                 {snap.totalCanvasMaterials} covered ({snap.coveragePercent}%)
               </span>
               <span
                 style={{
-                  color: snap.missingCount > 0 ? '#d97706' : '#10b981',
-                  fontWeight: 600,
+                  color: snap.missingCount > 0 ? '#f59e0b' : '#10b981',
+                  fontWeight: 700,
                 }}
               >
                 {snap.missingCount} missing · {snap.partialCount} partial
               </span>
             </div>
-            <div
-              style={{
-                height: 6,
-                borderRadius: 999,
-                background: 'var(--affine-hover-color)',
-                overflow: 'hidden',
-              }}
-            >
+            <div className={styles.meterTrack}>
               <div
+                className={styles.meterFill}
                 style={{
                   width: `${snap.coveragePercent}%`,
-                  height: '100%',
-                  background:
-                    snap.coveragePercent >= 75
-                      ? '#10b981'
-                      : snap.coveragePercent >= 40
-                        ? '#3b82f6'
-                        : '#f59e0b',
-                  transition: 'width 0.25s ease',
+                  background: meterColor,
                 }}
               />
             </div>
             {snap.draft.activeSectionHeading ? (
-              <div className={styles.mutedText} style={{ fontSize: 11 }}>
-                Writing in: <strong>{snap.draft.activeSectionHeading}</strong>
+              <div className={styles.activeSectionPill}>
+                <span>Active section:</span>
+                <strong style={{ color: 'var(--affine-text-primary-color)' }}>
+                  {snap.draft.activeSectionHeading}
+                </strong>
               </div>
             ) : null}
           </>
         )}
       </div>
 
-      {/* Missing & Should Be Added From Canvas */}
-      {displayedActionable.length > 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <div className={styles.sectionLabel}>
-            Missing From Writing — Add From Canvas ({actionable.length})
-          </div>
-          {displayedActionable.map(item => (
-            <div
-              key={item.id}
-              className={styles.itemRowCard}
-              style={{
-                borderLeft: item.matchesActiveSection
-                  ? '3px solid #6366f1'
-                  : item.status === 'missing'
-                    ? '3px solid #f59e0b'
-                    : '3px solid #38bdf8',
-                gap: 6,
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 6,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <span style={{ fontSize: 12.5, fontWeight: 600 }}>
-                  {item.material.title}
-                </span>
-                <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
-                  {item.matchesActiveSection ? (
-                    <span
-                      className={styles.daKeywordChip}
-                      style={{
-                        background: 'rgba(99,102,241,0.16)',
-                        color: '#6366f1',
-                        fontWeight: 600,
-                      }}
-                    >
-                      Fits current section
-                    </span>
-                  ) : null}
-                  <span className={styles.daKeywordChip}>
-                    {KIND_LABELS[item.material.kind]}
-                  </span>
-                </div>
-              </div>
-
-              <div className={styles.mutedText} style={{ fontSize: 11 }}>
-                Source: {item.material.sourceDocTitle} · Coverage:{' '}
-                {Math.round(item.coverageRatio * 100)}%
-              </div>
-
-              <div style={{ fontSize: 12, lineHeight: 1.45 }}>
-                <strong>What&apos;s missing:</strong> {item.reasonMissing}
-              </div>
-
-              {item.missingTerms.length > 0 ? (
-                <div className={styles.daChipRow}>
-                  {item.missingTerms.slice(0, 5).map(term => (
-                    <span key={term} className={styles.daKeywordChip}>
-                      + {term}
-                    </span>
-                  ))}
-                </div>
-              ) : null}
-
-              <div
-                className={styles.daQuoteCard}
-                style={{ fontSize: 11.5, maxHeight: 110 }}
-              >
-                <strong>Should add: </strong>
-                {item.aiSynthesizedText ?? item.readyToInsertText}
-              </div>
-
-              <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
-                <button
-                  type="button"
-                  className={styles.primaryBtn}
-                  style={{ padding: '4px 8px', fontSize: 11.5 }}
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() =>
-                    handleInsertText(
-                      item.aiSynthesizedText ?? item.readyToInsertText,
-                      item.material.title
-                    )
-                  }
-                >
-                  <PlusIcon style={{ fontSize: 12 }} /> Insert at Cursor
-                </button>
-
-                {item.canEmbedVisual ? (
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    style={{ padding: '4px 8px', fontSize: 11 }}
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => handleEmbedVisual(item)}
-                  >
-                    <FrameIcon style={{ fontSize: 12 }} /> Embed Diagram
-                  </button>
-                ) : null}
-
-                {item.canEmbedCanvasDoc ? (
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    style={{ padding: '4px 8px', fontSize: 11 }}
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => handleEmbedCanvasDoc(item)}
-                  >
-                    Embed Board
-                  </button>
-                ) : null}
-
-                {!compact ? (
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    style={{ padding: '4px 8px', fontSize: 11 }}
-                    disabled={aiBusyId === item.id}
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => void handleSynthesize(item)}
-                  >
-                    <AiOutlineIcon style={{ fontSize: 12 }} />{' '}
-                    {aiBusyId === item.id ? 'Drafting...' : 'Draft Bridge'}
-                  </button>
-                ) : null}
-
-                {!item.material.isFromCurrentDoc &&
-                item.material.kind !== 'bin_snippet' &&
-                item.material.sourceDocId ? (
-                  <button
-                    type="button"
-                    className={styles.secondaryBtn}
-                    style={{ padding: '4px 7px', fontSize: 11 }}
-                    onClick={() =>
-                      workbench.open(`/${item.material.sourceDocId}`)
-                    }
-                  >
-                    Open Source
-                  </button>
-                ) : null}
-
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  style={{ padding: '4px 7px', fontSize: 11 }}
-                  onClick={() => pageWritingGap.dismissSuggestion(doc, item.id)}
-                >
-                  Dismiss
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : snap.totalCanvasMaterials > 0 ? (
-        <div className={styles.badgeSuccess}>
-          All active canvas materials are represented in your draft!
-        </div>
-      ) : null}
-
-      {/* Methodologies, Caveats & Conflicts to Reconcile */}
-      {snap.facetReminders.length > 0 && !compact ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          <div className={styles.sectionLabel}>
-            Evidence Gaps & Conflicts to Address ({snap.facetReminders.length})
-          </div>
-          {snap.facetReminders.map(rem => (
-            <div key={rem.id} className={styles.itemRowCard}>
-              <div style={{ fontSize: 12, fontWeight: 600 }}>{rem.title}</div>
-              <div className={styles.mutedText} style={{ fontSize: 11.5 }}>
-                {rem.detail}
-              </div>
-              <div>
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  style={{ padding: '4px 8px', fontSize: 11 }}
-                  onMouseDown={e => e.preventDefault()}
-                  onClick={() =>
-                    handleInsertText(rem.suggestedAdditionText, rem.title)
-                  }
-                >
-                  <PlusIcon style={{ fontSize: 12 }} /> Add to Draft
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      {/* Already Covered / Dismissed Accordion */}
-      {!compact && (covered.length > 0 || dismissed.length > 0) ? (
-        <div className={styles.cardBox}>
+      {/* Sub-navigation when inside full sidebar */}
+      {!compact && snap.totalCanvasMaterials > 0 ? (
+        <div className={styles.coachTabBar} role="tablist">
           <button
             type="button"
-            className={styles.daSectionHeader}
-            onClick={() => setShowCovered(v => !v)}
+            className={styles.coachTabBtn}
+            data-active={subTab === 'missing'}
+            onClick={() => setSubTab('missing')}
           >
-            <span>
-              Covered ({covered.length}) &amp; Dismissed ({dismissed.length})
-            </span>
-            <span style={{ fontSize: 11 }}>
-              {showCovered ? 'Hide' : 'Show'}
-            </span>
+            Missing ({actionable.length})
           </button>
-          {showCovered ? (
+          <button
+            type="button"
+            className={styles.coachTabBtn}
+            data-active={subTab === 'facets'}
+            onClick={() => setSubTab('facets')}
+          >
+            Evidence ({snap.facetReminders.length})
+          </button>
+          <button
+            type="button"
+            className={styles.coachTabBtn}
+            data-active={subTab === 'covered'}
+            onClick={() => setSubTab('covered')}
+          >
+            Covered ({covered.length + dismissed.length})
+          </button>
+        </div>
+      ) : null}
+
+      {/* Missing & Ready-to-Add Cards */}
+      {(compact || subTab === 'missing') &&
+        (displayedActionable.length > 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div className={baseStyles.sectionLabel}>
+              Missing From Writing — Add From Canvas ({actionable.length})
+            </div>
+            {displayedActionable.map(item => {
+              const borderAccent = item.matchesActiveSection
+                ? '#6366f1'
+                : item.status === 'missing'
+                  ? '#f59e0b'
+                  : '#0ea5e9';
+              return (
+                <div
+                  key={item.id}
+                  className={styles.suggestionCard}
+                  style={{ borderLeftColor: borderAccent }}
+                >
+                  <div className={styles.cardHeaderRow}>
+                    <span className={styles.cardTitle}>
+                      {item.material.title}
+                    </span>
+                    <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
+                      {item.matchesActiveSection ? (
+                        <span className={styles.fitsBadge}>
+                          Fits current section
+                        </span>
+                      ) : null}
+                      <span className={styles.pillBadge}>
+                        {KIND_LABELS[item.material.kind]}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div
+                    className={baseStyles.mutedText}
+                    style={{ fontSize: 11 }}
+                  >
+                    Source: {item.material.sourceDocTitle} · Coverage:{' '}
+                    {Math.round(item.coverageRatio * 100)}%
+                  </div>
+
+                  <div className={styles.missingZone}>
+                    <strong
+                      style={{ color: 'var(--affine-text-primary-color)' }}
+                    >
+                      What&apos;s missing:
+                    </strong>{' '}
+                    {item.reasonMissing}
+                  </div>
+
+                  {item.missingTerms.length > 0 ? (
+                    <div className={styles.termChipRow}>
+                      {item.missingTerms.slice(0, 5).map(term => (
+                        <span key={term} className={styles.termChip}>
+                          + {term}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+
+                  <div className={styles.additionPreviewBox}>
+                    <strong>Should add: </strong>
+                    {item.aiSynthesizedText ?? item.readyToInsertText}
+                  </div>
+
+                  <div className={styles.actionRow}>
+                    <button
+                      type="button"
+                      className={baseStyles.primaryBtn}
+                      style={{ padding: '4px 9px', fontSize: 11.5 }}
+                      onMouseDown={e => e.preventDefault()}
+                      onClick={() =>
+                        handleInsertText(
+                          item.aiSynthesizedText ?? item.readyToInsertText,
+                          item.material.title
+                        )
+                      }
+                    >
+                      <PlusIcon style={{ fontSize: 12 }} /> Insert at Cursor
+                    </button>
+
+                    {item.canEmbedVisual ? (
+                      <button
+                        type="button"
+                        className={baseStyles.secondaryBtn}
+                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={() => handleEmbedVisual(item)}
+                      >
+                        <FrameIcon style={{ fontSize: 12 }} /> Embed Diagram
+                      </button>
+                    ) : null}
+
+                    {item.canEmbedCanvasDoc ? (
+                      <button
+                        type="button"
+                        className={baseStyles.secondaryBtn}
+                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={() => handleEmbedCanvasDoc(item)}
+                      >
+                        Embed Board
+                      </button>
+                    ) : null}
+
+                    {!compact ? (
+                      <button
+                        type="button"
+                        className={baseStyles.secondaryBtn}
+                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        disabled={aiBusyId === item.id}
+                        onMouseDown={e => e.preventDefault()}
+                        onClick={() => {
+                          handleSynthesize(item).catch(() => undefined);
+                        }}
+                      >
+                        <AiOutlineIcon style={{ fontSize: 12 }} />{' '}
+                        {aiBusyId === item.id ? 'Drafting...' : 'Draft Bridge'}
+                      </button>
+                    ) : null}
+
+                    {!item.material.isFromCurrentDoc &&
+                    item.material.kind !== 'bin_snippet' &&
+                    item.material.sourceDocId ? (
+                      <button
+                        type="button"
+                        className={baseStyles.secondaryBtn}
+                        style={{ padding: '4px 7px', fontSize: 11 }}
+                        onClick={() =>
+                          workbench.open(`/${item.material.sourceDocId}`)
+                        }
+                      >
+                        Open Source
+                      </button>
+                    ) : null}
+
+                    <button
+                      type="button"
+                      className={baseStyles.secondaryBtn}
+                      style={{ padding: '4px 7px', fontSize: 11 }}
+                      onClick={() =>
+                        pageWritingGap.dismissSuggestion(doc, item.id)
+                      }
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : snap.totalCanvasMaterials > 0 ? (
+          <div className={baseStyles.badgeSuccess}>
+            All active canvas materials are represented in your draft!
+          </div>
+        ) : null)}
+
+      {/* Evidence Gaps & Conflicts */}
+      {!compact && subTab === 'facets' && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {snap.facetReminders.length === 0 ? (
+            <div className={styles.telemetryCard}>
+              <div className={baseStyles.mutedText}>
+                No unaddressed methodology, limitation, or conflict reminders
+                for this draft.
+              </div>
+            </div>
+          ) : (
+            snap.facetReminders.map(rem => (
+              <div
+                key={rem.id}
+                className={styles.suggestionCard}
+                style={{
+                  borderLeftColor:
+                    rem.category === 'conflict' ? '#ef4444' : '#f59e0b',
+                }}
+              >
+                <div className={styles.cardTitle}>{rem.title}</div>
+                <div className={styles.missingZone}>{rem.detail}</div>
+                <div className={styles.additionPreviewBox}>
+                  {rem.suggestedAdditionText}
+                </div>
+                <div className={styles.actionRow}>
+                  <button
+                    type="button"
+                    className={baseStyles.primaryBtn}
+                    style={{ padding: '4px 9px', fontSize: 11 }}
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() =>
+                      handleInsertText(rem.suggestedAdditionText, rem.title)
+                    }
+                  >
+                    <PlusIcon style={{ fontSize: 12 }} /> Add to Draft
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+
+      {/* Already Covered & Dismissed */}
+      {!compact && subTab === 'covered' && (
+        <div className={styles.telemetryCard}>
+          {covered.length === 0 && dismissed.length === 0 ? (
+            <div className={baseStyles.mutedText}>
+              No canvas materials marked covered or dismissed yet.
+            </div>
+          ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               {covered.map(item => (
                 <div
@@ -541,12 +566,12 @@ export const PageWritingGapPanel = ({
                     display: 'flex',
                     justifyContent: 'space-between',
                     gap: 6,
-                    padding: '4px 0',
-                    borderTop: '1px solid var(--affine-border-color)',
+                    padding: '5px 0',
+                    borderBottom: '1px solid var(--affine-border-color)',
                   }}
                 >
                   <span>✓ {item.material.title}</span>
-                  <span className={styles.mutedText}>
+                  <span style={{ color: '#10b981', fontWeight: 600 }}>
                     {Math.round(item.coverageRatio * 100)}%
                   </span>
                 </div>
@@ -560,17 +585,17 @@ export const PageWritingGapPanel = ({
                     justifyContent: 'space-between',
                     alignItems: 'center',
                     gap: 6,
-                    padding: '4px 0',
-                    borderTop: '1px solid var(--affine-border-color)',
+                    padding: '5px 0',
+                    borderBottom: '1px solid var(--affine-border-color)',
                   }}
                 >
-                  <span className={styles.mutedText}>
+                  <span className={baseStyles.mutedText}>
                     Dismissed: {item.material.title}
                   </span>
                   <button
                     type="button"
-                    className={styles.secondaryBtn}
-                    style={{ padding: '2px 6px', fontSize: 10.5 }}
+                    className={baseStyles.secondaryBtn}
+                    style={{ padding: '2px 7px', fontSize: 10.5 }}
                     onClick={() =>
                       pageWritingGap.restoreSuggestion(doc, item.id)
                     }
@@ -580,9 +605,9 @@ export const PageWritingGapPanel = ({
                 </div>
               ))}
             </div>
-          ) : null}
+          )}
         </div>
-      ) : null}
+      )}
     </div>
   );
 };

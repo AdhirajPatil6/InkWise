@@ -225,8 +225,9 @@ export class LiteratureReviewService {
       this.models.research.listReferences(params.workspaceId, params.projectId),
     ]);
 
-    const selected = params.entryIds?.length
-      ? allEntries.filter(e => params.entryIds!.includes(e.id))
+    const entryIdFilter = params.entryIds;
+    const selected = entryIdFilter?.length
+      ? allEntries.filter(e => entryIdFilter.includes(e.id))
       : allEntries;
 
     if (selected.length === 0) {
@@ -237,7 +238,7 @@ export class LiteratureReviewService {
 
     const paperMap = new Map(papers.map(p => [p.id, p]));
     const refByPaperId = new Map(
-      refs.filter(r => r.paperId).map(r => [r.paperId!, r])
+      refs.flatMap(r => (r.paperId ? [[r.paperId, r] as const] : []))
     );
 
     const rowsSummary = selected.map((e, idx) => {

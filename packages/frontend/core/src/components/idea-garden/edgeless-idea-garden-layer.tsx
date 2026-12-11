@@ -595,18 +595,18 @@ export const EdgelessIdeaGardenLayer = ({
                 onClick={e => e.stopPropagation()}
                 onKeyDown={e => {
                   if (e.key === 'Enter') {
-                    void intelligence.renameCluster(
-                      doc,
-                      cluster.id,
-                      renameDraft
-                    );
+                    intelligence
+                      .renameCluster(doc, cluster.id, renameDraft)
+                      .catch(() => undefined);
                     setEditingClusterId(null);
                   } else if (e.key === 'Escape') {
                     setEditingClusterId(null);
                   }
                 }}
                 onBlur={() => {
-                  void intelligence.renameCluster(doc, cluster.id, renameDraft);
+                  intelligence
+                    .renameCluster(doc, cluster.id, renameDraft)
+                    .catch(() => undefined);
                   setEditingClusterId(null);
                 }}
                 style={{
@@ -653,7 +653,9 @@ export const EdgelessIdeaGardenLayer = ({
               title="Open Topic in Focus View"
               onClick={e => {
                 e.stopPropagation();
-                void intelligence.setFocusedCluster(doc, cluster.id, true);
+                intelligence
+                  .setFocusedCluster(doc, cluster.id, true)
+                  .catch(() => undefined);
               }}
             >
               ◎
@@ -667,7 +669,9 @@ export const EdgelessIdeaGardenLayer = ({
               }
               onClick={e => {
                 e.stopPropagation();
-                void intelligence.toggleCollapseCluster(doc, cluster.id);
+                intelligence
+                  .toggleCollapseCluster(doc, cluster.id)
+                  .catch(() => undefined);
               }}
             >
               {cluster.isCollapsed ? '+' : '−'}
@@ -729,10 +733,9 @@ export const EdgelessIdeaGardenLayer = ({
               type="button"
               className={styles.subtleActionBtn}
               onClick={() => {
-                void intelligence.rejectConnection(
-                  doc,
-                  activeConnPopover.conn.id
-                );
+                intelligence
+                  .rejectConnection(doc, activeConnPopover.conn.id)
+                  .catch(() => undefined);
                 setPinnedConn(null);
                 setHoveredConn(null);
               }}
@@ -743,10 +746,9 @@ export const EdgelessIdeaGardenLayer = ({
               type="button"
               className={styles.primaryActionBtn}
               onClick={() => {
-                void intelligence.acceptConnection(
-                  doc,
-                  activeConnPopover.conn.id
-                );
+                intelligence
+                  .acceptConnection(doc, activeConnPopover.conn.id)
+                  .catch(() => undefined);
                 setPinnedConn(null);
                 setHoveredConn(null);
               }}

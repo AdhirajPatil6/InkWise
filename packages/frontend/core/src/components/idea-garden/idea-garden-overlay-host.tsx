@@ -10,16 +10,16 @@ import {
 } from '@toeverything/infra';
 import { useEffect, useState } from 'react';
 
-import { ClusterInsightsPanel } from './ClusterInsightsPanel';
-import { DiscoveryModeDrawer } from './DiscoveryModeDrawer';
-import { EdgelessIdeaGardenLayer } from './EdgelessIdeaGardenLayer';
-import { FocusView } from './FocusView';
-import { GardenMinimapAndControls } from './GardenMinimapAndControls';
-import { IdeaGardenToolbar } from './IdeaGardenToolbar';
-import { IdeaSelectionContextBar } from './IdeaSelectionContextBar';
-import { KnowledgeGapMapLayer } from './KnowledgeGapMapLayer';
-import { KnowledgeGapPanel } from './KnowledgeGapPanel';
-import { LibraryView } from './LibraryView';
+import { ClusterInsightsPanel } from './cluster-insights-panel';
+import { DiscoveryModeDrawer } from './discovery-mode-drawer';
+import { EdgelessIdeaGardenLayer } from './edgeless-idea-garden-layer';
+import { FocusView } from './focus-view';
+import { GardenMinimapAndControls } from './garden-minimap-and-controls';
+import { IdeaGardenToolbar } from './idea-garden-toolbar';
+import { IdeaSelectionContextBar } from './idea-selection-context-bar';
+import { KnowledgeGapMapLayer } from './knowledge-gap-map-layer';
+import { KnowledgeGapPanel } from './knowledge-gap-panel';
+import { LibraryView } from './library-view';
 
 export interface IdeaGardenOverlayHostProps {
   doc: Doc;

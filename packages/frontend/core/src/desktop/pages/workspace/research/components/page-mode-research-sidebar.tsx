@@ -911,19 +911,23 @@ export const PageModeResearchSidebar = ({
               type="button"
               className={styles.secondaryBtn}
               disabled={!doiInput.trim() || busy}
-              onClick={async () => {
-                setBusy(true);
-                try {
-                  const ref = await researchService.importReferenceByDoi(
-                    doiInput.trim()
-                  );
-                  setDoiInput('');
-                  setMsg(`Imported [@${ref.citeKey}].`);
-                } catch (e) {
-                  setErr(e instanceof Error ? e.message : 'DOI import failed');
-                } finally {
-                  setBusy(false);
-                }
+              onClick={() => {
+                void (async () => {
+                  setBusy(true);
+                  try {
+                    const ref = await researchService.importReferenceByDoi(
+                      doiInput.trim()
+                    );
+                    setDoiInput('');
+                    setMsg(`Imported [@${ref.citeKey}].`);
+                  } catch (e) {
+                    setErr(
+                      e instanceof Error ? e.message : 'DOI import failed'
+                    );
+                  } finally {
+                    setBusy(false);
+                  }
+                })().catch(() => undefined);
               }}
             >
               Add DOI
@@ -939,10 +943,18 @@ export const PageModeResearchSidebar = ({
             <button
               type="button"
               className={styles.primaryBtn}
-              onClick={async () => {
-                const res = await researchService.importBibtex(bibtexInput);
-                setBibtexInput('');
-                setMsg(`Imported ${res.length} BibTeX reference(s).`);
+              onClick={() => {
+                researchService
+                  .importBibtex(bibtexInput)
+                  .then(res => {
+                    setBibtexInput('');
+                    setMsg(`Imported ${res.length} BibTeX reference(s).`);
+                  })
+                  .catch(e =>
+                    setErr(
+                      e instanceof Error ? e.message : 'BibTeX import failed'
+                    )
+                  );
               }}
             >
               Import BibTeX
@@ -958,20 +970,24 @@ export const PageModeResearchSidebar = ({
             <button
               type="button"
               className={styles.primaryBtn}
-              onClick={async () => {
-                const parsed = parseRisText(risInput);
-                for (const item of parsed) {
-                  await researchService.createReference({
-                    title: item.title,
-                    authors: item.authors,
-                    publicationYear: item.publicationYear,
-                    publication: item.publication,
-                    doi: item.doi,
-                    citeKey: item.citeKey,
-                  });
-                }
-                setRisInput('');
-                setMsg(`Imported ${parsed.length} RIS reference(s).`);
+              onClick={() => {
+                void (async () => {
+                  const parsed = parseRisText(risInput);
+                  for (const item of parsed) {
+                    await researchService.createReference({
+                      title: item.title,
+                      authors: item.authors,
+                      publicationYear: item.publicationYear,
+                      publication: item.publication,
+                      doi: item.doi,
+                      citeKey: item.citeKey,
+                    });
+                  }
+                  setRisInput('');
+                  setMsg(`Imported ${parsed.length} RIS reference(s).`);
+                })().catch(e =>
+                  setErr(e instanceof Error ? e.message : 'RIS import failed')
+                );
               }}
             >
               Import RIS ({parseRisText(risInput).length})
@@ -1003,19 +1019,27 @@ export const PageModeResearchSidebar = ({
               type="button"
               className={styles.secondaryBtn}
               disabled={!manualCiteTitle.trim()}
-              onClick={async () => {
-                const created = await researchService.createReference({
-                  title: manualCiteTitle.trim(),
-                  authors: manualCiteAuthors
-                    .split(',')
-                    .map(s => s.trim())
-                    .filter(Boolean),
-                  publicationYear: Number(manualCiteYear) || undefined,
-                });
-                setManualCiteTitle('');
-                setManualCiteAuthors('');
-                setManualCiteYear('');
-                setMsg(`Added [@${created.citeKey}].`);
+              onClick={() => {
+                researchService
+                  .createReference({
+                    title: manualCiteTitle.trim(),
+                    authors: manualCiteAuthors
+                      .split(',')
+                      .map(s => s.trim())
+                      .filter(Boolean),
+                    publicationYear: Number(manualCiteYear) || undefined,
+                  })
+                  .then(created => {
+                    setManualCiteTitle('');
+                    setManualCiteAuthors('');
+                    setManualCiteYear('');
+                    setMsg(`Added [@${created.citeKey}].`);
+                  })
+                  .catch(e =>
+                    setErr(
+                      e instanceof Error ? e.message : 'Save reference failed'
+                    )
+                  );
               }}
             >
               Save Reference

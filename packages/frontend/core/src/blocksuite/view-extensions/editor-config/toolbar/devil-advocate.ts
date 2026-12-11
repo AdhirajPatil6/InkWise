@@ -34,8 +34,7 @@ export function extractTextSelectionAnchor(
   const blockIds: string[] = [];
 
   if (selectedModels.length > 0) {
-    for (let i = 0; i < selectedModels.length; i++) {
-      const m = selectedModels[i];
+    for (const m of selectedModels) {
       const fullText = m.text?.toString() ?? '';
       if (!fullText) continue;
 

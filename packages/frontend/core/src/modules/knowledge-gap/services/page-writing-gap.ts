@@ -9,12 +9,12 @@ import { LiveData, Service } from '@toeverything/infra';
 import type { WorkspaceServerService } from '../../cloud';
 import type { Doc, DocsService } from '../../doc';
 import {
-  IdeaEmbeddingService,
+  type IdeaEmbeddingService,
   tokenizeSemanticTerms,
 } from '../../idea-intelligence/services/embedding';
 import {
   hashString,
-  IdeaExtractorService,
+  type IdeaExtractorService,
 } from '../../idea-intelligence/services/extractor';
 import type { ExtractedIdeaNode } from '../../idea-intelligence/types';
 import type { WorkspaceService } from '../../workspace';
@@ -537,19 +537,18 @@ export class PageWritingGapService extends Service {
 
     // 1. Always inspect current doc's canvas when mode includes it
     if (
-      sourceMode === 'current_doc_canvas' ||
-      sourceMode === 'all_workspace_canvas' ||
-      (sourceMode === 'specific_canvas_doc' &&
-        targetCanvasDocId === activeDoc.id)
+      (sourceMode === 'current_doc_canvas' ||
+        sourceMode === 'all_workspace_canvas' ||
+        (sourceMode === 'specific_canvas_doc' &&
+          targetCanvasDocId === activeDoc.id)) &&
+      activeDoc.blockSuiteDoc
     ) {
-      if (activeDoc.blockSuiteDoc) {
-        extractFromStore(
-          activeDoc.blockSuiteDoc,
-          activeDoc.id,
-          activeDoc.meta$?.value?.title?.trim() || 'This Canvas',
-          true
-        );
-      }
+      extractFromStore(
+        activeDoc.blockSuiteDoc,
+        activeDoc.id,
+        activeDoc.meta$?.value?.title?.trim() || 'This Canvas',
+        true
+      );
     }
 
     // 2. Inspect other workspace Canvas / Edgeless docs via DocsService

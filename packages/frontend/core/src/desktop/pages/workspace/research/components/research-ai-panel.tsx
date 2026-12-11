@@ -73,7 +73,7 @@ export const ResearchAiAssistantModal = ({
     setMode(initialMode);
     setTargetPaperId(paperId ?? '');
     if (papers.length === 0) {
-      void researchService.listPapers();
+      researchService.listPapers().catch(() => undefined);
     }
   }, [initialMode, open, paperId, papers.length, researchService]);
 
@@ -139,7 +139,9 @@ export const ResearchAiAssistantModal = ({
             <button
               key={m.id}
               type="button"
-              className={mode === m.id ? styles.primaryBtn : styles.secondaryBtn}
+              className={
+                mode === m.id ? styles.primaryBtn : styles.secondaryBtn
+              }
               onClick={() => setMode(m.id)}
             >
               {m.label}
@@ -154,7 +156,8 @@ export const ResearchAiAssistantModal = ({
         <form onSubmit={e => void handleSubmit(e)} className={styles.listStack}>
           {mode === 'paper_analysis' || papers.length > 0 ? (
             <label className={styles.formField}>
-              Focus Paper (optional for library-wide queries, required for Paper Analysis)
+              Focus Paper (optional for library-wide queries, required for Paper
+              Analysis)
               <select
                 className={styles.inputControl}
                 value={targetPaperId || paperId || ''}
@@ -182,11 +185,7 @@ export const ResearchAiAssistantModal = ({
           />
 
           <div className={styles.quickActionsRow}>
-            <button
-              type="submit"
-              className={styles.primaryBtn}
-              disabled={busy}
-            >
+            <button type="submit" className={styles.primaryBtn} disabled={busy}>
               {busy ? 'Analyzing Workspace Sources...' : 'Run Assistant'}
             </button>
             <span className={styles.badge}>
@@ -270,7 +269,11 @@ export const ResearchAiAssistantModal = ({
                   ? (result.verifiedSources as unknown as any[])
                   : []
                 ).map((src, i) => (
-                  <div key={i} className={styles.panelCard} style={{ padding: 8 }}>
+                  <div
+                    key={i}
+                    className={styles.panelCard}
+                    style={{ padding: 8 }}
+                  >
                     <div className={styles.rowTitle}>
                       [{src.sourceType}] {src.title}
                       {src.year ? ` (${src.year})` : ''}
@@ -278,7 +281,10 @@ export const ResearchAiAssistantModal = ({
                     {src.doi ? (
                       <div className={styles.rowMeta}>DOI: {src.doi}</div>
                     ) : null}
-                    <div className={styles.rowMeta} style={{ whiteSpace: 'normal' }}>
+                    <div
+                      className={styles.rowMeta}
+                      style={{ whiteSpace: 'normal' }}
+                    >
                       {src.excerpt}
                     </div>
                   </div>
@@ -290,7 +296,9 @@ export const ResearchAiAssistantModal = ({
                   AI Suggestions (Clearly Marked)
                 </strong>
                 {result.aiSuggestions.length === 0 ? (
-                  <div className={styles.rowMeta}>No additional suggestions.</div>
+                  <div className={styles.rowMeta}>
+                    No additional suggestions.
+                  </div>
                 ) : (
                   <ul style={{ margin: 0, paddingLeft: 18 }}>
                     {result.aiSuggestions.map((s, idx) => (

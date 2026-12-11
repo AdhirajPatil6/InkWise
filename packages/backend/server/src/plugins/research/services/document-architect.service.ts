@@ -819,9 +819,10 @@ export class DocumentArchitectService {
       sec.blocks.push(block);
     });
 
-    const sections = sectionOrder
-      .map(k => sectionsMap.get(k)!)
-      .filter(s => s.blocks.length > 0);
+    const sections = sectionOrder.flatMap(k => {
+      const s = sectionsMap.get(k);
+      return s && s.blocks.length > 0 ? [s] : [];
+    });
 
     const doc: ArchitectDocument = {
       title: params.title || 'Untitled Document',

@@ -66,12 +66,16 @@ export const ClusterInsightsPanel = ({
             onChange={e => setNameInput(e.target.value)}
             onBlur={() => {
               if (nameInput.trim() && nameInput.trim() !== cluster.name) {
-                void intelligence.renameCluster(doc, cluster.id, nameInput);
+                intelligence
+                  .renameCluster(doc, cluster.id, nameInput)
+                  .catch(() => undefined);
               }
             }}
             onKeyDown={e => {
               if (e.key === 'Enter') {
-                void intelligence.renameCluster(doc, cluster.id, nameInput);
+                intelligence
+                  .renameCluster(doc, cluster.id, nameInput)
+                  .catch(() => undefined);
                 (e.target as HTMLInputElement).blur();
               }
             }}

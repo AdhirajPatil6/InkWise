@@ -167,11 +167,7 @@ export function computeAcademicWordCount(
     content.acknowledgment ?? '',
     ...(content.references ?? []),
   ];
-  return chunks
-    .join(' ')
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean).length;
+  return chunks.join(' ').trim().split(/\s+/).filter(Boolean).length;
 }
 
 const KNOWN_SECTION_ALIASES: Array<{
@@ -356,29 +352,89 @@ export class IeeeFormattingService {
       ],
       generic_academic: [
         { id: 'sec-1', heading: 'Introduction', level: 1, body: '' },
-        { id: 'sec-2', heading: 'Background and Literature', level: 1, body: '' },
+        {
+          id: 'sec-2',
+          heading: 'Background and Literature',
+          level: 1,
+          body: '',
+        },
         { id: 'sec-3', heading: 'Methodology', level: 1, body: '' },
         { id: 'sec-4', heading: 'Results and Discussion', level: 1, body: '' },
         { id: 'sec-5', heading: 'Conclusion', level: 1, body: '' },
       ],
       literature_review: [
-        { id: 'sec-1', heading: 'Introduction and Review Scope', level: 1, body: '' },
-        { id: 'sec-2', heading: 'Search Strategy and Inclusion Criteria', level: 1, body: '' },
-        { id: 'sec-3', heading: 'Thematic and Methodological Synthesis', level: 1, body: '' },
-        { id: 'sec-4', heading: 'Conflicting Findings and Research Gaps', level: 1, body: '' },
-        { id: 'sec-5', heading: 'Conclusion and Research Agenda', level: 1, body: '' },
+        {
+          id: 'sec-1',
+          heading: 'Introduction and Review Scope',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-2',
+          heading: 'Search Strategy and Inclusion Criteria',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-3',
+          heading: 'Thematic and Methodological Synthesis',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-4',
+          heading: 'Conflicting Findings and Research Gaps',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-5',
+          heading: 'Conclusion and Research Agenda',
+          level: 1,
+          body: '',
+        },
       ],
       research_proposal: [
-        { id: 'sec-1', heading: 'Problem Statement and Significance', level: 1, body: '' },
-        { id: 'sec-2', heading: 'Research Objectives and Questions', level: 1, body: '' },
-        { id: 'sec-3', heading: 'Preliminary Literature Review', level: 1, body: '' },
-        { id: 'sec-4', heading: 'Proposed Methodology and Evaluation Plan', level: 1, body: '' },
-        { id: 'sec-5', heading: 'Timeline and Expected Outcomes', level: 1, body: '' },
+        {
+          id: 'sec-1',
+          heading: 'Problem Statement and Significance',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-2',
+          heading: 'Research Objectives and Questions',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-3',
+          heading: 'Preliminary Literature Review',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-4',
+          heading: 'Proposed Methodology and Evaluation Plan',
+          level: 1,
+          body: '',
+        },
+        {
+          id: 'sec-5',
+          heading: 'Timeline and Expected Outcomes',
+          level: 1,
+          body: '',
+        },
       ],
       thesis_chapter: [
         { id: 'sec-1', heading: 'Chapter Introduction', level: 1, body: '' },
         { id: 'sec-2', heading: 'Theoretical Foundations', level: 1, body: '' },
-        { id: 'sec-3', heading: 'Design and Implementation', level: 1, body: '' },
+        {
+          id: 'sec-3',
+          heading: 'Design and Implementation',
+          level: 1,
+          body: '',
+        },
         { id: 'sec-4', heading: 'Empirical Validation', level: 1, body: '' },
         { id: 'sec-5', heading: 'Chapter Summary', level: 1, body: '' },
       ],
@@ -390,7 +446,8 @@ export class IeeeFormattingService {
       abstract:
         'Provide a concise 150-250 word summary stating objective, methodology, key quantitative findings, and conclusions.',
       indexTerms: [],
-      sections: sectionTemplates[templateType] ?? sectionTemplates.ieee_conference,
+      sections:
+        sectionTemplates[templateType] ?? sectionTemplates.ieee_conference,
       figures: [],
       tables: [],
       equations: [],
@@ -574,7 +631,8 @@ export class IeeeFormattingService {
           rawHeading: line,
           detectedRole: 'Paper Title',
           confidence: 'medium',
-          reason: 'Inferred first heading line as paper title (no "Title:" prefix).',
+          reason:
+            'Inferred first heading line as paper title (no "Title:" prefix).',
           excerpt: line,
         });
         continue;
@@ -629,9 +687,10 @@ export class IeeeFormattingService {
         continue;
       }
 
-      if (currentBucket === 'preamble' && line) {
-        buffer.push(rawLine);
-      } else if (currentBucket !== 'preamble') {
+      if (
+        (currentBucket === 'preamble' && line) ||
+        currentBucket !== 'preamble'
+      ) {
         buffer.push(rawLine);
       }
     }
@@ -892,9 +951,7 @@ export class IeeeFormattingService {
     templateType: ResearchTemplateType = 'ieee_conference'
   ): string {
     const escapeTex = (str: string) =>
-      str
-        .replace(/\\/g, '\\textbackslash{}')
-        .replace(/([&%$#_{}])/g, '\\$1');
+      str.replace(/\\/g, '\\textbackslash{}').replace(/([&%$#_{}])/g, '\\$1');
 
     const docClass =
       templateType === 'ieee_journal'
@@ -953,7 +1010,9 @@ export class IeeeFormattingService {
     }
 
     if (content.acknowledgment?.trim()) {
-      blocks.push(`\\section*{Acknowledgment}\n${escapeTex(content.acknowledgment.trim())}`);
+      blocks.push(
+        `\\section*{Acknowledgment}\n${escapeTex(content.acknowledgment.trim())}`
+      );
     }
 
     if (content.references.length > 0) {

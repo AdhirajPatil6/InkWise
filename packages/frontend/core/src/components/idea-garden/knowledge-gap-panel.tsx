@@ -88,7 +88,7 @@ export const KnowledgeGapPanel = ({
   const [externalBusy, setExternalBusy] = useState(false);
 
   useEffect(() => {
-    void gapService.initialize(scopeKey);
+    gapService.initialize(scopeKey).catch(() => undefined);
   }, [gapService, scopeKey]);
 
   useEffect(() => {
@@ -136,7 +136,9 @@ export const KnowledgeGapPanel = ({
   // Continuous analysis change watcher
   useEffect(() => {
     if (snapshot.version === 0) return;
-    void gapService.checkForCollectionChanges(scopeKey, activeScope, doc);
+    gapService
+      .checkForCollectionChanges(scopeKey, activeScope, doc)
+      .catch(() => undefined);
   }, [
     activeScope,
     binSnippets.length,
@@ -150,7 +152,7 @@ export const KnowledgeGapPanel = ({
   ]);
 
   const handleRunDetection = () => {
-    void gapService.runAnalysis(scopeKey, activeScope, doc);
+    gapService.runAnalysis(scopeKey, activeScope, doc).catch(() => undefined);
   };
 
   const handleOpenSource = (src: {
@@ -359,7 +361,7 @@ export const KnowledgeGapPanel = ({
                     }
                   />
                   <span>
-                    {s.sourceTitle}: "{s.excerpt.slice(0, 48)}…"
+                    {s.sourceTitle}: &ldquo;{s.excerpt.slice(0, 48)}…&rdquo;
                   </span>
                 </label>
               ))
@@ -534,232 +536,34 @@ export const KnowledgeGapPanel = ({
           </div>
         )}
 
-        {tab === 'coverage' && (
-          <>
-            {snapshot.version === 0 ? (
-              <div className={styles.sectionCard}>
-                <div style={{ fontSize: 12 }}>
-                  Choose a research scope above and click{' '}
-                  <strong>Analyze Gaps</strong> to inspect theme coverage,
-                  underrepresented populations/methods/time periods,
-                  limitations, and conflicting claims.
-                </div>
+        {tab === 'coverage' &&
+          (snapshot.version === 0 ? (
+            <div className={styles.sectionCard}>
+              <div style={{ fontSize: 12 }}>
+                Choose a research scope above and click{' '}
+                <strong>Analyze Gaps</strong> to inspect theme coverage,
+                underrepresented populations/methods/time periods, limitations,
+                and conflicting claims.
               </div>
-            ) : (
-              <>
-                <div
-                  style={{
-                    fontSize: 11,
-                    color: 'var(--affine-text-secondary-color)',
-                  }}
-                >
-                  {snapshot.metrics.limitationsNote}{' '}
-                  {snapshot.metrics.confidenceDisclaimer}
-                </div>
-
-                {/* Themes Coverage */}
-                {snapshot.themes.map(theme => (
-                  <div
-                    key={theme.id}
-                    className={styles.sectionCard}
-                    data-testid={`theme-card-${theme.id}`}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 6,
-                      }}
-                    >
-                      <strong style={{ fontSize: 13 }}>{theme.theme}</strong>
-                      <span
-                        className={styles.clusterCountBadge}
-                        style={{
-                          color:
-                            theme.supportLevel === 'well_supported'
-                              ? '#10b981'
-                              : '#f59e0b',
-                        }}
-                      >
-                        {theme.supportLevel === 'well_supported'
-                          ? 'Well Supported'
-                          : 'Weakly Supported'}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: 11 }}>{theme.coverageLabel}</div>
-                    {theme.excerpts.slice(0, 2).map(ex => (
-                      <div
-                        key={ex.snippetId}
-                        style={{
-                          fontSize: 11,
-                          padding: '5px 7px',
-                          borderRadius: 6,
-                          backgroundColor:
-                            'var(--affine-background-primary-color)',
-                        }}
-                      >
-                        <div>"{ex.excerpt.slice(0, 140)}"</div>
-                        <button
-                          type="button"
-                          className={styles.subtleActionBtn}
-                          style={{
-                            marginTop: 4,
-                            padding: '2px 6px',
-                            fontSize: 10,
-                          }}
-                          onClick={() =>
-                            handleOpenSource({ sourceId: ex.sourceId })
-                          }
-                        >
-                          Open Source: {ex.sourceTitle}
-                          {ex.pageNumber ? ` (p. ${ex.pageNumber})` : ''}
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                ))}
-
-                {/* Facet Gaps */}
-                {snapshot.facetGaps.map(gap => (
-                  <div
-                    key={gap.id}
-                    className={styles.sectionCard}
-                    data-testid={`facet-gap-${gap.id}`}
-                  >
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        gap: 6,
-                      }}
-                    >
-                      <span className={styles.sectionLabel}>
-                        {gap.category}
-                      </span>
-                      <select
-                        aria-label={`Status for ${gap.title}`}
-                        value={gap.status}
-                        onChange={e =>
-                          void gapService.setGapStatus(
-                            scopeKey,
-                            gap.id,
-                            e.target.value as GapFeedbackStatus
-                          )
-                        }
-                        className={styles.filterSelect}
-                        style={{ height: 22, fontSize: 11 }}
-                      >
-                        {Object.entries(GAP_STATUS_LABELS).map(([k, lbl]) => (
-                          <option key={k} value={k}>
-                            {lbl}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div style={{ fontSize: 13, fontWeight: 600 }}>
-                      {gap.title}
-                    </div>
-                    <div style={{ fontSize: 12 }}>{gap.description}</div>
-                    <div
-                      style={{
-                        fontSize: 10,
-                        color: '#f59e0b',
-                        fontWeight: 600,
-                      }}
-                    >
-                      {gap.scopeDisclaimer}
-                    </div>
-                    {gap.supportingExcerpts.slice(0, 2).map(ex => (
-                      <div
-                        key={ex.snippetId}
-                        style={{
-                          fontSize: 11,
-                          padding: '5px 7px',
-                          borderRadius: 6,
-                          backgroundColor:
-                            'var(--affine-background-primary-color)',
-                        }}
-                      >
-                        "{ex.excerpt.slice(0, 140)}" —{' '}
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleOpenSource({ sourceId: ex.sourceId })
-                          }
-                          style={{
-                            border: 'none',
-                            background: 'transparent',
-                            color: 'var(--affine-primary-color)',
-                            cursor: 'pointer',
-                            padding: 0,
-                            fontSize: 11,
-                          }}
-                        >
-                          {ex.sourceTitle}
-                          {ex.pageNumber ? ` p.${ex.pageNumber}` : ''}
-                        </button>
-                      </div>
-                    ))}
-                    {doc && (
-                      <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                        <button
-                          type="button"
-                          className={styles.subtleActionBtn}
-                          onClick={() =>
-                            void gapService.convertGapOrQuestionToCanvasNote(
-                              doc,
-                              {
-                                id: gap.id,
-                                title: gap.title,
-                                body: `${gap.description}\n\n${gap.scopeDisclaimer}`,
-                              }
-                            )
-                          }
-                        >
-                          Add Gap Note
-                        </button>
-                        {gardenSnapshot?.selectedNodeId && (
-                          <button
-                            type="button"
-                            className={styles.subtleActionBtn}
-                            onClick={() =>
-                              void handleConnectToSelectedNode(
-                                gap.id,
-                                gap.title,
-                                gap.description
-                              )
-                            }
-                          >
-                            Connect Selected
-                          </button>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </>
-            )}
-          </>
-        )}
-
-        {tab === 'contradictions' && (
-          <>
-            {snapshot.contradictions.length === 0 ? (
-              <div className={styles.sectionCard}>
-                <div style={{ fontSize: 12 }}>
-                  No opposing claims detected in the currently scoped sources.
-                  Add multiple papers/snippets reporting outcomes on overlapping
-                  concepts to audit potential contradictions.
-                </div>
+            </div>
+          ) : (
+            <>
+              <div
+                style={{
+                  fontSize: 11,
+                  color: 'var(--affine-text-secondary-color)',
+                }}
+              >
+                {snapshot.metrics.limitationsNote}{' '}
+                {snapshot.metrics.confidenceDisclaimer}
               </div>
-            ) : (
-              snapshot.contradictions.map(cont => (
+
+              {/* Themes Coverage */}
+              {snapshot.themes.map(theme => (
                 <div
-                  key={cont.id}
+                  key={theme.id}
                   className={styles.sectionCard}
-                  data-testid={`contradiction-${cont.id}`}
+                  data-testid={`theme-card-${theme.id}`}
                 >
                   <div
                     style={{
@@ -769,124 +573,313 @@ export const KnowledgeGapPanel = ({
                       gap: 6,
                     }}
                   >
-                    <span className={styles.sectionLabel}>
-                      Potential Conflict: {cont.topic}
-                    </span>
-                    <span className={styles.clusterCountBadge}>
-                      {cont.reviewStatus.replace(/_/g, ' ')}
+                    <strong style={{ fontSize: 13 }}>{theme.theme}</strong>
+                    <span
+                      className={styles.clusterCountBadge}
+                      style={{
+                        color:
+                          theme.supportLevel === 'well_supported'
+                            ? '#10b981'
+                            : '#f59e0b',
+                      }}
+                    >
+                      {theme.supportLevel === 'well_supported'
+                        ? 'Well Supported'
+                        : 'Weakly Supported'}
                     </span>
                   </div>
-
-                  {cont.claims.map((cl, idx) => (
+                  <div style={{ fontSize: 11 }}>{theme.coverageLabel}</div>
+                  {theme.excerpts.slice(0, 2).map(ex => (
                     <div
-                      key={`${cl.sourceId}-${idx}`}
+                      key={ex.snippetId}
                       style={{
-                        padding: 8,
-                        borderRadius: 8,
+                        fontSize: 11,
+                        padding: '5px 7px',
+                        borderRadius: 6,
                         backgroundColor:
                           'var(--affine-background-primary-color)',
-                        fontSize: 11,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: 3,
                       }}
                     >
-                      <div
-                        style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          gap: 6,
-                        }}
-                      >
-                        <strong>
-                          Claim {idx + 1}: {cl.sourceTitle}
-                          {cl.pageNumber ? ` (p. ${cl.pageNumber})` : ''}
-                        </strong>
-                        <button
-                          type="button"
-                          onClick={() => handleOpenSource(cl)}
-                          style={{
-                            border: 'none',
-                            background: 'transparent',
-                            color: 'var(--affine-primary-color)',
-                            cursor: 'pointer',
-                            fontSize: 11,
-                          }}
-                        >
-                          Open Source
-                        </button>
-                      </div>
-                      <div>"{cl.excerpt.slice(0, 220)}"</div>
-                      {(cl.methodology || cl.population || cl.context) && (
-                        <div
-                          style={{
-                            color: 'var(--affine-text-secondary-color)',
-                          }}
-                        >
-                          {[
-                            cl.methodology ? `Method: ${cl.methodology}` : '',
-                            cl.population ? `Sample: ${cl.population}` : '',
-                            cl.context ? `Context: ${cl.context}` : '',
-                          ]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-
-                  {(cont.methodologyDifferences.length > 0 ||
-                    cont.populationContextDifferences.length > 0) && (
-                    <div
-                      style={{
-                        fontSize: 11,
-                        color: 'var(--affine-text-secondary-color)',
-                      }}
-                    >
-                      <strong>Differences Detected:</strong>{' '}
-                      {[
-                        ...cont.methodologyDifferences,
-                        ...cont.populationContextDifferences,
-                      ].join(' ')}
-                    </div>
-                  )}
-
-                  <div style={{ fontSize: 11 }}>
-                    <strong>Possible Explanations:</strong>{' '}
-                    {cont.possibleExplanations.join(' ')}
-                  </div>
-
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
-                    {(
-                      [
-                        ['confirmed_contradiction', 'Confirm Conflict'],
-                        ['methodology_difference', 'Method Diff'],
-                        ['context_difference', 'Context Diff'],
-                        ['dismissed', 'Dismiss'],
-                      ] as Array<[ContradictionReviewStatus, string]>
-                    ).map(([statusKey, btnLabel]) => (
+                      <div>&ldquo;{ex.excerpt.slice(0, 140)}&rdquo;</div>
                       <button
-                        key={statusKey}
                         type="button"
                         className={styles.subtleActionBtn}
-                        data-active={cont.reviewStatus === statusKey}
+                        style={{
+                          marginTop: 4,
+                          padding: '2px 6px',
+                          fontSize: 10,
+                        }}
                         onClick={() =>
-                          void gapService.reviewContradiction(
-                            scopeKey,
-                            cont.id,
-                            statusKey
+                          handleOpenSource({ sourceId: ex.sourceId })
+                        }
+                      >
+                        Open Source: {ex.sourceTitle}
+                        {ex.pageNumber ? ` (p. ${ex.pageNumber})` : ''}
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ))}
+
+              {/* Facet Gaps */}
+              {snapshot.facetGaps.map(gap => (
+                <div
+                  key={gap.id}
+                  className={styles.sectionCard}
+                  data-testid={`facet-gap-${gap.id}`}
+                >
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 6,
+                    }}
+                  >
+                    <span className={styles.sectionLabel}>{gap.category}</span>
+                    <select
+                      aria-label={`Status for ${gap.title}`}
+                      value={gap.status}
+                      onChange={e =>
+                        void gapService.setGapStatus(
+                          scopeKey,
+                          gap.id,
+                          e.target.value as GapFeedbackStatus
+                        )
+                      }
+                      className={styles.filterSelect}
+                      style={{ height: 22, fontSize: 11 }}
+                    >
+                      {Object.entries(GAP_STATUS_LABELS).map(([k, lbl]) => (
+                        <option key={k} value={k}>
+                          {lbl}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>
+                    {gap.title}
+                  </div>
+                  <div style={{ fontSize: 12 }}>{gap.description}</div>
+                  <div
+                    style={{
+                      fontSize: 10,
+                      color: '#f59e0b',
+                      fontWeight: 600,
+                    }}
+                  >
+                    {gap.scopeDisclaimer}
+                  </div>
+                  {gap.supportingExcerpts.slice(0, 2).map(ex => (
+                    <div
+                      key={ex.snippetId}
+                      style={{
+                        fontSize: 11,
+                        padding: '5px 7px',
+                        borderRadius: 6,
+                        backgroundColor:
+                          'var(--affine-background-primary-color)',
+                      }}
+                    >
+                      &ldquo;{ex.excerpt.slice(0, 140)}&rdquo; —{' '}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleOpenSource({ sourceId: ex.sourceId })
+                        }
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: 'var(--affine-primary-color)',
+                          cursor: 'pointer',
+                          padding: 0,
+                          fontSize: 11,
+                        }}
+                      >
+                        {ex.sourceTitle}
+                        {ex.pageNumber ? ` p.${ex.pageNumber}` : ''}
+                      </button>
+                    </div>
+                  ))}
+                  {doc && (
+                    <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
+                      <button
+                        type="button"
+                        className={styles.subtleActionBtn}
+                        onClick={() =>
+                          void gapService.convertGapOrQuestionToCanvasNote(
+                            doc,
+                            {
+                              id: gap.id,
+                              title: gap.title,
+                              body: `${gap.description}\n\n${gap.scopeDisclaimer}`,
+                            }
                           )
                         }
                       >
-                        {btnLabel}
+                        Add Gap Note
                       </button>
-                    ))}
-                  </div>
+                      {gardenSnapshot?.selectedNodeId && (
+                        <button
+                          type="button"
+                          className={styles.subtleActionBtn}
+                          onClick={() =>
+                            void handleConnectToSelectedNode(
+                              gap.id,
+                              gap.title,
+                              gap.description
+                            )
+                          }
+                        >
+                          Connect Selected
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
-              ))
-            )}
-          </>
-        )}
+              ))}
+            </>
+          ))}
+
+        {tab === 'contradictions' &&
+          (snapshot.contradictions.length === 0 ? (
+            <div className={styles.sectionCard}>
+              <div style={{ fontSize: 12 }}>
+                No opposing claims detected in the currently scoped sources. Add
+                multiple papers/snippets reporting outcomes on overlapping
+                concepts to audit potential contradictions.
+              </div>
+            </div>
+          ) : (
+            snapshot.contradictions.map(cont => (
+              <div
+                key={cont.id}
+                className={styles.sectionCard}
+                data-testid={`contradiction-${cont.id}`}
+              >
+                <div
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
+                  <span className={styles.sectionLabel}>
+                    Potential Conflict: {cont.topic}
+                  </span>
+                  <span className={styles.clusterCountBadge}>
+                    {cont.reviewStatus.replace(/_/g, ' ')}
+                  </span>
+                </div>
+
+                {cont.claims.map((cl, idx) => (
+                  <div
+                    key={`${cl.sourceId}-${idx}`}
+                    style={{
+                      padding: 8,
+                      borderRadius: 8,
+                      backgroundColor: 'var(--affine-background-primary-color)',
+                      fontSize: 11,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3,
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        gap: 6,
+                      }}
+                    >
+                      <strong>
+                        Claim {idx + 1}: {cl.sourceTitle}
+                        {cl.pageNumber ? ` (p. ${cl.pageNumber})` : ''}
+                      </strong>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenSource(cl)}
+                        style={{
+                          border: 'none',
+                          background: 'transparent',
+                          color: 'var(--affine-primary-color)',
+                          cursor: 'pointer',
+                          fontSize: 11,
+                        }}
+                      >
+                        Open Source
+                      </button>
+                    </div>
+                    <div>&ldquo;{cl.excerpt.slice(0, 220)}&rdquo;</div>
+                    {(cl.methodology || cl.population || cl.context) && (
+                      <div
+                        style={{
+                          color: 'var(--affine-text-secondary-color)',
+                        }}
+                      >
+                        {[
+                          cl.methodology ? `Method: ${cl.methodology}` : '',
+                          cl.population ? `Sample: ${cl.population}` : '',
+                          cl.context ? `Context: ${cl.context}` : '',
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </div>
+                    )}
+                  </div>
+                ))}
+
+                {(cont.methodologyDifferences.length > 0 ||
+                  cont.populationContextDifferences.length > 0) && (
+                  <div
+                    style={{
+                      fontSize: 11,
+                      color: 'var(--affine-text-secondary-color)',
+                    }}
+                  >
+                    <strong>Differences Detected:</strong>{' '}
+                    {[
+                      ...cont.methodologyDifferences,
+                      ...cont.populationContextDifferences,
+                    ].join(' ')}
+                  </div>
+                )}
+
+                <div style={{ fontSize: 11 }}>
+                  <strong>Possible Explanations:</strong>{' '}
+                  {cont.possibleExplanations.join(' ')}
+                </div>
+
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+                  {(
+                    [
+                      ['confirmed_contradiction', 'Confirm Conflict'],
+                      ['methodology_difference', 'Method Diff'],
+                      ['context_difference', 'Context Diff'],
+                      ['dismissed', 'Dismiss'],
+                    ] as Array<[ContradictionReviewStatus, string]>
+                  ).map(([statusKey, btnLabel]) => (
+                    <button
+                      key={statusKey}
+                      type="button"
+                      className={styles.subtleActionBtn}
+                      data-active={cont.reviewStatus === statusKey}
+                      onClick={() =>
+                        void gapService.reviewContradiction(
+                          scopeKey,
+                          cont.id,
+                          statusKey
+                        )
+                      }
+                    >
+                      {btnLabel}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))
+          ))}
 
         {tab === 'questions' && (
           <>
@@ -953,11 +946,9 @@ export const KnowledgeGapPanel = ({
                         type="button"
                         className={styles.primaryActionBtn}
                         onClick={() => {
-                          void gapService.editResearchQuestion(
-                            scopeKey,
-                            q.id,
-                            questionDraft
-                          );
+                          gapService
+                            .editResearchQuestion(scopeKey, q.id, questionDraft)
+                            .catch(() => undefined);
                           setEditingQId(null);
                         }}
                       >

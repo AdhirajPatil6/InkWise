@@ -468,40 +468,41 @@ export const PageModeRibbon = ({
           {activeTab === 'home' ? (
             <>
               {/* Clipboard */}
-              <div className={styles.ribbonGroup}>
+              <div className={styles.ribbonGroup} aria-label="Clipboard">
                 <div className={styles.ribbonGroupBody}>
                   <button
                     type="button"
-                    className={styles.ribbonTallBtn}
+                    className={styles.ribbonToolBtn}
+                    title="Paste"
                     onMouseDown={e => e.preventDefault()}
                     onClick={() => void handlePasteAtCursor()}
                   >
-                    <PasteIcon style={{ fontSize: 18 }} />
+                    <PasteIcon style={{ fontSize: 14 }} />
                     <span>Paste</span>
                   </button>
-                  <div className={styles.ribbonGroupColumn}>
-                    <button
-                      type="button"
-                      className={styles.ribbonToolBtn}
-                      onMouseDown={e => e.preventDefault()}
-                      onClick={() => {
-                        document.execCommand?.('cut');
-                        showToast('Cut selection');
-                      }}
-                    >
-                      Cut
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.ribbonToolBtn}
-                      onMouseDown={e => e.preventDefault()}
-                      onClick={() => void handleCopySelection()}
-                    >
-                      <CopyIcon style={{ fontSize: 13 }} /> Copy
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className={styles.ribbonToolBtn}
+                    title="Copy"
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => void handleCopySelection()}
+                  >
+                    <CopyIcon style={{ fontSize: 13 }} />
+                    <span>Copy</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.ribbonToolBtn}
+                    title="Cut selection"
+                    onMouseDown={e => e.preventDefault()}
+                    onClick={() => {
+                      document.execCommand?.('cut');
+                      showToast('Cut selection');
+                    }}
+                  >
+                    Cut
+                  </button>
                 </div>
-                <span className={styles.ribbonGroupLabel}>Clipboard</span>
               </div>
 
               {/* Font */}
@@ -690,7 +691,7 @@ export const PageModeRibbon = ({
                           )
                         }
                       >
-                        <QuoteIcon style={{ fontSize: 14 }} /> Quote
+                        <QuoteIcon style={{ fontSize: 14 }} />
                       </button>
                       <button
                         type="button"
@@ -714,47 +715,48 @@ export const PageModeRibbon = ({
                 <span className={styles.ribbonGroupLabel}>Paragraph</span>
               </div>
 
-              {/* Styles Gallery */}
-              <div className={styles.ribbonGroup}>
+              {/* Styles Segmented Chips */}
+              <div className={styles.ribbonGroup} aria-label="Styles">
                 <div className={styles.ribbonGroupBody}>
                   <div className={styles.styleGallery}>
                     {(
                       [
                         [
                           'normal',
-                          'AaBbCc',
-                          'Normal',
+                          'Text',
+                          'Normal body text',
                           styles.styleTilePreviewNormal,
                         ],
                         [
                           'h1',
-                          'Heading 1',
-                          'Section H1',
+                          'H1',
+                          'Section Heading 1',
                           styles.styleTilePreviewH1,
                         ],
                         [
                           'h2',
-                          'Heading 2',
-                          'Subsec H2',
+                          'H2',
+                          'Subsection Heading 2',
                           styles.styleTilePreviewH2,
                         ],
                         [
                           'h3',
-                          'Heading 3',
-                          'Sub-H3',
+                          'H3',
+                          'Sub-heading 3',
                           styles.styleTilePreviewH2,
                         ],
                         [
                           'quote',
                           'Quote',
-                          'Abstract/Q',
+                          'Abstract / Blockquote',
                           styles.styleTilePreviewSub,
                         ],
                       ] as const
-                    ).map(([kind, sample, label, previewCls]) => (
+                    ).map(([kind, label, tooltip, previewCls]) => (
                       <button
                         key={kind}
                         type="button"
+                        title={tooltip}
                         className={clsx(
                           styles.styleTile,
                           activeStyle === kind && styles.styleTileActive
@@ -769,50 +771,53 @@ export const PageModeRibbon = ({
                           );
                         }}
                       >
-                        <span className={previewCls}>{sample}</span>
-                        <span className={styles.styleTileLabel}>{label}</span>
+                        <span className={previewCls}>{label}</span>
                       </button>
                     ))}
                   </div>
                 </div>
-                <span className={styles.ribbonGroupLabel}>Styles</span>
               </div>
 
-              {/* Editing & Research Quick */}
-              <div className={styles.ribbonGroup}>
+              {/* Editing & Research Intelligence */}
+              <div
+                className={styles.ribbonIntelligenceGroup}
+                aria-label="Editing & Research"
+              >
                 <div className={styles.ribbonGroupBody}>
-                  <div className={styles.ribbonGroupColumn}>
-                    <button
-                      type="button"
-                      className={styles.ribbonToolBtn}
-                      onClick={() =>
-                        onFind ? onFind() : onOpenSidebarTab('outline')
-                      }
-                    >
-                      <SearchIcon style={{ fontSize: 14 }} /> Find
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.ribbonToolBtn}
-                      disabled={busy}
-                      onClick={() =>
-                        void handleQuickAi('improve_tone', 'Improved tone')
-                      }
-                    >
-                      <AiOutlineIcon style={{ fontSize: 14 }} /> AI Improve
-                    </button>
-                  </div>
                   <button
                     type="button"
-                    className={styles.ribbonTallBtn}
-                    onClick={() => onOpenSidebarTab('research')}
+                    className={styles.ribbonToolBtn}
+                    onClick={() =>
+                      onFind ? onFind() : onOpenSidebarTab('outline')
+                    }
+                    title="Find or open outline"
                   >
-                    <ExperimentIcon style={{ fontSize: 17 }} />
+                    <SearchIcon style={{ fontSize: 14 }} /> Find
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.ribbonAiPill}
+                    disabled={busy}
+                    onClick={() =>
+                      void handleQuickAi('improve_tone', 'Improved tone')
+                    }
+                    title="Refine academic tone with AI"
+                  >
+                    <AiOutlineIcon style={{ fontSize: 14, color: '#818cf8' }} />
+                    <span>AI Improve</span>
+                  </button>
+                  <button
+                    type="button"
+                    className={styles.ribbonToolBtn}
+                    onClick={() => onOpenSidebarTab('research')}
+                    title="Open Academic Tools & Inspector"
+                  >
+                    <ExperimentIcon style={{ fontSize: 14 }} />
                     <span>Tools</span>
                   </button>
                   <button
                     type="button"
-                    className={styles.ribbonTallBtn}
+                    className={styles.ribbonAiPill}
                     onClick={() =>
                       onOpenDeepInsights
                         ? onOpenDeepInsights()
@@ -820,26 +825,25 @@ export const PageModeRibbon = ({
                     }
                     title="Open Deep Insight Engine in sidebar"
                   >
-                    <AiOutlineIcon style={{ fontSize: 17 }} />
+                    <AiOutlineIcon style={{ fontSize: 14, color: '#818cf8' }} />
                     <span>Deep Insights</span>
                   </button>
                   <button
                     type="button"
-                    className={styles.ribbonTallBtn}
+                    className={styles.ribbonCoachPill}
                     onClick={() =>
                       onOpenWritingCoach
                         ? onOpenWritingCoach()
                         : onOpenSidebarTab('research')
                     }
-                    title="Open live Canvas Writing Coach (shows what is missing from canvas)"
+                    title="Open live Canvas Coach (shows what is missing from canvas)"
                   >
-                    <ExperimentIcon style={{ fontSize: 17 }} />
+                    <ExperimentIcon
+                      style={{ fontSize: 14, color: '#34d399' }}
+                    />
                     <span>Canvas Coach</span>
                   </button>
                 </div>
-                <span className={styles.ribbonGroupLabel}>
-                  Editing & Research
-                </span>
               </div>
             </>
           ) : null}
@@ -1097,15 +1101,17 @@ export const PageModeRibbon = ({
                     activeResearchDoc?.templateType ??
                     ResearchTemplateType.ieee_conference
                   }
-                  onChange={async e => {
+                  onChange={e => {
                     const tpl = e.target.value as ResearchTemplateType;
-                    const docRec = await ensureResearchDoc();
-                    await researchService.updateDocument({
-                      id: docRec.id,
-                      templateType: tpl,
-                    });
-                    onToggleTwoCol(isIeeeLockedTemplate(tpl));
-                    showToast(`Template: ${tpl.replace(/_/g, ' ')}`);
+                    void (async () => {
+                      const docRec = await ensureResearchDoc();
+                      await researchService.updateDocument({
+                        id: docRec.id,
+                        templateType: tpl,
+                      });
+                      onToggleTwoCol(isIeeeLockedTemplate(tpl));
+                      showToast(`Template: ${tpl.replace(/_/g, ' ')}`);
+                    })().catch(() => undefined);
                   }}
                 >
                   <option value={ResearchTemplateType.ieee_conference}>

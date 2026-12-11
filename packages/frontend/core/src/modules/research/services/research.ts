@@ -76,33 +76,8 @@ import type { WorkspaceServerService } from '../../cloud';
 import type { DocsService } from '../../doc';
 import type { WorkbenchService } from '../../workbench';
 import type { WorkspaceService } from '../../workspace';
-import type {
-  AcademicDocumentContent,
-  DevilAdvocateAnalysis,
-  FormatAsIeeePreview,
-  FormattedDocumentCitationsResult,
-  GapAnalysisRecommendationsSummary,
-  LiteratureReviewEntryObjectType,
-  LiteratureReviewSynthesisResult,
-  PaperAnalysisResult,
-  ReaderAiAction,
-  ReaderAiResponse,
-  ReferenceAuditSummary,
-  ResearchAssistantMode,
-  ResearchAssistantResponse,
-  ResearchDashboardSummaryObjectType,
-  ResearchDocumentObjectType,
-  ResearchExplorerFolder,
-  ResearchPaperAnnotationObjectType,
-  ResearchPaperObjectType,
-  ResearchProjectObjectType,
-  ResearchReferenceObjectType,
-  ResearchTaskObjectType,
-  ResearchWorkspaceProfileObjectType,
-  WritingAssistanceAction,
-  WritingAssistanceResponse,
-} from '../types';
 import {
+  type AcademicDocumentContent,
   ARCHITECT_MAX_RAW_CHARS,
   type ArchitectAnalyzeResponse,
   type ArchitectDocument,
@@ -120,6 +95,29 @@ import {
   type DeepInsightMode,
   type DeepInsightWorkspaceOverview,
   DEVIL_ADVOCATE_MAX_WORDS,
+  type DevilAdvocateAnalysis,
+  type FormatAsIeeePreview,
+  type FormattedDocumentCitationsResult,
+  type GapAnalysisRecommendationsSummary,
+  type LiteratureReviewEntryObjectType,
+  type LiteratureReviewSynthesisResult,
+  type PaperAnalysisResult,
+  type ReaderAiAction,
+  type ReaderAiResponse,
+  type ReferenceAuditSummary,
+  type ResearchAssistantMode,
+  type ResearchAssistantResponse,
+  type ResearchDashboardSummaryObjectType,
+  type ResearchDocumentObjectType,
+  type ResearchExplorerFolder,
+  type ResearchPaperAnnotationObjectType,
+  type ResearchPaperObjectType,
+  type ResearchProjectObjectType,
+  type ResearchReferenceObjectType,
+  type ResearchTaskObjectType,
+  type ResearchWorkspaceProfileObjectType,
+  type WritingAssistanceAction,
+  type WritingAssistanceResponse,
 } from '../types';
 import { getDefaultFormattingForTemplate } from '../validation';
 
@@ -997,7 +995,7 @@ export class ResearchService extends Service {
       const [noteBlock] = bsDoc.getBlocksByFlavour('affine:note');
       if (!noteBlock) return;
 
-      for (const child of [...noteBlock.model.children]) {
+      for (const child of noteBlock.model.children.slice()) {
         bsDoc.deleteBlock(child);
       }
 

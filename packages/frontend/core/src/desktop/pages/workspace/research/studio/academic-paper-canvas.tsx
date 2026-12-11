@@ -74,6 +74,8 @@ export interface AcademicPaperCanvasProps {
   onInsertAiAtCursor: (text: string) => void;
   onDismissAiSuggestion: () => void;
   onDismissAiAnswer: () => void;
+  fontFamily?: string;
+  fontSizePx?: string;
   onJumpReady?: (jumpFn: (area: string, sectionId?: string) => void) => void;
 }
 
@@ -101,6 +103,8 @@ export const AcademicPaperCanvas = ({
   onInsertAiAtCursor,
   onDismissAiSuggestion,
   onDismissAiAnswer,
+  fontFamily,
+  fontSizePx,
   onJumpReady,
 }: AcademicPaperCanvasProps) => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -330,9 +334,14 @@ export const AcademicPaperCanvas = ({
           className={studioStyles.paperSheet}
           data-two-col={isTwoColPaper ? 'true' : undefined}
           style={{
-            fontSize: fmt?.fontSizePt
-              ? `${Math.max(13, fmt.fontSizePt + 4)}px`
-              : undefined,
+            fontFamily:
+              fontFamily && fontFamily !== 'inherit' ? fontFamily : undefined,
+            fontSize:
+              fontSizePx && fontSizePx !== 'inherit'
+                ? fontSizePx
+                : fmt?.fontSizePt
+                  ? `${Math.max(13, fmt.fontSizePt + 4)}px`
+                  : undefined,
             lineHeight: fmt?.lineSpacing ?? 1.6,
           }}
           onClick={e => e.stopPropagation()}

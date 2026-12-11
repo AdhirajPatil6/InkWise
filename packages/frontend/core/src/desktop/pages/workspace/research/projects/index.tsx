@@ -76,7 +76,7 @@ export const ResearchProjectsPage = () => {
   }, [researchService]);
 
   useEffect(() => {
-    void loadData();
+    loadData().catch(() => undefined);
   }, [loadData]);
 
   useEffect(() => {
@@ -92,7 +92,9 @@ export const ResearchProjectsPage = () => {
 
   const activeProject = useMemo(() => {
     if (selectedId) {
-      return projects.find(p => p.id === selectedId) ?? filteredProjects[0] ?? null;
+      return (
+        projects.find(p => p.id === selectedId) ?? filteredProjects[0] ?? null
+      );
     }
     return filteredProjects[0] ?? null;
   }, [filteredProjects, projects, selectedId]);
@@ -257,7 +259,9 @@ export const ResearchProjectsPage = () => {
                             }}
                             onClick={() => {
                               setSelectedId(project.id);
-                              workbench.open(`/research/projects/${project.id}`);
+                              workbench.open(
+                                `/research/projects/${project.id}`
+                              );
                             }}
                           >
                             <div className={styles.rowMain}>
@@ -409,16 +413,26 @@ export const ResearchProjectsPage = () => {
                           <button
                             type="button"
                             className={styles.primaryBtn}
-                            onClick={async () => {
-                              const created = await researchService.createDocument({
-                                title: `${activeProject.title} — IEEE Paper`,
-                                templateType:
-                                  ResearchTemplateType.ieee_conference,
-                                citationStyle: CitationStyleType.ieee,
-                                projectId: activeProject.id,
-                              });
-                              workbench.openDoc(created.docId);
-                              workbench.openSidebar();
+                            onClick={() => {
+                              researchService
+                                .createDocument({
+                                  title: `${activeProject.title} — IEEE Paper`,
+                                  templateType:
+                                    ResearchTemplateType.ieee_conference,
+                                  citationStyle: CitationStyleType.ieee,
+                                  projectId: activeProject.id,
+                                })
+                                .then(created => {
+                                  workbench.openDoc(created.docId);
+                                  workbench.openSidebar();
+                                })
+                                .catch(e =>
+                                  setError(
+                                    e instanceof Error
+                                      ? e.message
+                                      : 'Failed to create document'
+                                  )
+                                );
                             }}
                           >
                             Start IEEE Paper

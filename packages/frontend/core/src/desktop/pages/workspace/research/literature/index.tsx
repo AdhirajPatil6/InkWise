@@ -60,7 +60,7 @@ export const LiteratureReviewPage = () => {
   }, [projectId, researchService]);
 
   useEffect(() => {
-    void refreshData();
+    refreshData().catch(() => undefined);
   }, [refreshData]);
 
   const handleAddPaperFromLibrary = async (withAi: boolean) => {

@@ -97,8 +97,8 @@ async function fetchGeminiJsonPayload(
   });
 
   let response!: Response;
-  for (let i = 0; i < INKWISE_GEMINI_MODELS.length; i++) {
-    const endpoint = buildGeminiGenerateEndpoint(INKWISE_GEMINI_MODELS[i]);
+  for (const modelName of INKWISE_GEMINI_MODELS) {
+    const endpoint = buildGeminiGenerateEndpoint(modelName);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         response = await fetchImpl(endpoint, {

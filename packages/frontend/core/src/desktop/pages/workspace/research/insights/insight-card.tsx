@@ -34,74 +34,117 @@ export const InsightCard = ({
     new Set((body.evidenceLocations ?? []).map(e => e.docTitle || e.docId))
   );
 
-  const speculationBadge =
+  const speculationMeta =
     insight.speculationLevel === 'supported'
-      ? { bg: 'rgba(16, 185, 129, 0.14)', color: '#047857', label: 'Supported' }
+      ? {
+          bg: 'rgba(16, 185, 129, 0.14)',
+          color: '#10b981',
+          accent: '#10b981',
+          label: 'Supported',
+        }
       : insight.speculationLevel === 'reasoned_deduction'
         ? {
-            bg: 'rgba(59, 130, 246, 0.14)',
-            color: '#1d4ed8',
+            bg: 'rgba(30, 150, 235, 0.14)',
+            color: '#38bdf8',
+            accent: '#1e96eb',
             label: 'Deduction',
           }
         : insight.speculationLevel === 'hypothesis'
           ? {
-              bg: 'rgba(245, 158, 11, 0.16)',
-              color: '#b45309',
+              bg: 'rgba(245, 158, 11, 0.15)',
+              color: '#f59e0b',
+              accent: '#f59e0b',
               label: 'Hypothesis',
             }
           : {
-              bg: 'rgba(239, 68, 68, 0.14)',
-              color: '#dc2626',
+              bg: 'rgba(239, 68, 68, 0.15)',
+              color: '#f87171',
+              accent: '#ef4444',
               label: 'Speculative',
             };
 
+  const confPct = Math.round(insight.confidenceScore * 100);
+  const novPct = Math.round(insight.noveltyScore * 100);
+
   return (
-    <article className={styles.insightCard}>
+    <article
+      className={styles.insightCard}
+      style={{ borderLeftColor: speculationMeta.accent }}
+    >
       <div className={styles.badgeRow}>
-        <span
-          className={styles.badge}
-          style={{
-            background: 'rgba(124, 58, 237, 0.14)',
-            color: '#6d28d9',
-            textTransform: 'uppercase',
-          }}
-        >
+        <span className={styles.categoryEyebrow}>
           {insight.category.replace(/_/g, ' ')}
         </span>
         <span
           className={styles.badge}
           style={{
-            background: speculationBadge.bg,
-            color: speculationBadge.color,
+            background: speculationMeta.bg,
+            color: speculationMeta.color,
           }}
         >
-          {speculationBadge.label}
-        </span>
-        <span
-          className={styles.badge}
-          style={{ background: 'rgba(15, 23, 42, 0.08)', color: 'inherit' }}
-          title="Heuristic estimate, not an objective probability"
-        >
-          Confidence ~{Math.round(insight.confidenceScore * 100)}%
-        </span>
-        <span
-          className={styles.badge}
-          style={{ background: 'rgba(14, 165, 233, 0.14)', color: '#0369a1' }}
-          title="Heuristic novelty & cross-domain score"
-        >
-          Novelty ~{Math.round(insight.noveltyScore * 100)}%
+          {speculationMeta.label}
         </span>
       </div>
 
-      <h3 style={{ margin: 0, fontSize: 15, lineHeight: 1.35 }}>
+      <h3
+        style={{ margin: 0, fontSize: 13.5, lineHeight: 1.35, fontWeight: 700 }}
+      >
         {insight.title}
       </h3>
-      <p style={{ margin: 0, fontSize: 13, lineHeight: 1.5, opacity: 0.9 }}>
+      <p
+        style={{
+          margin: 0,
+          fontSize: 12,
+          lineHeight: 1.5,
+          color: 'var(--affine-text-secondary-color)',
+        }}
+      >
         {insight.summary}
       </p>
 
+      <div className={styles.meterRow}>
+        <div
+          className={styles.meterItem}
+          title="Heuristic confidence estimate, not an objective probability"
+        >
+          <div className={styles.meterLabelRow}>
+            <span>Confidence</span>
+            <span>~{confPct}%</span>
+          </div>
+          <div className={styles.meterTrack}>
+            <div
+              style={{
+                width: `${confPct}%`,
+                height: '100%',
+                background: speculationMeta.accent,
+                borderRadius: 999,
+              }}
+            />
+          </div>
+        </div>
+        <div
+          className={styles.meterItem}
+          title="Heuristic novelty & cross-domain synthesis score"
+        >
+          <div className={styles.meterLabelRow}>
+            <span>Novelty</span>
+            <span>~{novPct}%</span>
+          </div>
+          <div className={styles.meterTrack}>
+            <div
+              style={{
+                width: `${novPct}%`,
+                height: '100%',
+                background: '#38bdf8',
+                borderRadius: 999,
+              }}
+            />
+          </div>
+        </div>
+      </div>
+
       {body.connectedConcepts?.length > 0 ? (
-        <div className={styles.badgeRow}>
+        <div style={{ display: 'flex', gap: 4, flexWrap: 'wrap' }}>
           {body.connectedConcepts.slice(0, 6).map((c, idx) => (
             <span key={idx} className={styles.chip}>
               {c}
@@ -110,20 +153,25 @@ export const InsightCard = ({
         </div>
       ) : null}
 
-      <div style={{ fontSize: 11.5, opacity: 0.8 }}>
-        <strong>Supporting Notes:</strong>{' '}
+      <div
+        style={{
+          fontSize: 11,
+          color: 'var(--affine-text-secondary-color)',
+        }}
+      >
+        <strong>Sources:</strong>{' '}
         {uniqueDocTitles.join(', ') || 'Workspace units'} ·{' '}
-        <strong>Evidence Anchors:</strong> {body.evidenceLocations?.length ?? 0}
+        <strong>Anchors:</strong> {body.evidenceLocations?.length ?? 0}
         {body.counterEvidence?.length
           ? ` · Counter-evidence: ${body.counterEvidence.length}`
           : ''}
       </div>
 
       {showReasoning && body.reasoningChain?.length > 0 ? (
-        <div className={styles.subCard}>
-          <strong>Reasoning Chain</strong>
+        <div className={styles.reasoningTimeline}>
+          <strong style={{ fontSize: 11 }}>Reasoning Chain</strong>
           {body.reasoningChain.map((step, i) => (
-            <div key={i} style={{ lineHeight: 1.4 }}>
+            <div key={i}>
               <strong>
                 {i + 1}. [{step.kind.toUpperCase()}]
               </strong>{' '}
@@ -133,11 +181,10 @@ export const InsightCard = ({
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
+      <div className={styles.cardFooter}>
         <button
           type="button"
           className={styles.primaryBtn}
-          style={{ padding: '4px 10px', fontSize: 11 }}
           onClick={() => onExplore(insight)}
         >
           Explore Insight

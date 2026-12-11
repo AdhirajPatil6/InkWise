@@ -51,9 +51,9 @@ export const ResearchReferencesPage = () => {
   const [style, setStyle] = useState<CitationStyleType>(CitationStyleType.ieee);
   const [audit, setAudit] = useState<ReferenceAuditSummary | null>(null);
 
-  const [modal, setModal] = useState<'none' | 'manual' | 'doi' | 'bibtex' | 'ris'>(
-    searchParams.get('new') ? 'manual' : 'none'
-  );
+  const [modal, setModal] = useState<
+    'none' | 'manual' | 'doi' | 'bibtex' | 'ris'
+  >(searchParams.get('new') ? 'manual' : 'none');
 
   const [manual, setManual] = useState({
     title: '',
@@ -90,14 +90,12 @@ export const ResearchReferencesPage = () => {
       );
       setAudit(auditData);
     } catch (e) {
-      setError(
-        e instanceof Error ? e.message : 'Failed to load references'
-      );
+      setError(e instanceof Error ? e.message : 'Failed to load references');
     }
   }, [projectId, query, researchService]);
 
   useEffect(() => {
-    void loadRefs();
+    loadRefs().catch(() => undefined);
   }, [loadRefs]);
 
   const handleManualCreate = async (e: React.FormEvent) => {
@@ -173,10 +171,7 @@ export const ResearchReferencesPage = () => {
               importText,
               projectId || undefined
             )
-          : await researchService.importRis(
-              importText,
-              projectId || undefined
-            );
+          : await researchService.importRis(importText, projectId || undefined);
       setImportText('');
       setModal('none');
       setMsg(`Imported ${imported.length} reference(s).`);
@@ -301,7 +296,11 @@ export const ResearchReferencesPage = () => {
                   ) : (
                     <div className={styles.listStack}>
                       {references.map((refItem, idx) => (
-                        <div key={refItem.id} className={styles.panelCard} style={{ padding: 12 }}>
+                        <div
+                          key={refItem.id}
+                          className={styles.panelCard}
+                          style={{ padding: 12 }}
+                        >
                           <div className={styles.panelHeader}>
                             <span className={styles.badgePrimary}>
                               @{refItem.citeKey}
@@ -312,9 +311,9 @@ export const ResearchReferencesPage = () => {
                                 className={styles.secondaryBtn}
                                 style={{ padding: '3px 8px', fontSize: 11 }}
                                 onClick={() => {
-                                  void navigator.clipboard?.writeText(
-                                    `[@${refItem.citeKey}]`
-                                  );
+                                  navigator.clipboard
+                                    ?.writeText(`[@${refItem.citeKey}]`)
+                                    .catch(() => undefined);
                                   setMsg(`Copied [@${refItem.citeKey}]`);
                                 }}
                               >
@@ -325,9 +324,11 @@ export const ResearchReferencesPage = () => {
                                 className={styles.secondaryBtn}
                                 style={{ padding: '3px 8px', fontSize: 11 }}
                                 onClick={() => {
-                                  void navigator.clipboard?.writeText(
-                                    formatCitationClient(refItem, style, idx)
-                                  );
+                                  navigator.clipboard
+                                    ?.writeText(
+                                      formatCitationClient(refItem, style, idx)
+                                    )
+                                    .catch(() => undefined);
                                   setMsg('Copied formatted citation');
                                 }}
                               >
@@ -374,19 +375,22 @@ export const ResearchReferencesPage = () => {
                             : 0}
                         </div>
                         {Array.isArray(audit.duplicateGroups) &&
-                        (audit.duplicateGroups as unknown as any[]).length > 0 ? (
+                        (audit.duplicateGroups as unknown as any[]).length >
+                          0 ? (
                           <div className={styles.listStack}>
                             {(audit.duplicateGroups as unknown as any[]).map(
                               (dup, idx) => (
                                 <div key={idx} className={styles.badgeWarning}>
-                                  {dup.reason} ({dup.titles?.length ?? 2} entries)
+                                  {dup.reason} ({dup.titles?.length ?? 2}{' '}
+                                  entries)
                                 </div>
                               )
                             )}
                           </div>
                         ) : null}
                         {Array.isArray(audit.missingMetadata) &&
-                        (audit.missingMetadata as unknown as any[]).length > 0 ? (
+                        (audit.missingMetadata as unknown as any[]).length >
+                          0 ? (
                           <div className={styles.listStack}>
                             {(audit.missingMetadata as unknown as any[])
                               .slice(0, 6)
@@ -433,7 +437,8 @@ export const ResearchReferencesPage = () => {
                           </span>
                         ) : null}
                         <strong style={{ fontSize: 12 }}>
-                          Renumbered Text ({crossCheckResult.style.toUpperCase()}):
+                          Renumbered Text (
+                          {crossCheckResult.style.toUpperCase()}):
                         </strong>
                         <div
                           style={{
@@ -622,9 +627,13 @@ export const ResearchReferencesPage = () => {
               <input
                 type="file"
                 accept={modal === 'bibtex' ? '.bib,.txt' : '.ris,.txt'}
-                onChange={async e => {
+                onChange={e => {
                   const f = e.target.files?.[0];
-                  if (f) setImportText(await f.text());
+                  if (f) {
+                    f.text()
+                      .then(txt => setImportText(txt))
+                      .catch(() => undefined);
+                  }
                 }}
               />
               <textarea

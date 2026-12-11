@@ -2,11 +2,8 @@ import { LiveData, Service } from '@toeverything/infra';
 
 import type { WorkspaceServerService } from '../../cloud';
 import type { Doc } from '../../doc';
-import type {
-  IdeaExtractorService} from '../../idea-intelligence/services/extractor';
-import {
-  hashString
-} from '../../idea-intelligence/services/extractor';
+import type { IdeaExtractorService } from '../../idea-intelligence/services/extractor';
+import { hashString } from '../../idea-intelligence/services/extractor';
 import type { ResearchService } from '../../research/services/research';
 import type { CacheStorage } from '../../storage';
 import type { WorkspaceService } from '../../workspace';
@@ -230,9 +227,10 @@ export class KnowledgeGapService extends Service {
           );
         }
         if (scope.scopeType === 'paper_collection') {
+          const paperIds = scope.paperIds ?? [];
           const targetPapers =
-            scope.paperIds && scope.paperIds.length > 0
-              ? papers.filter(p => scope.paperIds!.includes(p.id))
+            paperIds.length > 0
+              ? papers.filter(p => paperIds.includes(p.id))
               : papers.slice(0, 20);
           await Promise.all(
             targetPapers.map(async p => {

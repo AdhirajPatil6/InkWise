@@ -157,7 +157,7 @@ export const DeepInsightsPanel = ({
   useEffect(() => {
     const ctrl = new AbortController();
     setLoading(true);
-    void loadOverview(ctrl.signal);
+    loadOverview(ctrl.signal).catch(() => undefined);
     return () => ctrl.abort();
   }, [loadOverview]);
 
@@ -293,39 +293,62 @@ export const DeepInsightsPanel = ({
   return (
     <div className={styles.pageRoot}>
       <header className={styles.headerBar} data-compact={compact}>
-        <div className={styles.headerLeft}>
-          <AiOutlineIcon style={{ fontSize: compact ? 16 : 19 }} />
-          <div>
-            <h1
-              className={styles.titleHeading}
-              style={compact ? { fontSize: 13.5 } : undefined}
+        <div className={styles.headerTopRow}>
+          <div className={styles.headerLeft}>
+            <span className={styles.headerIconWrap}>
+              <AiOutlineIcon style={{ fontSize: compact ? 14 : 16 }} />
+            </span>
+            <div style={{ minWidth: 0 }}>
+              <h1
+                className={styles.titleHeading}
+                style={compact ? { fontSize: 13 } : undefined}
+              >
+                Deep Insight Engine
+              </h1>
+              {!compact ? (
+                <div
+                  style={{
+                    fontSize: 11,
+                    color: 'var(--affine-text-secondary-color)',
+                  }}
+                >
+                  {activeModeMeta.description}
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <div className={styles.headerControlsRow}>
+            <button
+              type="button"
+              className={styles.compactBtn}
+              disabled={isJobRunning}
+              onClick={() => void handleRunAnalysis(true)}
+              title="Re-extract unchanged blocks as well"
             >
-              Deep Insight Engine
-            </h1>
-            {!compact ? (
-              <div style={{ fontSize: 11.5, opacity: 0.78 }}>
-                {activeModeMeta.description}
-              </div>
-            ) : null}
+              Re-index All
+            </button>
+
+            <button
+              type="button"
+              className={styles.primaryBtn}
+              disabled={isJobRunning}
+              onClick={() => void handleRunAnalysis(false)}
+            >
+              {isJobRunning ? 'Reasoning...' : 'Run Deep Analysis'}
+            </button>
           </div>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 6,
-            flexWrap: 'wrap',
-          }}
-        >
+        <div className={styles.headerControlsRow}>
           <select
             className={styles.selectControl}
             aria-label="Scope filter"
             value={canvasFilter}
             onChange={e => setCanvasFilter(e.target.value)}
-            style={compact ? { maxWidth: '100%', fontSize: 11 } : undefined}
+            style={compact ? { fontSize: 11 } : undefined}
           >
-            <option value="">All Accessible Canvases & Notes</option>
+            <option value="">All Accessible Canvases &amp; Notes</option>
             {defaultCanvasId && !hasCurrentCanvasInList ? (
               <option value={defaultCanvasId}>Current Document Only</option>
             ) : null}
@@ -336,36 +359,24 @@ export const DeepInsightsPanel = ({
             ))}
           </select>
 
-          <button
-            type="button"
-            className={styles.compactBtn}
-            onClick={() =>
-              setViewKind(v => (v === 'insights' ? 'graph' : 'insights'))
-            }
-          >
-            {viewKind === 'insights'
-              ? `Graph (${overview?.graph.units.length ?? 0})`
-              : `Insights (${insights.length})`}
-          </button>
-
-          <button
-            type="button"
-            className={styles.compactBtn}
-            disabled={isJobRunning}
-            onClick={() => void handleRunAnalysis(true)}
-            title="Re-extract unchanged blocks as well"
-          >
-            Re-index All
-          </button>
-
-          <button
-            type="button"
-            className={styles.primaryBtn}
-            disabled={isJobRunning}
-            onClick={() => void handleRunAnalysis(false)}
-          >
-            {isJobRunning ? 'Reasoning...' : 'Run Deep Analysis'}
-          </button>
+          <div className={styles.segmentedGroup} role="tablist">
+            <button
+              type="button"
+              className={styles.segmentedItem}
+              data-active={viewKind === 'insights'}
+              onClick={() => setViewKind('insights')}
+            >
+              Insights ({insights.length})
+            </button>
+            <button
+              type="button"
+              className={styles.segmentedItem}
+              data-active={viewKind === 'graph'}
+              onClick={() => setViewKind('graph')}
+            >
+              Graph ({overview?.graph.units.length ?? 0})
+            </button>
+          </div>
         </div>
       </header>
 
@@ -486,10 +497,14 @@ export const DeepInsightsPanel = ({
           onClose={() => setSelectedInsight(null)}
           onOpenEvidence={handleOpenEvidence}
           onChallenge={action => {
-            if (selectedInsight) void handleChallenge(selectedInsight, action);
+            if (selectedInsight) {
+              handleChallenge(selectedInsight, action).catch(() => undefined);
+            }
           }}
           onSaveToCanvas={() => {
-            if (selectedInsight) void handleSaveToCanvas(selectedInsight);
+            if (selectedInsight) {
+              handleSaveToCanvas(selectedInsight).catch(() => undefined);
+            }
           }}
           onInsertToDoc={
             onInsertToActiveDoc && selectedInsight

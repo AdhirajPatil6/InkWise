@@ -264,7 +264,7 @@ export const LifePagesStudioPage = () => {
   }, [lifepages]);
 
   useEffect(() => {
-    void refreshHubData();
+    refreshHubData().catch(() => undefined);
   }, [refreshHubData]);
 
   // Load route journal if specified
@@ -276,7 +276,7 @@ export const LifePagesStudioPage = () => {
     let cancelled = false;
     setBusyLabel('Loading journal...');
     setError(null);
-    void lifepages
+    lifepages
       .getJournal(effectiveRouteId)
       .then(res => {
         if (cancelled) return;
@@ -310,14 +310,17 @@ export const LifePagesStudioPage = () => {
   useEffect(() => {
     if (journal?.status !== 'processing') return;
     const timer = window.setTimeout(() => {
-      void lifepages.getJournal(journal.id).then(res => {
-        hydrateFromJournal(res.journal);
-        setConnections(res.connections ?? []);
-        if (res.journal.status === 'ready') {
-          setActiveTab('organized');
-          void refreshHubData();
-        }
-      });
+      lifepages
+        .getJournal(journal.id)
+        .then(res => {
+          hydrateFromJournal(res.journal);
+          setConnections(res.connections ?? []);
+          if (res.journal.status === 'ready') {
+            setActiveTab('organized');
+            refreshHubData().catch(() => undefined);
+          }
+        })
+        .catch(() => undefined);
     }, 2500);
     return () => window.clearTimeout(timer);
   }, [
@@ -599,7 +602,7 @@ export const LifePagesStudioPage = () => {
       setAttachedDocs([]);
       setActiveTab('organized');
       setNotice('Memories organized into a structured journal.');
-      void refreshHubData();
+      refreshHubData().catch(() => undefined);
       if (!effectiveRouteId || effectiveRouteId !== organized.id) {
         workbench.open(`/lifepages/${organized.id}`);
       }
@@ -681,7 +684,7 @@ export const LifePagesStudioPage = () => {
       });
       hydrateFromJournal(updated);
       setNotice('Saved.');
-      void refreshHubData();
+      refreshHubData().catch(() => undefined);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save changes.');
     } finally {
@@ -782,7 +785,7 @@ export const LifePagesStudioPage = () => {
     setError(null);
     try {
       await lifepages.deleteJournal(journal.id);
-      void refreshHubData();
+      refreshHubData().catch(() => undefined);
       workbench.open('/lifepages/new');
     } catch (err) {
       setError(
@@ -1029,7 +1032,9 @@ export const LifePagesStudioPage = () => {
           onBlur={() => {
             const val = captionDrafts[media.id] ?? '';
             if (val !== (media.caption ?? '')) {
-              void handleMediaPlacement(media.id, { caption: val || null });
+              handleMediaPlacement(media.id, { caption: val || null }).catch(
+                () => undefined
+              );
             }
           }}
         />
@@ -1047,15 +1052,15 @@ export const LifePagesStudioPage = () => {
             onChange={e => {
               const v = e.target.value;
               if (v === '__unassigned__') {
-                void handleMediaPlacement(media.id, {
+                handleMediaPlacement(media.id, {
                   sectionId: null,
                   placementStatus: 'unassigned',
-                });
+                }).catch(() => undefined);
               } else {
-                void handleMediaPlacement(media.id, {
+                handleMediaPlacement(media.id, {
                   sectionId: v,
                   placementStatus: 'manual',
-                });
+                }).catch(() => undefined);
               }
             }}
           >
@@ -2191,7 +2196,9 @@ export const LifePagesStudioPage = () => {
                         value={memoryQuery}
                         onChange={e => setMemoryQuery(e.target.value)}
                         onKeyDown={e => {
-                          if (e.key === 'Enter') void handleMemorySearch();
+                          if (e.key === 'Enter') {
+                            handleMemorySearch().catch(() => undefined);
+                          }
                         }}
                       />
                     </div>

@@ -427,10 +427,10 @@ export class WritingDnaLearningService {
 
     const totalSamples = profiles.reduce((sum, p) => sum + p.sampleCount, 0);
     const totalWords = profiles.reduce((sum, p) => sum + p.wordCount, 0);
+    const minSamples = pref?.minSamplesThreshold ?? 0;
+    const minWords = pref?.minWordsThreshold ?? 0;
     const activeReadyProfiles = profiles.filter(
-      p =>
-        p.sampleCount >= pref!.minSamplesThreshold &&
-        p.wordCount >= pref!.minWordsThreshold
+      p => p.sampleCount >= minSamples && p.wordCount >= minWords
     );
 
     return {
@@ -438,7 +438,7 @@ export class WritingDnaLearningService {
         ...pref,
         featureConfig: {
           ...DEFAULT_FEATURE_CONFIG,
-          ...((pref.featureConfig as Record<string, boolean>) ?? {}),
+          ...(pref.featureConfig as Record<string, boolean>),
         },
         excludedDocIds: Array.isArray(pref.excludedDocIds)
           ? (pref.excludedDocIds as string[])
@@ -473,7 +473,7 @@ export class WritingDnaLearningService {
     const existing = await this.models.writingDna.getPreference(userId);
     const mergedFeatures = {
       ...DEFAULT_FEATURE_CONFIG,
-      ...((existing?.featureConfig as Record<string, boolean> | null) ?? {}),
+      ...(existing?.featureConfig as Record<string, boolean> | null),
       ...parsed.data.featureConfig,
     };
 

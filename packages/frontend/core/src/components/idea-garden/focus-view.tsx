@@ -249,7 +249,7 @@ export const FocusView = ({
                   className={styles.primaryActionBtn}
                   onClick={e => {
                     e.stopPropagation();
-                    void handleOpenOrJump(hubNode);
+                    handleOpenOrJump(hubNode).catch(() => undefined);
                   }}
                 >
                   Open
@@ -366,7 +366,7 @@ export const FocusView = ({
                               className={styles.subtleActionBtn}
                               onClick={e => {
                                 e.stopPropagation();
-                                void handleOpenOrJump(node);
+                                handleOpenOrJump(node).catch(() => undefined);
                               }}
                             >
                               Open
@@ -449,7 +449,7 @@ export const FocusView = ({
                         className={styles.subtleActionBtn}
                         onClick={e => {
                           e.stopPropagation();
-                          void handleOpenOrJump(node);
+                          handleOpenOrJump(node).catch(() => undefined);
                         }}
                       >
                         Open

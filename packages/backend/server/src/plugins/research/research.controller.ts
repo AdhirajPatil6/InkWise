@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 // @ts-expect-error multer has no @types/multer installed in workspace
+// eslint-disable-next-line import-x/no-extraneous-dependencies
 import multer from 'multer';
 
 import { BadRequest } from '../../base';
@@ -215,7 +216,7 @@ export class ResearchController {
     if (blob.metadata?.contentLength) {
       res.setHeader('Content-Length', blob.metadata.contentLength);
     }
-    blob.body!.pipe(res);
+    blob.body?.pipe(res);
   }
 
   @Post('/:workspaceId/papers/:paperId/reader-ai')
@@ -250,9 +251,9 @@ export class ResearchController {
     @Res() res: Response
   ) {
     const allowedFormats: ExportFormat[] = ['docx', 'tex', 'bib', 'md', 'typ'];
-    const targetFormat = (allowedFormats.includes(format as ExportFormat)
-      ? format
-      : 'docx') as ExportFormat;
+    const targetFormat = (
+      allowedFormats.includes(format as ExportFormat) ? format : 'docx'
+    ) as ExportFormat;
 
     const result = await this.exportService.exportDocument({
       userId: user.id,

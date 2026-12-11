@@ -98,8 +98,9 @@ export const InsightGraphView = ({
         }}
       >
         {visibleEdges.map(edge => {
-          const p1 = positions.get(edge.sourceUnitId)!;
-          const p2 = positions.get(edge.targetUnitId)!;
+          const p1 = positions.get(edge.sourceUnitId);
+          const p2 = positions.get(edge.targetUnitId);
+          if (!p1 || !p2) return null;
           const isContradiction = edge.relationshipType === 'contradicts';
           const isSelected = selectedEdgeId === edge.id;
           const mx = (p1.x + p2.x) / 2;
@@ -144,7 +145,8 @@ export const InsightGraphView = ({
         })}
 
         {visibleUnits.map(unit => {
-          const pos = positions.get(unit.id)!;
+          const pos = positions.get(unit.id);
+          if (!pos) return null;
           const fill = UNIT_COLORS[unit.unitType] ?? '#475569';
           const isSelected = selectedUnitId === unit.id;
           const shortLabel = (

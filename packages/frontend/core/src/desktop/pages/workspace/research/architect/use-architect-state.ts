@@ -205,6 +205,7 @@ export function useArchitectState() {
           return { ...sec, blocks: nextBlocks };
         });
         if (!moved) return prev;
+        const movedBlock = moved;
         const inserted = removed.map(sec => {
           if (sec.section_id !== toSectionId) return sec;
           const nextBlocks = [...sec.blocks];
@@ -212,7 +213,7 @@ export function useArchitectState() {
             typeof toIndex === 'number'
               ? Math.max(0, Math.min(toIndex, nextBlocks.length))
               : nextBlocks.length;
-          nextBlocks.splice(insertAt, 0, moved!);
+          nextBlocks.splice(insertAt, 0, movedBlock);
           return { ...sec, blocks: nextBlocks };
         });
         return { ...prev, sections: inserted };

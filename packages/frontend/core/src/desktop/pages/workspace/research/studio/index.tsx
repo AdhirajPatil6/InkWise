@@ -1,6 +1,6 @@
 import type { AffineEditorContainer } from '@affine/core/blocksuite/block-suite-editor';
 import { WorkspaceDialogService } from '@affine/core/modules/dialogs';
-import { DocsService } from '@affine/core/modules/doc';
+import { type Doc, DocsService } from '@affine/core/modules/doc';
 import {
   type AcademicDocumentContent,
   type AcademicSection,
@@ -32,10 +32,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 
 import { DevilAdvocateDrawer } from '../components/devil-advocate-drawer';
+import { PageModeRibbon } from '../components/page-mode-ribbon';
+import { PageWritingCoachOverlay } from '../components/page-writing-coach-overlay';
 import { useDevilAdvocateController } from '../components/use-devil-advocate';
 import * as styles from '../research.css';
 import { AcademicPaperCanvas } from './academic-paper-canvas';
-import { ContextualToolsSidebar } from './contextual-tools-sidebar';
+import {
+  ContextualToolsSidebar,
+  type StudioRightSidebarTab,
+} from './contextual-tools-sidebar';
 import { buildClientTypstSource, IEEE_TYPST_FONT_URLS } from './ieee-typst';
 import {
   type ReferenceFilterBucket,
@@ -95,8 +100,23 @@ export const AcademicWritingStudioPage = () => {
   const [leftOpen, setLeftOpen] = useState(true);
   const [rightOpen, setRightOpen] = useState(true);
   const [leftWidth, setLeftWidth] = useState(250);
-  const [rightWidth, setRightWidth] = useState(290);
+  const [rightWidth, setRightWidth] = useState(330);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [requestedRightTab, setRequestedRightTab] = useState<{
+    tab: StudioRightSidebarTab;
+    seq: number;
+  } | null>(null);
+  const [ribbonFontFamily, setRibbonFontFamily] = useState('inherit');
+  const [ribbonFontSize, setRibbonFontSize] = useState('inherit');
+  const [ribbonReadOnly, setRibbonReadOnly] = useState(false);
+  const [editorContainer, setEditorContainer] =
+    useState<AffineEditorContainer | null>(null);
+  const [studioDoc, setStudioDoc] = useState<Doc | null>(null);
+
+  const openRightSidebarTab = useCallback((tab: StudioRightSidebarTab) => {
+    setRightOpen(true);
+    setRequestedRightTab(prev => ({ tab, seq: (prev?.seq ?? 0) + 1 }));
+  }, []);
 
   // Workspace view & document state (preserved across tab switches)
   const [activeTab, setActiveTab] = useState<StudioWorkspaceTab>('editor');
@@ -168,6 +188,7 @@ export const AcademicWritingStudioPage = () => {
 
   const handleEditorLoad = useCallback((editor: AffineEditorContainer) => {
     editorContainerRef.current = editor;
+    setEditorContainer(editor);
     const captureCursor = () => {
       const sel = editor.std?.selection;
       const textSel = sel?.find(TextSelection);
@@ -213,33 +234,37 @@ export const AcademicWritingStudioPage = () => {
               textSel.from.index + textSel.from.length
             )
           : fallbackText || raw;
-        void devilAdvocate.runAnalysis({
-          docId: editor.page.id,
-          selectedText: selectedText || fallbackText || '',
-          from: {
-            blockId: textSel.from.blockId,
-            index: textSel.from.index,
-            length: textSel.from.length,
-          },
-          to: textSel.to
-            ? {
-                blockId: textSel.to.blockId,
-                index: textSel.to.index,
-                length: textSel.to.length,
-              }
-            : null,
-          blockIds: [textSel.from.blockId],
-        });
+        devilAdvocate
+          .runAnalysis({
+            docId: editor.page.id,
+            selectedText: selectedText || fallbackText || '',
+            from: {
+              blockId: textSel.from.blockId,
+              index: textSel.from.index,
+              length: textSel.from.length,
+            },
+            to: textSel.to
+              ? {
+                  blockId: textSel.to.blockId,
+                  index: textSel.to.index,
+                  length: textSel.to.length,
+                }
+              : null,
+            blockIds: [textSel.from.blockId],
+          })
+          .catch(() => undefined);
         return;
       }
       if (fallbackText?.trim()) {
-        void devilAdvocate.runAnalysis({
-          docId: activeDoc?.docId ?? '',
-          selectedText: fallbackText.trim(),
-          from: { blockId: '', index: 0, length: 0 },
-          to: null,
-          blockIds: [],
-        });
+        devilAdvocate
+          .runAnalysis({
+            docId: activeDoc?.docId ?? '',
+            selectedText: fallbackText.trim(),
+            from: { blockId: '', index: 0, length: 0 },
+            to: null,
+            blockIds: [],
+          })
+          .catch(() => undefined);
       }
     },
     [activeDoc?.docId, devilAdvocate]
@@ -315,7 +340,19 @@ export const AcademicWritingStudioPage = () => {
   }, [researchService, routeDocId, searchParams, selectDocument]);
 
   useEffect(() => {
-    void loadStudio();
+    if (!activeDoc?.docId) {
+      setStudioDoc(null);
+      return;
+    }
+    const opened = docsService.open(activeDoc.docId);
+    setStudioDoc(opened.doc);
+    return () => {
+      opened.release();
+    };
+  }, [activeDoc?.docId, docsService]);
+
+  useEffect(() => {
+    loadStudio().catch(() => undefined);
   }, [loadStudio]);
 
   const handleContentChange = useCallback((next: AcademicDocumentContent) => {
@@ -380,7 +417,7 @@ export const AcademicWritingStudioPage = () => {
   useEffect(() => {
     if (!dirty || !activeDoc || !content || saving) return;
     const timer = setTimeout(() => {
-      void handleSaveManuscript({ silent: true });
+      handleSaveManuscript({ silent: true }).catch(() => undefined);
     }, 2500);
     return () => clearTimeout(timer);
   }, [activeDoc, content, dirty, handleSaveManuscript, saving]);
@@ -406,7 +443,7 @@ export const AcademicWritingStudioPage = () => {
   useEffect(() => {
     if (!previewOpen) return;
     const timer = setTimeout(() => {
-      void renderTypstPreview();
+      renderTypstPreview().catch(() => undefined);
     }, 350);
     return () => clearTimeout(timer);
   }, [previewOpen, renderTypstPreview]);
@@ -724,7 +761,7 @@ export const AcademicWritingStudioPage = () => {
           blockId: targetModel.id,
           index: pos + textToInsert.length,
         };
-        void syncFromBlockSuiteToState(content);
+        syncFromBlockSuiteToState(content).catch(() => undefined);
       } else {
         insertBlocksAtCursor([
           {
@@ -732,7 +769,7 @@ export const AcademicWritingStudioPage = () => {
             props: { text: new Text(textToInsert) },
           },
         ]);
-        void syncFromBlockSuiteToState(content);
+        syncFromBlockSuiteToState(content).catch(() => undefined);
       }
     },
     [
@@ -762,7 +799,7 @@ export const AcademicWritingStudioPage = () => {
           },
         },
       ]);
-      void syncFromBlockSuiteToState(content);
+      syncFromBlockSuiteToState(content).catch(() => undefined);
       setStatusMessage(
         `Inserted ${level === 1 ? 'Section' : 'Subsection'} at cursor.`
       );
@@ -922,7 +959,7 @@ export const AcademicWritingStudioPage = () => {
           },
         },
       ]);
-      void syncFromBlockSuiteToState(content);
+      syncFromBlockSuiteToState(content).catch(() => undefined);
       setStatusMessage('Inserted Appendix section at cursor.');
       return;
     }
@@ -1027,7 +1064,7 @@ export const AcademicWritingStudioPage = () => {
           aiSuggestion.originalText.length,
           aiSuggestion.suggestedText
         );
-        void syncFromBlockSuiteToState(content);
+        syncFromBlockSuiteToState(content).catch(() => undefined);
         setStatusMessage('Replaced selection in manuscript.');
         setAiSuggestion(null);
         return;
@@ -1129,7 +1166,9 @@ export const AcademicWritingStudioPage = () => {
             onUndo={() => {
               const page = editorContainerRef.current?.page;
               if (page?.canUndo) page.undo();
-              else if (undoCount > 0) void handleUndoFormatting();
+              else if (undoCount > 0) {
+                handleUndoFormatting().catch(() => undefined);
+              }
             }}
             onRedo={() => {
               const page = editorContainerRef.current?.page;
@@ -1140,19 +1179,23 @@ export const AcademicWritingStudioPage = () => {
               if (!content) return;
               handleContentChange({ ...content, title: nextTitle });
             }}
-            onSave={() =>
-              void handleSaveManuscript({ syncToBlockSuite: false })
-            }
+            onSave={() => {
+              handleSaveManuscript({ syncToBlockSuite: false }).catch(
+                () => undefined
+              );
+            }}
             onOpenSettings={() => setShowSettingsModal(true)}
             onShare={() => {
               if (!activeDoc) return;
               const url = window.location.href;
-              void navigator.clipboard?.writeText(url);
+              navigator.clipboard?.writeText(url).catch(() => undefined);
               setStatusMessage(
                 'Copied workspace manuscript link to clipboard.'
               );
             }}
-            onExport={fmt => void handleExport(fmt)}
+            onExport={fmt => {
+              handleExport(fmt).catch(() => undefined);
+            }}
           />
 
           {statusMessage ? (
@@ -1234,13 +1277,15 @@ export const AcademicWritingStudioPage = () => {
                     setTimeout(() => jumpFnRef.current?.(area, secId), 40);
                   }}
                   onSelectDocument={doc => {
-                    void selectDocument(doc);
+                    selectDocument(doc).catch(() => undefined);
                     setActiveTab('editor');
                   }}
                   onOpenPaper={paper =>
                     workbench.open(`/research/reader/${paper.id}`)
                   }
-                  onOpenTemplate={tpl => void handleCreateFromTemplate(tpl)}
+                  onOpenTemplate={tpl => {
+                    handleCreateFromTemplate(tpl).catch(() => undefined);
+                  }}
                   onOpenReferencesBucket={bucket => {
                     setReferenceBucket(bucket);
                     setActiveTab('references');
@@ -1262,44 +1307,57 @@ export const AcademicWritingStudioPage = () => {
                         itemRefs: [],
                       },
                     ];
-                    void researchService.saveExplorerFolders(nextFolders);
+                    researchService
+                      .saveExplorerFolders(nextFolders)
+                      .catch(() => undefined);
                   }}
                   onRenameFolder={(folderId, nextName) => {
                     const nextFolders = explorerFolders.map(f =>
                       f.id === folderId ? { ...f, name: nextName } : f
                     );
-                    void researchService.saveExplorerFolders(nextFolders);
+                    researchService
+                      .saveExplorerFolders(nextFolders)
+                      .catch(() => undefined);
                   }}
                   onDeleteFolder={folderId => {
                     const nextFolders = explorerFolders.filter(
                       f => f.id !== folderId && f.parentId !== folderId
                     );
-                    void researchService.saveExplorerFolders(nextFolders);
+                    researchService
+                      .saveExplorerFolders(nextFolders)
+                      .catch(() => undefined);
                   }}
                   onRenameDocument={(doc, nextTitle) => {
-                    void researchService
+                    researchService
                       .updateDocument({ id: doc.id, title: nextTitle })
                       .then(updated => {
                         if (activeDoc?.id === updated.id && content) {
                           setActiveDoc(updated);
                           setContent({ ...content, title: updated.title });
                         }
-                      });
+                      })
+                      .catch(() => undefined);
                   }}
                   onDuplicateDocument={doc => {
-                    void researchService.duplicateDocument(doc).then(dup => {
-                      void selectDocument(dup);
-                      setStatusMessage(`Duplicated "${doc.title}".`);
-                    });
+                    researchService
+                      .duplicateDocument(doc)
+                      .then(dup => {
+                        selectDocument(dup).catch(() => undefined);
+                        setStatusMessage(`Duplicated "${doc.title}".`);
+                      })
+                      .catch(() => undefined);
                   }}
                   onDeleteDocument={doc => {
-                    void researchService.deleteDocument(doc.id).then(() => {
-                      if (activeDoc?.id === doc.id) {
-                        setActiveDoc(null);
-                        setContent(null);
-                      }
-                      setStatusMessage(`Deleted "${doc.title}".`);
-                    });
+                    researchService
+                      .deleteDocument(doc.id)
+                      .then(() => {
+                        if (activeDoc?.id === doc.id) {
+                          setActiveDoc(null);
+                          setContent(null);
+                        }
+                        setStatusMessage(`Deleted "${doc.title}".`);
+                      })
+                      .catch(() => undefined);
                   }}
                   onMoveDocumentToTarget={(docId, target) => {
                     const cleanedFolders = explorerFolders.map(f => ({
@@ -1321,12 +1379,16 @@ export const AcademicWritingStudioPage = () => {
                             : f
                         )
                       : cleanedFolders;
-                    void researchService.saveExplorerFolders(updatedFolders);
+                    researchService
+                      .saveExplorerFolders(updatedFolders)
+                      .catch(() => undefined);
                     if (target.projectId !== undefined) {
-                      void researchService.updateDocument({
-                        id: docId,
-                        projectId: target.projectId,
-                      });
+                      researchService
+                        .updateDocument({
+                          id: docId,
+                          projectId: target.projectId,
+                        })
+                        .catch(() => undefined);
                     }
                   }}
                   onImportFile={() => importInputRef.current?.click()}
@@ -1342,39 +1404,112 @@ export const AcademicWritingStudioPage = () => {
             {/* 3. CENTER PANEL — PAPER EDITOR OR WORKSPACE TOOL VIEW */}
             <main className={studioStyles.centerArea}>
               {activeTab === 'editor' ? (
-                <AcademicPaperCanvas
-                  activeDoc={activeDoc}
-                  content={content}
-                  previewOpen={previewOpen}
-                  previewSvg={previewSvg}
-                  previewBusy={previewBusy}
-                  undoCount={undoCount}
-                  aiBusy={aiBusy}
-                  aiSuggestion={aiSuggestion}
-                  aiAssistantAnswer={aiAssistantAnswer}
-                  onChangeContent={handleContentChange}
-                  onEditorLoad={handleEditorLoad}
-                  onSelectContext={setContextSelection}
-                  onOpenFormatAutoModal={() => setShowFormatModal(true)}
-                  onUndoFormatting={() => void handleUndoFormatting()}
-                  onCreatePaperClick={() => setShowNewModal(true)}
-                  onOpenCitePicker={() => setShowCiteModal(true)}
-                  onRunAiImproveSelection={(action, text) =>
-                    void handleRunWritingAi(action, text)
-                  }
-                  onChallengeSelection={handleChallengeSelectionFromStudio}
-                  onRunAssistantPrompt={p => void handleRunAssistantPrompt(p)}
-                  onAcceptAiSuggestion={handleAcceptSuggestion}
-                  onInsertAiAtCursor={txt => {
-                    insertTextAtCursor(txt);
-                    setStatusMessage('Inserted AI text at cursor.');
-                  }}
-                  onDismissAiSuggestion={() => setAiSuggestion(null)}
-                  onDismissAiAnswer={() => setAiAssistantAnswer(null)}
-                  onJumpReady={fn => {
-                    jumpFnRef.current = fn;
-                  }}
-                />
+                <>
+                  {activeDoc ? (
+                    <PageModeRibbon
+                      docId={activeDoc.docId}
+                      docTitle={
+                        content?.title ??
+                        activeDoc.title ??
+                        'Untitled Manuscript'
+                      }
+                      editorContainer={editorContainer}
+                      isTwoCol={Boolean(
+                        activeDoc.templateType ===
+                          ResearchTemplateType.ieee_conference ||
+                        activeDoc.templateType ===
+                          ResearchTemplateType.ieee_journal ||
+                        content?.formatting?.columnMode === 'two'
+                      )}
+                      onToggleTwoCol={twoCol => {
+                        if (!activeDoc || !content) return;
+                        const fmt =
+                          content.formatting ??
+                          getDefaultFormattingForTemplate(
+                            activeDoc.templateType
+                          );
+                        handleContentChange({
+                          ...content,
+                          formatting: {
+                            ...fmt,
+                            columnMode: twoCol ? 'two' : 'single',
+                          },
+                        });
+                      }}
+                      isReadOnly={ribbonReadOnly}
+                      canEdit
+                      onToggleReadOnly={setRibbonReadOnly}
+                      onOpenSidebarTab={tabId => {
+                        if (tabId === 'outline') {
+                          setLeftOpen(true);
+                          return;
+                        }
+                        openRightSidebarTab('tools');
+                      }}
+                      onOpenDeepInsights={() => openRightSidebarTab('insights')}
+                      onOpenWritingCoach={() => openRightSidebarTab('coach')}
+                      onShare={() => {
+                        const url = window.location.href;
+                        navigator.clipboard
+                          ?.writeText(url)
+                          .catch(() => undefined);
+                        setStatusMessage(
+                          'Copied workspace manuscript link to clipboard.'
+                        );
+                      }}
+                      fontFamily={ribbonFontFamily}
+                      onFontFamilyChange={setRibbonFontFamily}
+                      fontSizePx={ribbonFontSize}
+                      onFontSizeChange={setRibbonFontSize}
+                    />
+                  ) : null}
+                  <AcademicPaperCanvas
+                    activeDoc={activeDoc}
+                    content={content}
+                    previewOpen={previewOpen}
+                    previewSvg={previewSvg}
+                    previewBusy={previewBusy}
+                    undoCount={undoCount}
+                    aiBusy={aiBusy}
+                    aiSuggestion={aiSuggestion}
+                    aiAssistantAnswer={aiAssistantAnswer}
+                    fontFamily={ribbonFontFamily}
+                    fontSizePx={ribbonFontSize}
+                    onChangeContent={handleContentChange}
+                    onEditorLoad={handleEditorLoad}
+                    onSelectContext={setContextSelection}
+                    onOpenFormatAutoModal={() => setShowFormatModal(true)}
+                    onUndoFormatting={() => {
+                      handleUndoFormatting().catch(() => undefined);
+                    }}
+                    onCreatePaperClick={() => setShowNewModal(true)}
+                    onOpenCitePicker={() => setShowCiteModal(true)}
+                    onRunAiImproveSelection={(action, text) => {
+                      handleRunWritingAi(action, text).catch(() => undefined);
+                    }}
+                    onChallengeSelection={handleChallengeSelectionFromStudio}
+                    onRunAssistantPrompt={p => {
+                      handleRunAssistantPrompt(p).catch(() => undefined);
+                    }}
+                    onAcceptAiSuggestion={handleAcceptSuggestion}
+                    onInsertAiAtCursor={txt => {
+                      insertTextAtCursor(txt);
+                      setStatusMessage('Inserted AI text at cursor.');
+                    }}
+                    onDismissAiSuggestion={() => setAiSuggestion(null)}
+                    onDismissAiAnswer={() => setAiAssistantAnswer(null)}
+                    onJumpReady={fn => {
+                      jumpFnRef.current = fn;
+                    }}
+                  />
+                  {studioDoc ? (
+                    <PageWritingCoachOverlay
+                      doc={studioDoc}
+                      editorContainer={editorContainer}
+                      onOpenSidebarCoach={() => openRightSidebarTab('coach')}
+                    />
+                  ) : null}
+                </>
               ) : (
                 <StudioWorkspaceViews
                   activeTab={activeTab}
@@ -1386,9 +1521,9 @@ export const AcademicWritingStudioPage = () => {
                     insertTextAtCursor(marker);
                     setStatusMessage(`Inserted [@${citeKey}] at cursor.`);
                   }}
-                  onCreateFromTemplate={tpl =>
-                    void handleCreateFromTemplate(tpl)
-                  }
+                  onCreateFromTemplate={tpl => {
+                    handleCreateFromTemplate(tpl).catch(() => undefined);
+                  }}
                   onAppendTextToActiveDoc={(heading, body) => {
                     if (!content) return;
                     insertBlocksAtCursor([
@@ -1401,7 +1536,7 @@ export const AcademicWritingStudioPage = () => {
                         props: { text: new Text(body) },
                       },
                     ]);
-                    void syncFromBlockSuiteToState(content);
+                    syncFromBlockSuiteToState(content).catch(() => undefined);
                     setStatusMessage(`Inserted "${heading}" at cursor.`);
                   }}
                 />
@@ -1418,6 +1553,9 @@ export const AcademicWritingStudioPage = () => {
                 <ContextualToolsSidebar
                   width={rightWidth}
                   activeDoc={activeDoc}
+                  studioDoc={studioDoc}
+                  editorContainer={editorContainer}
+                  requestedRightTab={requestedRightTab}
                   content={content}
                   contextSelection={contextSelection}
                   references={references}
@@ -1430,7 +1568,7 @@ export const AcademicWritingStudioPage = () => {
                     if (!activeDoc || !content) return;
                     const nextFmt =
                       getDefaultFormattingForTemplate(nextTemplate);
-                    void researchService
+                    researchService
                       .updateDocument({
                         id: activeDoc.id,
                         templateType: nextTemplate,
@@ -1450,16 +1588,18 @@ export const AcademicWritingStudioPage = () => {
                             ? 'Switched to Official IEEE Template (specs enforced).'
                             : `Switched template to ${nextTemplate.replace(/_/g, ' ')}.`
                         );
-                      });
+                      })
+                      .catch(() => undefined);
                   }}
                   onChangeCitationStyle={nextStyle => {
                     if (!activeDoc) return;
-                    void researchService
+                    researchService
                       .updateDocument({
                         id: activeDoc.id,
                         citationStyle: nextStyle,
                       })
-                      .then(setActiveDoc);
+                      .then(setActiveDoc)
+                      .catch(() => undefined);
                   }}
                   onJumpToTarget={(area, secId) => {
                     setActiveTab('editor');
@@ -1473,7 +1613,7 @@ export const AcademicWritingStudioPage = () => {
                     const combined = content.sections
                       .map(s => `[[SEC:${s.id}]]\n${s.body}`)
                       .join('\n\n[[SEC_END]]\n\n');
-                    void researchService
+                    researchService
                       .formatDocumentCitations(
                         combined,
                         activeDoc.citationStyle,
@@ -1503,21 +1643,46 @@ export const AcademicWritingStudioPage = () => {
                         setStatusMessage(
                           `Renumbered ${res.citedOrder.length} citation(s) in ${res.style.toUpperCase()} format.`
                         );
-                      });
+                      })
+                      .catch(() => undefined);
                   }}
-                  onRunWritingAi={(action, txt) =>
-                    void handleRunWritingAi(action, txt)
-                  }
-                  onRunAssistantPrompt={p => void handleRunAssistantPrompt(p)}
+                  onRunWritingAi={(action, txt) => {
+                    handleRunWritingAi(action, txt).catch(() => undefined);
+                  }}
+                  onRunAssistantPrompt={p => {
+                    handleRunAssistantPrompt(p).catch(() => undefined);
+                  }}
                   onAcceptAiSuggestion={handleAcceptSuggestion}
                   onDismissAiSuggestion={() => setAiSuggestion(null)}
-                  onOpenDeepInsights={() => setActiveTab('insights')}
+                  onInsertAtCursor={(heading, body) => {
+                    if (!content) return;
+                    insertBlocksAtCursor([
+                      {
+                        flavour: 'affine:paragraph',
+                        props: { type: 'h2', text: new Text(heading) },
+                      },
+                      ...(body
+                        ? [
+                            {
+                              flavour: 'affine:paragraph',
+                              props: { text: new Text(body) },
+                            },
+                          ]
+                        : []),
+                    ]);
+                    syncFromBlockSuiteToState(content).catch(() => undefined);
+                    setStatusMessage(`Inserted "${heading}" at cursor.`);
+                  }}
+                  onStatusMessage={msg => setStatusMessage(msg)}
+                  onOpenDeepInsights={() => openRightSidebarTab('insights')}
                   onOpenWritingDnaSettings={() =>
                     workspaceDialogService.open('setting', {
                       activeTab: 'writing-dna',
                     })
                   }
-                  onExport={fmt => void handleExport(fmt)}
+                  onExport={fmt => {
+                    handleExport(fmt).catch(() => undefined);
+                  }}
                 />
               </>
             ) : null}
@@ -1530,37 +1695,42 @@ export const AcademicWritingStudioPage = () => {
           type="file"
           accept=".pdf,.bib,.ris"
           style={{ display: 'none' }}
-          onChange={async e => {
-            const file = e.target.files?.[0];
+          onChange={e => {
+            const input = e.target;
+            const file = input.files?.[0];
             if (!file) return;
-            try {
-              if (file.name.toLowerCase().endsWith('.pdf')) {
-                const paper = await researchService.uploadPaperPdf(file, {
-                  projectId: activeDoc?.projectId ?? undefined,
-                });
-                setStatusMessage(`Imported PDF "${paper.title}" to Library.`);
-              } else if (file.name.toLowerCase().endsWith('.bib')) {
-                const text = await file.text();
-                const refs = await researchService.importBibtex(
-                  text,
-                  activeDoc?.projectId ?? undefined
+            (async () => {
+              try {
+                if (file.name.toLowerCase().endsWith('.pdf')) {
+                  const paper = await researchService.uploadPaperPdf(file, {
+                    projectId: activeDoc?.projectId ?? undefined,
+                  });
+                  setStatusMessage(`Imported PDF "${paper.title}" to Library.`);
+                } else if (file.name.toLowerCase().endsWith('.bib')) {
+                  const text = await file.text();
+                  const refs = await researchService.importBibtex(
+                    text,
+                    activeDoc?.projectId ?? undefined
+                  );
+                  setStatusMessage(
+                    `Imported ${refs.length} BibTeX references.`
+                  );
+                } else if (file.name.toLowerCase().endsWith('.ris')) {
+                  const text = await file.text();
+                  const refs = await researchService.importRis(
+                    text,
+                    activeDoc?.projectId ?? undefined
+                  );
+                  setStatusMessage(`Imported ${refs.length} RIS references.`);
+                }
+              } catch (err) {
+                setError(
+                  err instanceof Error ? err.message : 'File import failed'
                 );
-                setStatusMessage(`Imported ${refs.length} BibTeX references.`);
-              } else if (file.name.toLowerCase().endsWith('.ris')) {
-                const text = await file.text();
-                const refs = await researchService.importRis(
-                  text,
-                  activeDoc?.projectId ?? undefined
-                );
-                setStatusMessage(`Imported ${refs.length} RIS references.`);
+              } finally {
+                input.value = '';
               }
-            } catch (err) {
-              setError(
-                err instanceof Error ? err.message : 'File import failed'
-              );
-            } finally {
-              e.target.value = '';
-            }
+            })().catch(() => undefined);
           }}
         />
 
@@ -1573,7 +1743,9 @@ export const AcademicWritingStudioPage = () => {
             <form
               className={styles.modalCard}
               onClick={e => e.stopPropagation()}
-              onSubmit={e => void handleCreatePaper(e)}
+              onSubmit={e => {
+                handleCreatePaper(e).catch(() => undefined);
+              }}
             >
               <h3 style={{ margin: 0 }}>Create Research Manuscript</h3>
               <label className={styles.formField}>
@@ -1662,12 +1834,21 @@ export const AcademicWritingStudioPage = () => {
                 <select
                   className={styles.inputControl}
                   value={activeDoc.projectId ?? ''}
-                  onChange={async e => {
-                    const updated = await researchService.updateDocument({
-                      id: activeDoc.id,
-                      projectId: e.target.value || null,
-                    });
-                    setActiveDoc(updated);
+                  onChange={e => {
+                    const projectId = e.target.value || null;
+                    researchService
+                      .updateDocument({
+                        id: activeDoc.id,
+                        projectId,
+                      })
+                      .then(setActiveDoc)
+                      .catch(err =>
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : 'Failed to update project'
+                        )
+                      );
                   }}
                 >
                   <option value="">Workspace Root (Standalone)</option>
@@ -1690,7 +1871,7 @@ export const AcademicWritingStudioPage = () => {
                   type="button"
                   className={styles.primaryBtn}
                   onClick={() => {
-                    void handleSaveManuscript();
+                    handleSaveManuscript().catch(() => undefined);
                     setShowSettingsModal(false);
                   }}
                 >
@@ -1730,7 +1911,9 @@ export const AcademicWritingStudioPage = () => {
                 <button
                   type="button"
                   className={styles.primaryBtn}
-                  onClick={() => void handleAnalyzeFormatAsIeee()}
+                  onClick={() => {
+                    handleAnalyzeFormatAsIeee().catch(() => undefined);
+                  }}
                 >
                   Detect Structure & Preview
                 </button>
@@ -1787,7 +1970,9 @@ export const AcademicWritingStudioPage = () => {
                       type="button"
                       className={styles.primaryBtn}
                       disabled={saving}
-                      onClick={() => void handleConfirmApplyIeee()}
+                      onClick={() => {
+                        handleConfirmApplyIeee().catch(() => undefined);
+                      }}
                     >
                       Apply IEEE Template
                     </button>
@@ -1985,66 +2170,70 @@ export const AcademicWritingStudioPage = () => {
                 <button
                   type="button"
                   className={styles.primaryBtn}
-                  onClick={async () => {
-                    try {
-                      if (quickRefModal === 'manual') {
-                        if (!quickRefManual.title.trim()) return;
-                        await researchService.createReference({
-                          title: quickRefManual.title.trim(),
-                          authors: quickRefManual.authors
-                            .split(',')
-                            .map(s => s.trim())
-                            .filter(Boolean),
-                          publicationYear: quickRefManual.year
-                            ? Number(quickRefManual.year)
-                            : undefined,
-                          publication: quickRefManual.publication || undefined,
-                          doi: quickRefManual.doi || undefined,
-                          projectId: activeDoc?.projectId ?? undefined,
-                          citationStyle:
-                            activeDoc?.citationStyle ?? CitationStyleType.ieee,
+                  onClick={() => {
+                    (async () => {
+                      try {
+                        if (quickRefModal === 'manual') {
+                          if (!quickRefManual.title.trim()) return;
+                          await researchService.createReference({
+                            title: quickRefManual.title.trim(),
+                            authors: quickRefManual.authors
+                              .split(',')
+                              .map(s => s.trim())
+                              .filter(Boolean),
+                            publicationYear: quickRefManual.year
+                              ? Number(quickRefManual.year)
+                              : undefined,
+                            publication:
+                              quickRefManual.publication || undefined,
+                            doi: quickRefManual.doi || undefined,
+                            projectId: activeDoc?.projectId ?? undefined,
+                            citationStyle:
+                              activeDoc?.citationStyle ??
+                              CitationStyleType.ieee,
+                          });
+                          setStatusMessage('Reference added.');
+                        } else if (quickRefModal === 'doi') {
+                          await researchService.importReferenceByDoi(
+                            quickRefText.trim(),
+                            activeDoc?.projectId ?? undefined,
+                            activeDoc?.citationStyle ?? CitationStyleType.ieee
+                          );
+                          setStatusMessage('Imported reference from DOI.');
+                        } else if (quickRefModal === 'bibtex') {
+                          const imported = await researchService.importBibtex(
+                            quickRefText,
+                            activeDoc?.projectId ?? undefined
+                          );
+                          setStatusMessage(
+                            `Imported ${imported.length} BibTeX reference(s).`
+                          );
+                        } else if (quickRefModal === 'ris') {
+                          const imported = await researchService.importRis(
+                            quickRefText,
+                            activeDoc?.projectId ?? undefined
+                          );
+                          setStatusMessage(
+                            `Imported ${imported.length} RIS reference(s).`
+                          );
+                        }
+                        setQuickRefText('');
+                        setQuickRefManual({
+                          title: '',
+                          authors: '',
+                          year: '',
+                          publication: '',
+                          doi: '',
                         });
-                        setStatusMessage('Reference added.');
-                      } else if (quickRefModal === 'doi') {
-                        await researchService.importReferenceByDoi(
-                          quickRefText.trim(),
-                          activeDoc?.projectId ?? undefined,
-                          activeDoc?.citationStyle ?? CitationStyleType.ieee
-                        );
-                        setStatusMessage('Imported reference from DOI.');
-                      } else if (quickRefModal === 'bibtex') {
-                        const imported = await researchService.importBibtex(
-                          quickRefText,
-                          activeDoc?.projectId ?? undefined
-                        );
-                        setStatusMessage(
-                          `Imported ${imported.length} BibTeX reference(s).`
-                        );
-                      } else if (quickRefModal === 'ris') {
-                        const imported = await researchService.importRis(
-                          quickRefText,
-                          activeDoc?.projectId ?? undefined
-                        );
-                        setStatusMessage(
-                          `Imported ${imported.length} RIS reference(s).`
+                        setQuickRefModal('none');
+                      } catch (err) {
+                        setError(
+                          err instanceof Error
+                            ? err.message
+                            : 'Reference action failed'
                         );
                       }
-                      setQuickRefText('');
-                      setQuickRefManual({
-                        title: '',
-                        authors: '',
-                        year: '',
-                        publication: '',
-                        doi: '',
-                      });
-                      setQuickRefModal('none');
-                    } catch (err) {
-                      setError(
-                        err instanceof Error
-                          ? err.message
-                          : 'Reference action failed'
-                      );
-                    }
+                    })().catch(() => undefined);
                   }}
                 >
                   Save

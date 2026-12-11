@@ -465,7 +465,10 @@ export class DeepInsightEngineService {
       }
       groundedCandidates.push({
         candidate: { ...c, supporting_unit_ids: validIds },
-        validUnits: validIds.map(id => unitMap.get(id)!),
+        validUnits: validIds.flatMap(id => {
+          const u = unitMap.get(id);
+          return u ? [u] : [];
+        }),
       });
     }
 

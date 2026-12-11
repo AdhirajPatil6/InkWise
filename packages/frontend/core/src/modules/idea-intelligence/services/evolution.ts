@@ -122,8 +122,9 @@ export class IdeaEvolutionService extends Service {
       }
 
       if (bestParent) {
-        if (!nextMap.has(bestParent.id)) nextMap.set(bestParent.id, []);
-        nextMap.get(bestParent.id)!.push(newer.id);
+        const siblings = nextMap.get(bestParent.id) ?? [];
+        siblings.push(newer.id);
+        nextMap.set(bestParent.id, siblings);
         hasParent.add(newer.id);
 
         const verdict = verdictMap.get(`${bestParent.id}->${newer.id}`);

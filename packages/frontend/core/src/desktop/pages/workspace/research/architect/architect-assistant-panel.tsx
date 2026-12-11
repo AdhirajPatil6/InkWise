@@ -501,13 +501,13 @@ export const ArchitectAssistantPanel = ({
                 <div style={{ fontSize: 11, lineHeight: 1.5 }}>
                   <div>
                     <strong>Page:</strong> {tpl.page.size} (
-                    {tpl.page.width_inches}" × {tpl.page.height_inches}"),{' '}
-                    {tpl.page.columns} col(s)
+                    {tpl.page.width_inches}&quot; × {tpl.page.height_inches}
+                    &quot;), {tpl.page.columns} col(s)
                   </div>
                   <div>
-                    <strong>Margins:</strong> T:{tpl.page.margins.top}" B:
-                    {tpl.page.margins.bottom}" L:{tpl.page.margins.left}" R:
-                    {tpl.page.margins.right}"
+                    <strong>Margins:</strong> T:{tpl.page.margins.top}&quot; B:
+                    {tpl.page.margins.bottom}&quot; L:{tpl.page.margins.left}
+                    &quot; R:{tpl.page.margins.right}&quot;
                   </div>
                   <div>
                     <strong>Typography:</strong> {tpl.typography.body_font}{' '}

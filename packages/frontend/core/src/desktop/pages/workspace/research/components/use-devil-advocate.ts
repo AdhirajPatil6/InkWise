@@ -94,7 +94,7 @@ export function useDevilAdvocateController({
   useEffect(() => {
     const sub = devilAdvocateEvents.requestAnalyze.subscribe(nextAnchor => {
       if (isActive && (!nextAnchor.docId || nextAnchor.docId === docId)) {
-        void runAnalysis(nextAnchor);
+        runAnalysis(nextAnchor).catch(() => undefined);
       }
     });
     return () => {
@@ -112,7 +112,7 @@ export function useDevilAdvocateController({
   }, []);
 
   const retry = useCallback(() => {
-    if (anchor) void runAnalysis(anchor);
+    if (anchor) runAnalysis(anchor).catch(() => undefined);
   }, [anchor, runAnalysis]);
 
   const replaceSelection = useCallback(

@@ -1,29 +1,17 @@
-import { lightCssVariables } from '@toeverything/theme';
-import { lightCssVariablesV2 } from '@toeverything/theme/v2';
+import { cssVar, lightCssVariables } from '@toeverything/theme';
+import { cssVarV2, lightCssVariablesV2 } from '@toeverything/theme/v2';
 import { globalStyle, style } from '@vanilla-extract/css';
 
 import { RESEARCH_THEME } from '../research.css';
 
 export const studioShell = style({
-  vars: {
-    ...lightCssVariables,
-    ...lightCssVariablesV2,
-    '--affine-text-primary-color': '#171717',
-    '--affine-text-secondary-color': '#52525B',
-    '--affine-text-disable-color': '#8E8E93',
-    '--affine-background-primary-color': '#FFFFFF',
-    '--affine-v2-text-primary': '#171717',
-    '--affine-v2-text-secondary': '#52525B',
-    '--affine-v2-text-placeholder': '#8E8E93',
-  },
-  colorScheme: 'light',
   display: 'flex',
   flexDirection: 'column',
   width: '100%',
   height: '100%',
   overflow: 'hidden',
-  background: RESEARCH_THEME.bgApp,
-  color: RESEARCH_THEME.textPrimary,
+  background: cssVar('backgroundPrimaryColor'),
+  color: cssVar('textPrimaryColor'),
   fontFamily:
     'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
 });
@@ -31,15 +19,15 @@ export const studioShell = style({
 // ================= Top Toolbar (68px) =================
 
 export const topToolbar = style({
-  height: 68,
-  minHeight: 68,
+  height: 56,
+  minHeight: 56,
   display: 'grid',
-  gridTemplateColumns: 'minmax(240px, 1fr) auto minmax(260px, 1fr)',
+  gridTemplateColumns: 'minmax(220px, 1fr) auto minmax(240px, 1fr)',
   alignItems: 'center',
   gap: 12,
-  padding: '0 16px',
-  background: RESEARCH_THEME.bgSurface,
-  borderBottom: `1px solid ${RESEARCH_THEME.border}`,
+  padding: '0 14px',
+  background: cssVar('backgroundPrimaryColor'),
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   zIndex: 20,
 });
 
@@ -56,8 +44,8 @@ export const toolbarCenter = style({
   gap: 4,
   padding: 4,
   borderRadius: 10,
-  background: RESEARCH_THEME.bgSidebar,
-  border: `1px solid ${RESEARCH_THEME.border}`,
+  background: cssVar('backgroundSecondaryColor'),
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
 });
 
 export const toolbarRight = style({
@@ -72,28 +60,28 @@ export const iconBtn = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: 32,
-  height: 32,
-  borderRadius: 8,
-  border: `1px solid transparent`,
+  width: 30,
+  height: 30,
+  borderRadius: 7,
+  border: '1px solid transparent',
   background: 'transparent',
-  color: '#18181B',
-  fontSize: 17,
+  color: cssVar('textPrimaryColor'),
+  fontSize: 16,
   cursor: 'pointer',
   transition: 'background-color 0.15s ease, color 0.15s ease',
   selectors: {
     '&:hover:not(:disabled)': {
-      background: '#EAEAEF',
-      color: '#111827',
+      background: cssVar('hoverColor'),
+      color: cssVar('textPrimaryColor'),
     },
     '&:disabled': {
       opacity: 0.4,
       cursor: 'not-allowed',
     },
     '&[data-active="true"]': {
-      background: '#171717',
+      background: cssVar('primaryColor'),
       color: '#FFFFFF',
-      borderColor: '#171717',
+      borderColor: cssVar('primaryColor'),
     },
   },
 });
@@ -102,30 +90,30 @@ export const compactBtn = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: 6,
-  height: 33,
-  padding: '0 11px',
-  borderRadius: 8,
-  border: `1px solid #D4D4DC`,
-  background: RESEARCH_THEME.bgSurface,
-  color: '#171717',
-  fontSize: 13,
+  height: 30,
+  padding: '0 10px',
+  borderRadius: 7,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  background: cssVar('backgroundSecondaryColor'),
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12.5,
   fontWeight: 600,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   transition: 'background-color 0.15s ease, border-color 0.15s ease',
   selectors: {
     '&:hover:not(:disabled)': {
-      background: '#F4F4F6',
-      borderColor: '#171717',
+      background: cssVar('hoverColor'),
+      borderColor: cssVar('primaryColor'),
     },
     '&:disabled': {
       opacity: 0.45,
       cursor: 'not-allowed',
     },
     '&[data-active="true"]': {
-      background: '#171717',
+      background: cssVar('primaryColor'),
       color: '#FFFFFF',
-      borderColor: '#171717',
+      borderColor: cssVar('primaryColor'),
     },
   },
 });
@@ -134,20 +122,20 @@ export const primaryActionBtn = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: 6,
-  height: 34,
-  padding: '0 14px',
-  borderRadius: 8,
+  height: 30,
+  padding: '0 12px',
+  borderRadius: 7,
   border: 'none',
-  background: '#171717',
+  background: cssVar('primaryColor'),
   color: '#FFFFFF',
-  fontSize: 13,
+  fontSize: 12.5,
   fontWeight: 600,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
-  transition: 'background-color 0.15s ease',
+  transition: 'opacity 0.15s ease',
   selectors: {
     '&:hover:not(:disabled)': {
-      background: '#27272A',
+      opacity: 0.9,
     },
     '&:disabled': {
       opacity: 0.55,
@@ -160,27 +148,26 @@ export const modeTab = style({
   display: 'inline-flex',
   alignItems: 'center',
   gap: 5,
-  height: 30,
-  padding: '0 12px',
-  borderRadius: 7,
+  height: 28,
+  padding: '0 11px',
+  borderRadius: 6,
   border: 'none',
   background: 'transparent',
-  color: '#52525B',
-  fontSize: 12.5,
+  color: cssVar('textSecondaryColor'),
+  fontSize: 12,
   fontWeight: 600,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   transition: 'all 0.15s ease',
   selectors: {
     '&:hover': {
-      color: '#171717',
-      background: 'rgba(255,255,255,0.85)',
+      color: cssVar('textPrimaryColor'),
+      background: cssVar('hoverColor'),
     },
     '&[data-active="true"]': {
-      background: '#171717',
+      background: cssVar('primaryColor'),
       color: '#FFFFFF',
       fontWeight: 600,
-      boxShadow: '0 1px 3px rgba(23, 23, 23, 0.16)',
     },
   },
 });
@@ -202,7 +189,7 @@ export const docTitleRow = style({
 export const docTitleInput = style({
   border: '1px solid transparent',
   background: 'transparent',
-  color: RESEARCH_THEME.textPrimary,
+  color: cssVar('textPrimaryColor'),
   fontSize: 13.5,
   fontWeight: 600,
   padding: '2px 6px',
@@ -214,11 +201,11 @@ export const docTitleInput = style({
   outline: 'none',
   selectors: {
     '&:hover': {
-      background: RESEARCH_THEME.bgSidebar,
+      background: cssVar('hoverColor'),
     },
     '&:focus': {
-      background: RESEARCH_THEME.bgSurface,
-      borderColor: RESEARCH_THEME.accentPrimary,
+      background: cssVar('backgroundSecondaryColor'),
+      borderColor: cssVar('primaryColor'),
     },
   },
 });
@@ -229,7 +216,7 @@ export const savedPill = style({
   gap: 4,
   fontSize: 11,
   fontWeight: 500,
-  color: RESEARCH_THEME.textSecondary,
+  color: cssVar('textSecondaryColor'),
   whiteSpace: 'nowrap',
 });
 
@@ -242,7 +229,7 @@ export const savedDot = style({
 
 export const breadcrumbText = style({
   fontSize: 11,
-  color: RESEARCH_THEME.textSecondary,
+  color: cssVar('textSecondaryColor'),
   overflow: 'hidden',
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
@@ -256,9 +243,9 @@ export const dropdownMenu = style({
   minWidth: 210,
   padding: 6,
   borderRadius: 10,
-  background: RESEARCH_THEME.bgSurface,
-  border: `1px solid ${RESEARCH_THEME.border}`,
-  boxShadow: '0 10px 30px rgba(23, 23, 23, 0.12)',
+  background: cssVar('backgroundOverlayPanelColor'),
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  boxShadow: cssVar('menuShadow'),
   zIndex: 100,
   display: 'flex',
   flexDirection: 'column',
@@ -274,15 +261,15 @@ export const dropdownItem = style({
   borderRadius: 7,
   border: 'none',
   background: 'transparent',
-  color: RESEARCH_THEME.textPrimary,
+  color: cssVar('textPrimaryColor'),
   fontSize: 12.5,
   fontWeight: 500,
   textAlign: 'left',
   cursor: 'pointer',
   selectors: {
     '&:hover': {
-      background: RESEARCH_THEME.hoverBg,
-      color: RESEARCH_THEME.accentPrimary,
+      background: cssVar('hoverColor'),
+      color: cssVar('primaryColor'),
     },
   },
 });
@@ -294,14 +281,14 @@ export const workspaceBody = style({
   display: 'flex',
   minHeight: 0,
   overflow: 'hidden',
-  background: RESEARCH_THEME.bgApp,
+  background: cssVar('backgroundPrimaryColor'),
 });
 
 export const leftSidebar = style({
   display: 'flex',
   flexDirection: 'column',
-  background: '#FAFAFB',
-  borderRight: '1px solid #DCDCE2',
+  background: cssVar('backgroundSecondaryColor'),
+  borderRight: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   flexShrink: 0,
   overflow: 'hidden',
   userSelect: 'none',
@@ -310,8 +297,8 @@ export const leftSidebar = style({
 export const rightSidebar = style({
   display: 'flex',
   flexDirection: 'column',
-  background: '#FAFAFB',
-  borderLeft: '1px solid #DCDCE2',
+  background: cssVar('backgroundSecondaryColor'),
+  borderLeft: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   flexShrink: 0,
   overflow: 'hidden',
 });
@@ -324,7 +311,7 @@ export const resizeDivider = style({
   transition: 'background-color 0.15s ease',
   selectors: {
     '&:hover': {
-      background: '#171717',
+      background: cssVar('primaryColor'),
     },
   },
 });
@@ -333,17 +320,58 @@ export const sidebarHeader = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '12px 14px',
-  background: '#FFFFFF',
-  borderBottom: '1px solid #E2E2E8',
+  padding: '10px 12px',
+  background: cssVar('backgroundPrimaryColor'),
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
 });
 
 export const sidebarTitle = style({
-  fontSize: 13.5,
-  fontWeight: 800,
-  letterSpacing: '0.02em',
+  fontSize: 12.5,
+  fontWeight: 700,
+  letterSpacing: '0.03em',
   textTransform: 'uppercase',
-  color: '#111827',
+  color: cssVar('textPrimaryColor'),
+});
+
+export const rightSidebarTabRow = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+  gap: 3,
+  padding: '6px 10px',
+  background: cssVar('backgroundPrimaryColor'),
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  flexShrink: 0,
+});
+
+export const rightSidebarTabBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 4,
+  height: 27,
+  padding: '0 6px',
+  borderRadius: 6,
+  border: '1px solid transparent',
+  background: 'transparent',
+  color: cssVar('textSecondaryColor'),
+  fontSize: 11.5,
+  fontWeight: 600,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  transition: 'background-color 0.15s ease, color 0.15s ease',
+  selectors: {
+    '&:hover': {
+      background: cssVar('hoverColor'),
+      color: cssVar('textPrimaryColor'),
+    },
+    '&[data-active="true"]': {
+      background: cssVar('primaryColor'),
+      color: '#FFFFFF',
+      borderColor: cssVar('primaryColor'),
+    },
+  },
 });
 
 export const sidebarScroll = style({
@@ -364,7 +392,7 @@ export const treeSectionHeader = style({
   fontWeight: 700,
   letterSpacing: '0.05em',
   textTransform: 'uppercase',
-  color: '#3F3F46',
+  color: cssVar('textSecondaryColor'),
   marginTop: 6,
 });
 
@@ -376,25 +404,25 @@ export const treeRow = style({
   borderRadius: 8,
   fontSize: 13.5,
   fontWeight: 500,
-  color: '#18181B',
+  color: cssVar('textPrimaryColor'),
   cursor: 'pointer',
   border: '1px solid transparent',
   transition: 'background-color 0.12s ease, color 0.12s ease',
   selectors: {
     '&:hover': {
-      background: '#EAEAEF',
-      color: '#111827',
+      background: cssVar('hoverColor'),
+      color: cssVar('textPrimaryColor'),
     },
     '&[data-active="true"]': {
-      background: '#171717',
+      background: cssVar('primaryColor'),
       color: '#FFFFFF',
       fontWeight: 600,
-      borderColor: '#171717',
+      borderColor: cssVar('primaryColor'),
       boxShadow: '0 2px 6px rgba(23, 23, 23, 0.14)',
     },
     '&[data-drag-over="true"]': {
-      borderColor: '#171717',
-      background: '#EAEAEF',
+      borderColor: cssVar('primaryColor'),
+      background: cssVar('hoverColor'),
     },
   },
 });
@@ -419,7 +447,7 @@ export const centerArea = style({
   display: 'flex',
   flexDirection: 'column',
   overflow: 'hidden',
-  background: RESEARCH_THEME.bgApp,
+  background: cssVar('backgroundPrimaryColor'),
   position: 'relative',
 });
 
@@ -434,7 +462,7 @@ export const paperCanvasScroll = style({
   flex: 1,
   overflowY: 'auto',
   padding: '24px 32px 104px',
-  background: RESEARCH_THEME.bgApp,
+  background: cssVar('backgroundPrimaryColor'),
   position: 'relative',
 });
 
@@ -519,9 +547,12 @@ globalStyle(`${paperSheet} .affine-page-viewport doc-title`, {
   display: 'none',
 });
 
-globalStyle(`${paperSheet} .affine-page-viewport .affine-page-root-block-container`, {
-  paddingTop: '0 !important',
-});
+globalStyle(
+  `${paperSheet} .affine-page-viewport .affine-page-root-block-container`,
+  {
+    paddingTop: '0 !important',
+  }
+);
 
 export const paperTitleTextarea = style({
   width: '100%',
@@ -636,9 +667,9 @@ export const floatingAiPopoverCard = style({
   overflowY: 'auto',
   padding: '12px 14px',
   borderRadius: 12,
-  background: RESEARCH_THEME.bgSurface,
-  border: `1px solid ${RESEARCH_THEME.border}`,
-  boxShadow: '0 12px 32px rgba(23, 23, 23, 0.14)',
+  background: cssVar('backgroundOverlayPanelColor'),
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  boxShadow: cssVar('menuShadow'),
   display: 'flex',
   flexDirection: 'column',
   gap: 8,
@@ -652,9 +683,9 @@ export const floatingBottomAiBar = style({
   gap: 4,
   padding: '5px 8px',
   borderRadius: 999,
-  background: RESEARCH_THEME.bgSurface,
-  border: `1px solid ${RESEARCH_THEME.border}`,
-  boxShadow: '0 8px 26px rgba(23, 23, 23, 0.12)',
+  background: cssVar('backgroundOverlayPanelColor'),
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  boxShadow: cssVar('menuShadow'),
   position: 'relative',
 });
 
@@ -667,22 +698,22 @@ export const selectionToolBtn = style({
   borderRadius: 999,
   border: 'none',
   background: 'transparent',
-  color: RESEARCH_THEME.textPrimary,
+  color: cssVar('textPrimaryColor'),
   fontSize: 12,
   fontWeight: 500,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   selectors: {
     '&:hover:not(:disabled)': {
-      background: RESEARCH_THEME.accentLightBg,
-      color: RESEARCH_THEME.accentPrimary,
+      background: cssVar('hoverColor'),
+      color: cssVar('primaryColor'),
     },
     '&:disabled': {
       opacity: 0.45,
       cursor: 'not-allowed',
     },
     '&[data-active="true"]': {
-      background: RESEARCH_THEME.accentPrimary,
+      background: cssVar('primaryColor'),
       color: '#FFFFFF',
     },
   },
@@ -691,20 +722,20 @@ export const selectionToolBtn = style({
 // ================= Right Contextual Sidebar =================
 
 export const contextBanner = style({
-  margin: '12px 12px 6px',
-  padding: '12px',
-  borderRadius: 10,
-  background: '#FFFFFF',
-  border: '1.5px solid #171717',
-  boxShadow: '0 2px 8px rgba(23, 23, 23, 0.06)',
+  margin: '10px 10px 6px',
+  padding: '11px 12px',
+  borderRadius: 9,
+  background: cssVar('backgroundPrimaryColor'),
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)',
   display: 'flex',
   flexDirection: 'column',
   gap: 6,
 });
 
 export const accordionSection = style({
-  borderBottom: '1px solid #E2E2E8',
-  background: '#FFFFFF',
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  background: cssVar('backgroundPrimaryColor'),
 });
 
 export const accordionTrigger = style({
@@ -712,16 +743,16 @@ export const accordionTrigger = style({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: '12px 14px',
+  padding: '11px 14px',
   border: 'none',
   background: 'transparent',
-  color: '#111827',
-  fontSize: 13,
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12.5,
   fontWeight: 700,
   cursor: 'pointer',
   selectors: {
     '&:hover': {
-      background: '#F4F4F6',
+      background: cssVar('hoverColor'),
     },
   },
 });
@@ -744,9 +775,9 @@ export const contextMenu = style({
   minWidth: 175,
   padding: 5,
   borderRadius: 9,
-  background: RESEARCH_THEME.bgSurface,
-  border: `1px solid ${RESEARCH_THEME.border}`,
-  boxShadow: '0 10px 28px rgba(23, 23, 23, 0.16)',
+  background: cssVar('backgroundOverlayPanelColor'),
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  boxShadow: cssVar('menuShadow'),
   zIndex: 200,
   display: 'flex',
   flexDirection: 'column',

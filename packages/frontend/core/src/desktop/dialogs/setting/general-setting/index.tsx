@@ -7,7 +7,6 @@ import {
   AppearanceIcon,
   ExperimentIcon,
   FolderIcon,
-  InformationIcon,
   KeyboardIcon,
   MeetingIcon,
   NotificationIcon,

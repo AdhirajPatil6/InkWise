@@ -88,7 +88,10 @@ export const CollapsibleInspectorGroup = ({
   onToggle,
   children,
 }: CollapsibleGroupProps) => (
-  <div className={styles.cardBox} style={{ gap: open ? 8 : 0, padding: '8px 10px' }}>
+  <div
+    className={styles.cardBox}
+    style={{ gap: open ? 8 : 0, padding: '8px 10px' }}
+  >
     <button
       type="button"
       onMouseDown={e => e.preventDefault()}
@@ -121,7 +124,11 @@ export const CollapsibleInspectorGroup = ({
         </span>
       ) : null}
     </button>
-    {open ? <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{children}</div> : null}
+    {open ? (
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {children}
+      </div>
+    ) : null}
   </div>
 );
 
@@ -216,7 +223,9 @@ export const DocumentProfilePanel = ({
         </button>
       </div>
 
-      {convReport ? <div className={styles.badgeSuccess}>{convReport}</div> : null}
+      {convReport ? (
+        <div className={styles.badgeSuccess}>{convReport}</div>
+      ) : null}
 
       <button
         type="button"
@@ -240,7 +249,10 @@ export const DocumentProfilePanel = ({
           <div
             style={{
               fontWeight: 700,
-              fontSize: Math.min(16, Math.max(12, profile.titlePage.titleFontSizePt * 0.7)),
+              fontSize: Math.min(
+                16,
+                Math.max(12, profile.titlePage.titleFontSizePt * 0.7)
+              ),
             }}
           >
             {content.title || 'Untitled Manuscript'}
@@ -255,7 +267,9 @@ export const DocumentProfilePanel = ({
                   .join(', ')}
               </div>
               {a.orcid ? (
-                <div style={{ fontSize: 10, opacity: 0.7 }}>ORCID: {a.orcid}</div>
+                <div style={{ fontSize: 10, opacity: 0.7 }}>
+                  ORCID: {a.orcid}
+                </div>
               ) : null}
             </div>
           ))}
@@ -267,9 +281,7 @@ export const DocumentProfilePanel = ({
         <input
           className={styles.inputControl}
           value={content.title ?? ''}
-          onChange={e =>
-            onUpdateContent({ ...content, title: e.target.value })
-          }
+          onChange={e => onUpdateContent({ ...content, title: e.target.value })}
         />
       </label>
 
@@ -303,10 +315,18 @@ export const DocumentProfilePanel = ({
         />
       </label>
 
-      <div className={styles.sectionLabel}>Authors & Affiliations ({authors.length})</div>
+      <div className={styles.sectionLabel}>
+        Authors & Affiliations ({authors.length})
+      </div>
       {authors.map((a, idx) => (
         <div key={idx} className={styles.itemRowCard}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
             <strong style={{ fontSize: 12 }}>
               {a.name} {a.isCorresponding ? '(Corresponding)' : ''}
             </strong>
@@ -466,7 +486,9 @@ export const TypographyAndParagraphPanel = ({
             className={styles.inputControl}
             value={style.fontWeight}
             onChange={e =>
-              onUpdateStyle({ fontWeight: e.target.value as AcademicFontWeight })
+              onUpdateStyle({
+                fontWeight: e.target.value as AcademicFontWeight,
+              })
             }
           >
             <option value="light">Light (300)</option>
@@ -513,7 +535,9 @@ export const TypographyAndParagraphPanel = ({
             className={styles.secondaryBtn}
             style={{ padding: '4px 8px', fontSize: 12 }}
             onMouseDown={e => e.preventDefault()}
-            onClick={() => runInlineFormatting(editorContainer, kind, getSnapshot())}
+            onClick={() =>
+              runInlineFormatting(editorContainer, kind, getSnapshot())
+            }
           >
             {icon} {label}
           </button>
@@ -627,7 +651,14 @@ export const TypographyAndParagraphPanel = ({
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 12,
+          }}
+        >
           <input
             type="checkbox"
             checked={style.keepWithNext}
@@ -635,11 +666,20 @@ export const TypographyAndParagraphPanel = ({
           />
           Keep heading with next paragraph
         </label>
-        <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+        <label
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 6,
+            fontSize: 12,
+          }}
+        >
           <input
             type="checkbox"
             checked={style.widowOrphanControl}
-            onChange={e => onUpdateStyle({ widowOrphanControl: e.target.checked })}
+            onChange={e =>
+              onUpdateStyle({ widowOrphanControl: e.target.checked })
+            }
           />
           Widow & orphan line control
         </label>
@@ -656,7 +696,11 @@ export const PageLayoutAndColumnsPanel = ({
   onUpdateStyle,
 }: Pick<
   AcademicInspectorProps,
-  'style' | 'editorContainer' | 'getSnapshot' | 'onCursorMoved' | 'onUpdateStyle'
+  | 'style'
+  | 'editorContainer'
+  | 'getSnapshot'
+  | 'onCursorMoved'
+  | 'onUpdateStyle'
 >) => (
   <>
     <div className={styles.btnGrid2}>
@@ -667,7 +711,10 @@ export const PageLayoutAndColumnsPanel = ({
           value={style.paperSize}
           onChange={e => {
             const size = e.target.value as 'us-letter' | 'a4' | 'custom';
-            const dims = resolveEffectivePageDimensions(size, style.orientation);
+            const dims = resolveEffectivePageDimensions(
+              size,
+              style.orientation
+            );
             onUpdateStyle({
               paperSize: size,
               pageWidthInches: dims.widthInches,
@@ -733,7 +780,9 @@ export const PageLayoutAndColumnsPanel = ({
           step={0.05}
           value={style.columnGapInches}
           onChange={e =>
-            onUpdateStyle({ columnGapInches: Math.max(0, Number(e.target.value)) })
+            onUpdateStyle({
+              columnGapInches: Math.max(0, Number(e.target.value)),
+            })
           }
         />
       </label>
@@ -750,7 +799,9 @@ export const PageLayoutAndColumnsPanel = ({
           step={0.05}
           value={style.marginTopInches}
           onChange={e =>
-            onUpdateStyle({ marginTopInches: Math.max(0.25, Number(e.target.value)) })
+            onUpdateStyle({
+              marginTopInches: Math.max(0.25, Number(e.target.value)),
+            })
           }
         />
       </label>
@@ -764,7 +815,9 @@ export const PageLayoutAndColumnsPanel = ({
           step={0.05}
           value={style.marginBottomInches}
           onChange={e =>
-            onUpdateStyle({ marginBottomInches: Math.max(0.25, Number(e.target.value)) })
+            onUpdateStyle({
+              marginBottomInches: Math.max(0.25, Number(e.target.value)),
+            })
           }
         />
       </label>
@@ -778,7 +831,9 @@ export const PageLayoutAndColumnsPanel = ({
           step={0.05}
           value={style.marginLeftInches}
           onChange={e =>
-            onUpdateStyle({ marginLeftInches: Math.max(0.25, Number(e.target.value)) })
+            onUpdateStyle({
+              marginLeftInches: Math.max(0.25, Number(e.target.value)),
+            })
           }
         />
       </label>
@@ -792,7 +847,9 @@ export const PageLayoutAndColumnsPanel = ({
           step={0.05}
           value={style.marginRightInches}
           onChange={e =>
-            onUpdateStyle({ marginRightInches: Math.max(0.25, Number(e.target.value)) })
+            onUpdateStyle({
+              marginRightInches: Math.max(0.25, Number(e.target.value)),
+            })
           }
         />
       </label>
@@ -813,8 +870,16 @@ export const PageLayoutAndColumnsPanel = ({
       />
     </label>
 
-    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-      <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}>
+    <div
+      style={{
+        display: 'flex',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+      }}
+    >
+      <label
+        style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12 }}
+      >
         <input
           type="checkbox"
           checked={style.showPageNumbers}
@@ -853,12 +918,17 @@ export const HeadingsAndTocPanel = ({
         Heading Hierarchy ({profile.shortName})
       </div>
       {profile.headings.map(h => (
-        <div key={h.level} className={styles.itemRowCard} style={{ padding: '5px 8px' }}>
+        <div
+          key={h.level}
+          className={styles.itemRowCard}
+          style={{ padding: '5px 8px' }}
+        >
           <div style={{ fontSize: 12, fontWeight: 600 }}>
             H{h.level}: {h.label}
           </div>
           <div className={styles.mutedText}>
-            {h.fontSizePt}pt · {h.alignment} · {h.italic ? 'italic' : h.fontWeight}
+            {h.fontSizePt}pt · {h.alignment} ·{' '}
+            {h.italic ? 'italic' : h.fontWeight}
           </div>
         </div>
       ))}
@@ -1018,7 +1088,8 @@ export const FiguresManagerPanel = ({
           <div key={fig.id} className={styles.itemRowCard}>
             <div style={{ fontSize: 12, fontWeight: 600 }}>{cap.fullText}</div>
             <div className={styles.mutedText}>
-              Position: {fig.position || 'top-column'} · Width: {fig.widthPercent ?? 100}% · {fig.dpi ?? 300} DPI
+              Position: {fig.position || 'top-column'} · Width:{' '}
+              {fig.widthPercent ?? 100}% · {fig.dpi ?? 300} DPI
             </div>
             <div style={{ display: 'flex', gap: 6 }}>
               <button
@@ -1136,7 +1207,8 @@ export const TablesManagerPanel = ({
         className={styles.secondaryBtn}
         onClick={() => {
           const parsed = parseCsvOrTsvToTable(
-            csvRaw.trim() || 'Model,Accuracy,F1\nBaseline,84.2%,0.83\nProposed,92.6%,0.92'
+            csvRaw.trim() ||
+              'Model,Accuracy,F1\nBaseline,84.2%,0.83\nProposed,92.6%,0.92'
           );
           const nextNum = tables.length + 1;
           const tbl: AcademicTableExtended = {
@@ -1166,7 +1238,8 @@ export const TablesManagerPanel = ({
               {cap.label}: {cap.title}
             </div>
             <div className={styles.mutedText}>
-              {tbl.rows.length} rows × {tbl.headers.length} cols ({tbl.borderStyle || profile.captions.tableBorderStyle})
+              {tbl.rows.length} rows × {tbl.headers.length} cols (
+              {tbl.borderStyle || profile.captions.tableBorderStyle})
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4 }}>
               <button
@@ -1274,11 +1347,16 @@ export const EquationsAndAlgorithmsPanel = ({
   onUpdateContent,
 }: Pick<
   AcademicInspectorProps,
-  'content' | 'editorContainer' | 'getSnapshot' | 'onCursorMoved' | 'onUpdateContent'
+  | 'content'
+  | 'editorContainer'
+  | 'getSnapshot'
+  | 'onCursorMoved'
+  | 'onUpdateContent'
 >) => {
   const [latexInput, setLatexInput] = useState('y = \\sigma(W x + b)');
   const [algoTitle, setAlgoTitle] = useState('Training Procedure');
-  const [algoLang, setAlgoLang] = useState<AcademicAlgorithm['language']>('python');
+  const [algoLang, setAlgoLang] =
+    useState<AcademicAlgorithm['language']>('python');
   const equations = (content.equations ?? []) as AcademicEquationExtended[];
   const algorithms = (content.algorithms ?? []) as AcademicAlgorithm[];
 
@@ -1440,7 +1518,11 @@ export const EquationsAndAlgorithmsPanel = ({
             language: algoLang,
             inputs: ['Dataset D'],
             outputs: ['Model parameters theta*'],
-            steps: ['Initialize parameters', 'Iterate until convergence', 'Return theta*'],
+            steps: [
+              'Initialize parameters',
+              'Iterate until convergence',
+              'Return theta*',
+            ],
             showLineNumbers: true,
           };
           insertAcademicBlock(
@@ -1469,10 +1551,15 @@ export const CaptionsAndNotesPanel = ({
   onUpdateContent,
 }: Pick<
   AcademicInspectorProps,
-  'content' | 'editorContainer' | 'getSnapshot' | 'onCursorMoved' | 'onUpdateContent'
+  | 'content'
+  | 'editorContainer'
+  | 'getSnapshot'
+  | 'onCursorMoved'
+  | 'onUpdateContent'
 >) => {
   const [noteText, setNoteText] = useState('');
-  const [noteKind, setNoteKind] = useState<AcademicFootnote['kind']>('footnote');
+  const [noteKind, setNoteKind] =
+    useState<AcademicFootnote['kind']>('footnote');
   const footnotes = (content.footnotes ?? []) as AcademicFootnote[];
 
   return (
@@ -1538,32 +1625,37 @@ export const CaptionsAndNotesPanel = ({
 export const ValidationInspectorPanel = ({
   issues,
   onFocusIssueTarget,
-}: Pick<AcademicInspectorProps, 'issues' | 'onFocusIssueTarget'>) => (
-  <>
-    {issues.length === 0 ? (
-      <div className={styles.badgeSuccess}>
-        No typography, structural, figure, table, equation, or citation issues found.
-      </div>
-    ) : (
-      issues.map(issue => (
-        <button
-          key={issue.id}
-          type="button"
-          className={styles.edgelessListItem}
-          style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}
-          onClick={() => onFocusIssueTarget(issue)}
+}: Pick<AcademicInspectorProps, 'issues' | 'onFocusIssueTarget'>) =>
+  issues.length === 0 ? (
+    <div className={styles.badgeSuccess}>
+      No typography, structural, figure, table, equation, or citation issues
+      found.
+    </div>
+  ) : (
+    issues.map(issue => (
+      <button
+        key={issue.id}
+        type="button"
+        className={styles.edgelessListItem}
+        style={{ flexDirection: 'column', alignItems: 'flex-start', gap: 3 }}
+        onClick={() => onFocusIssueTarget(issue)}
+      >
+        <span
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 5,
+            fontWeight: 600,
+          }}
         >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 5, fontWeight: 600 }}>
-            <WarningIcon style={{ fontSize: 13 }} />
-            <span>
-              [{issue.severity.toUpperCase()}] {issue.category}
-            </span>
+          <WarningIcon style={{ fontSize: 13 }} />
+          <span>
+            [{issue.severity.toUpperCase()}] {issue.category}
           </span>
-          <span className={styles.mutedText} style={{ textAlign: 'left' }}>
-            {issue.message}
-          </span>
-        </button>
-      ))
-    )}
-  </>
-);
+        </span>
+        <span className={styles.mutedText} style={{ textAlign: 'left' }}>
+          {issue.message}
+        </span>
+      </button>
+    ))
+  );

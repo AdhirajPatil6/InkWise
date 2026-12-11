@@ -134,8 +134,9 @@ export class MediaMatchingService {
           ) {
             continue;
           }
+          const item = mediaById.get(p.media_id);
+          if (!item) continue;
           seen.add(p.media_id);
-          const item = mediaById.get(p.media_id)!;
           const conf = Math.max(0, Math.min(1, Number(p.confidence ?? 0)));
           const status = this.classifyConfidenceStatus(conf);
           const validEventIdx =

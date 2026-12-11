@@ -1,14 +1,14 @@
-export { ClusterInsightsPanel } from './ClusterInsightsPanel';
-export { DiscoveryModeDrawer } from './DiscoveryModeDrawer';
-export { EdgelessIdeaGardenLayer } from './EdgelessIdeaGardenLayer';
-export { FocusView } from './FocusView';
+export { ClusterInsightsPanel } from './cluster-insights-panel';
+export { DiscoveryModeDrawer } from './discovery-mode-drawer';
+export { EdgelessIdeaGardenLayer } from './edgeless-idea-garden-layer';
+export { FocusView } from './focus-view';
 export {
   computeAllVisibleCanvasBound,
   GardenMinimapAndControls,
-} from './GardenMinimapAndControls';
-export { IdeaGardenOverlayHost } from './IdeaGardenOverlayHost';
-export { IdeaGardenToolbar } from './IdeaGardenToolbar';
-export { IdeaSelectionContextBar } from './IdeaSelectionContextBar';
-export { KnowledgeGapMapLayer } from './KnowledgeGapMapLayer';
-export { KnowledgeGapPanel } from './KnowledgeGapPanel';
-export { LibraryView } from './LibraryView';
+} from './garden-minimap-and-controls';
+export { IdeaGardenOverlayHost } from './idea-garden-overlay-host';
+export { IdeaGardenToolbar } from './idea-garden-toolbar';
+export { IdeaSelectionContextBar } from './idea-selection-context-bar';
+export { KnowledgeGapMapLayer } from './knowledge-gap-map-layer';
+export { KnowledgeGapPanel } from './knowledge-gap-panel';
+export { LibraryView } from './library-view';

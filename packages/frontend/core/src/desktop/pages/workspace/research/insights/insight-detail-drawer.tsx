@@ -44,12 +44,13 @@ export const InsightDetailDrawer = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          padding: '12px 16px',
-          borderBottom: '1px solid rgba(148, 163, 184, 0.2)',
+          padding: '10px 14px',
+          background: 'var(--affine-background-secondary-color)',
+          borderBottom: '1px solid var(--affine-border-color)',
         }}
       >
-        <strong style={{ fontSize: 13.5 }}>
-          Reasoning & Verification Detail
+        <strong style={{ fontSize: 13, letterSpacing: '-0.01em' }}>
+          Reasoning &amp; Verification Detail
         </strong>
         <button type="button" className={styles.compactBtn} onClick={onClose}>
           <CloseIcon /> Close

@@ -116,7 +116,7 @@ export const IdeaSelectionContextBar = ({
           type="button"
           className={styles.subtleActionBtn}
           onClick={() => {
-            void gapService
+            gapService
               .addSnippetToBin({
                 sourceId: selectedNode.id,
                 sourceKind: 'canvas_node',
@@ -129,7 +129,8 @@ export const IdeaSelectionContextBar = ({
               .then(() => {
                 setSavedToBin(true);
                 setTimeout(() => setSavedToBin(false), 1800);
-              });
+              })
+              .catch(() => undefined);
           }}
           title="Save selected canvas card excerpt to Research Bin for scoped Knowledge Gap Analysis"
         >
@@ -141,9 +142,11 @@ export const IdeaSelectionContextBar = ({
         <button
           type="button"
           className={styles.primaryActionBtn}
-          onClick={() =>
-            workbenchService.workbench.openDoc(selectedNode.linkedDocId!)
-          }
+          onClick={() => {
+            if (selectedNode.linkedDocId) {
+              workbenchService.workbench.openDoc(selectedNode.linkedDocId);
+            }
+          }}
           title="Open original workspace document"
         >
           Open Doc

@@ -118,7 +118,7 @@ export const ResearchTasksPage = () => {
   }, [newProjectId, projectFilter, researchService]);
 
   useEffect(() => {
-    void refreshAll();
+    refreshAll().catch(() => undefined);
   }, [refreshAll]);
 
   const filteredTasks = useMemo(() => {
@@ -422,7 +422,9 @@ export const ResearchTasksPage = () => {
                               <span className={styles.badgePrimary}>
                                 {CATEGORY_LABELS[task.category]}
                               </span>
-                              <span className={priorityBadgeClass(task.priority)}>
+                              <span
+                                className={priorityBadgeClass(task.priority)}
+                              >
                                 {PRIORITY_LABELS[task.priority]}
                               </span>
                               {task.aiSuggested ? (

@@ -337,12 +337,14 @@ export class ActionRuntimeBridge {
       const summaryText =
         status === 'succeeded' ? summarizeActionResult(result) : null;
       if (status === 'succeeded' && summaryText) {
-        void this.writingDna?.recordGeneratedOutput(
-          input.userId,
-          input.docId,
-          `action:${input.actionId}`,
-          summaryText
-        );
+        this.writingDna
+          ?.recordGeneratedOutput(
+            input.userId,
+            input.docId,
+            `action:${input.actionId}`,
+            summaryText
+          )
+          .catch(() => undefined);
       }
 
       await this.models.copilotActionRun.complete(run.id, {

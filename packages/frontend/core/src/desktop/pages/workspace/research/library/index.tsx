@@ -135,7 +135,7 @@ export const ResearchLibraryPage = () => {
   ]);
 
   useEffect(() => {
-    void refreshLibrary();
+    refreshLibrary().catch(() => undefined);
   }, [refreshLibrary]);
 
   const collections = useMemo(() => {
@@ -347,279 +347,283 @@ export const ResearchLibraryPage = () => {
             </div>
           ) : (
             <div className={styles.scrollBody}>
-            <div className={styles.contentMax}>
-              {error ? <div className={styles.emptyBox}>{error}</div> : null}
+              <div className={styles.contentMax}>
+                {error ? <div className={styles.emptyBox}>{error}</div> : null}
 
-              <div className={styles.filterToolbar}>
-                <SearchIcon />
-                <input
-                  className={styles.inputControl}
-                  style={{ minWidth: 220, flex: 1 }}
-                  placeholder="Search title, abstract, keywords, DOI..."
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                />
-                <input
-                  className={styles.inputControl}
-                  style={{ width: 140 }}
-                  placeholder="Author"
-                  value={authorFilter}
-                  onChange={e => setAuthorFilter(e.target.value)}
-                />
-                <input
-                  className={styles.inputControl}
-                  style={{ width: 90 }}
-                  type="number"
-                  placeholder="Year"
-                  value={yearFilter}
-                  onChange={e => setYearFilter(e.target.value)}
-                />
-                <input
-                  className={styles.inputControl}
-                  style={{ width: 150 }}
-                  placeholder="Journal / Conf"
-                  value={venueFilter}
-                  onChange={e => setVenueFilter(e.target.value)}
-                />
-                <input
-                  className={styles.inputControl}
-                  style={{ width: 130 }}
-                  placeholder="Topic / Tag"
-                  value={topicFilter}
-                  onChange={e => setTopicFilter(e.target.value)}
-                />
-                <select
-                  className={styles.inputControl}
-                  value={collectionFilter}
-                  onChange={e => setCollectionFilter(e.target.value)}
-                  aria-label="Filter collection"
-                >
-                  <option value="">All Collections</option>
-                  {collections.map(c => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className={styles.inputControl}
-                  value={projectIdFilter}
-                  onChange={e => setProjectIdFilter(e.target.value)}
-                  aria-label="Filter project"
-                >
-                  <option value="">All Projects</option>
-                  {projects.map(p => (
-                    <option key={p.id} value={p.id}>
-                      {p.title}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className={styles.inputControl}
-                  value={statusFilter}
-                  onChange={e => setStatusFilter(e.target.value)}
-                  aria-label="Filter reading status"
-                >
-                  <option value="all">All Statuses</option>
-                  <option value="unread">Unread</option>
-                  <option value="reading">Currently Reading</option>
-                  <option value="completed">Completed</option>
-                  <option value="important">Important</option>
-                </select>
-                <button
-                  type="button"
-                  className={
-                    favoritesOnly ? styles.primaryBtn : styles.secondaryBtn
-                  }
-                  onClick={() => setFavoritesOnly(v => !v)}
-                >
-                  <StarIcon /> Favorites
-                </button>
-              </div>
-
-              <div className={styles.twoColumnGrid}>
-                <div className={styles.panelCard}>
-                  <div className={styles.panelHeader}>
-                    <h2 className={styles.panelTitle}>
-                      Papers ({papers.length})
-                      {loading ? ' · Loading...' : ''}
-                    </h2>
-                  </div>
-
-                  {papers.length === 0 ? (
-                    <div className={styles.emptyBox}>
-                      No research papers match your filters. Upload a PDF,
-                      import via DOI/URL, or add a record manually.
-                    </div>
-                  ) : (
-                    <div className={styles.listStack}>
-                      {papers.map(paper => {
-                        const authors = Array.isArray(paper.authors)
-                          ? paper.authors
-                          : [];
-                        const tags = Array.isArray(paper.tags)
-                          ? paper.tags
-                          : [];
-                        const isSelected = selectedPaper?.id === paper.id;
-                        return (
-                          <div
-                            key={paper.id}
-                            className={styles.listRow}
-                            style={{
-                              cursor: 'pointer',
-                              borderColor: isSelected
-                                ? 'var(--affine-primary-color)'
-                                : undefined,
-                            }}
-                            onClick={() => setSelectedPaper(paper)}
-                          >
-                            <div className={styles.rowMain}>
-                              <span className={styles.rowTitle}>
-                                {paper.title}
-                              </span>
-                              <span className={styles.rowMeta}>
-                                {authors.join(', ') || 'Unknown authors'}
-                                {paper.publicationYear
-                                  ? ` · ${paper.publicationYear}`
-                                  : ''}
-                                {paper.publication
-                                  ? ` · ${paper.publication}`
-                                  : ''}
-                              </span>
-                              <div className={styles.quickActionsRow}>
-                                <span
-                                  className={
-                                    paper.readingStatus === 'completed'
-                                      ? styles.badgeSuccess
-                                      : paper.readingStatus === 'important'
-                                        ? styles.badgeWarning
-                                        : styles.badgePrimary
-                                  }
-                                >
-                                  {STATUS_LABELS[paper.readingStatus] ??
-                                    paper.readingStatus}
-                                </span>
-                                {paper.collectionName ? (
-                                  <span className={styles.badge}>
-                                    {paper.collectionName}
-                                  </span>
-                                ) : null}
-                                {paper.pdfBlobKey ? (
-                                  <span className={styles.badge}>PDF</span>
-                                ) : null}
-                                {tags.slice(0, 3).map(tag => (
-                                  <span key={tag} className={styles.badge}>
-                                    #{tag}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                            <div
-                              className={styles.quickActionsRow}
-                              onClick={e => e.stopPropagation()}
-                            >
-                              <button
-                                type="button"
-                                className={styles.secondaryBtn}
-                                title={
-                                  paper.isFavorite
-                                    ? 'Remove favorite'
-                                    : 'Mark favorite'
-                                }
-                                onClick={() => void toggleFavorite(paper)}
-                              >
-                                {paper.isFavorite ? '★' : '☆'}
-                              </button>
-                              <button
-                                type="button"
-                                className={styles.primaryBtn}
-                                onClick={() =>
-                                  workbench.open(`/research/reader/${paper.id}`)
-                                }
-                              >
-                                Read
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
+                <div className={styles.filterToolbar}>
+                  <SearchIcon />
+                  <input
+                    className={styles.inputControl}
+                    style={{ minWidth: 220, flex: 1 }}
+                    placeholder="Search title, abstract, keywords, DOI..."
+                    value={query}
+                    onChange={e => setQuery(e.target.value)}
+                  />
+                  <input
+                    className={styles.inputControl}
+                    style={{ width: 140 }}
+                    placeholder="Author"
+                    value={authorFilter}
+                    onChange={e => setAuthorFilter(e.target.value)}
+                  />
+                  <input
+                    className={styles.inputControl}
+                    style={{ width: 90 }}
+                    type="number"
+                    placeholder="Year"
+                    value={yearFilter}
+                    onChange={e => setYearFilter(e.target.value)}
+                  />
+                  <input
+                    className={styles.inputControl}
+                    style={{ width: 150 }}
+                    placeholder="Journal / Conf"
+                    value={venueFilter}
+                    onChange={e => setVenueFilter(e.target.value)}
+                  />
+                  <input
+                    className={styles.inputControl}
+                    style={{ width: 130 }}
+                    placeholder="Topic / Tag"
+                    value={topicFilter}
+                    onChange={e => setTopicFilter(e.target.value)}
+                  />
+                  <select
+                    className={styles.inputControl}
+                    value={collectionFilter}
+                    onChange={e => setCollectionFilter(e.target.value)}
+                    aria-label="Filter collection"
+                  >
+                    <option value="">All Collections</option>
+                    {collections.map(c => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    className={styles.inputControl}
+                    value={projectIdFilter}
+                    onChange={e => setProjectIdFilter(e.target.value)}
+                    aria-label="Filter project"
+                  >
+                    <option value="">All Projects</option>
+                    {projects.map(p => (
+                      <option key={p.id} value={p.id}>
+                        {p.title}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    className={styles.inputControl}
+                    value={statusFilter}
+                    onChange={e => setStatusFilter(e.target.value)}
+                    aria-label="Filter reading status"
+                  >
+                    <option value="all">All Statuses</option>
+                    <option value="unread">Unread</option>
+                    <option value="reading">Currently Reading</option>
+                    <option value="completed">Completed</option>
+                    <option value="important">Important</option>
+                  </select>
+                  <button
+                    type="button"
+                    className={
+                      favoritesOnly ? styles.primaryBtn : styles.secondaryBtn
+                    }
+                    onClick={() => setFavoritesOnly(v => !v)}
+                  >
+                    <StarIcon /> Favorites
+                  </button>
                 </div>
 
-                <div className={styles.panelCard}>
-                  {selectedPaper ? (
-                    <PaperInspector
-                      paper={
-                        papers.find(p => p.id === selectedPaper.id) ??
-                        selectedPaper
-                      }
-                      analyzing={analyzingPaperId === selectedPaper.id}
-                      onAnalyzePaper={async () => {
-                        setAnalyzingPaperId(selectedPaper.id);
-                        try {
-                          await researchService.analyzeResearchPaper(
-                            selectedPaper.id
-                          );
-                        } finally {
-                          setAnalyzingPaperId(null);
-                        }
-                      }}
-                      onAskAi={() => setAiModalPaperId(selectedPaper.id)}
-                      onOpenReader={() =>
-                        workbench.open(`/research/reader/${selectedPaper.id}`)
-                      }
-                      onDownloadPdf={() => {
-                        window.open(
-                          researchService.getPaperPdfDownloadUrl(
-                            selectedPaper.id
-                          ),
-                          '_blank',
-                          'noopener'
-                        );
-                      }}
-                      onStatusChange={status =>
-                        void updateReadingStatus(selectedPaper, status)
-                      }
-                      onSaveTaxonomy={(collectionName, tagsCsv) =>
-                        void updateCollectionOrTags(
-                          selectedPaper,
-                          collectionName,
-                          tagsCsv
-                        )
-                      }
-                      onOpenNotes={async () => {
-                        if (selectedPaper.personalNotesDocId) {
-                          workbench.openDoc(selectedPaper.personalNotesDocId);
-                        } else {
-                          await researchService.saveQuoteToNotes(
-                            selectedPaper,
-                            {
-                              text:
-                                selectedPaper.abstract ||
-                                `Notes for ${selectedPaper.title}`,
-                              pageNumber: 1,
-                              openAfterSave: true,
-                            }
-                          );
-                        }
-                      }}
-                      onDelete={async () => {
-                        await researchService.deletePaper(selectedPaper.id);
-                        setSelectedPaper(null);
-                      }}
-                    />
-                  ) : (
-                    <div className={styles.emptyBox}>
-                      Select a paper from the library to inspect metadata,
-                      abstract, reading status, collections, or open it in the
-                      Research Paper Reader.
+                <div className={styles.twoColumnGrid}>
+                  <div className={styles.panelCard}>
+                    <div className={styles.panelHeader}>
+                      <h2 className={styles.panelTitle}>
+                        Papers ({papers.length}){loading ? ' · Loading...' : ''}
+                      </h2>
                     </div>
-                  )}
+
+                    {papers.length === 0 ? (
+                      <div className={styles.emptyBox}>
+                        No research papers match your filters. Upload a PDF,
+                        import via DOI/URL, or add a record manually.
+                      </div>
+                    ) : (
+                      <div className={styles.listStack}>
+                        {papers.map(paper => {
+                          const authors = Array.isArray(paper.authors)
+                            ? paper.authors
+                            : [];
+                          const tags = Array.isArray(paper.tags)
+                            ? paper.tags
+                            : [];
+                          const isSelected = selectedPaper?.id === paper.id;
+                          return (
+                            <div
+                              key={paper.id}
+                              className={styles.listRow}
+                              style={{
+                                cursor: 'pointer',
+                                borderColor: isSelected
+                                  ? 'var(--affine-primary-color)'
+                                  : undefined,
+                              }}
+                              onClick={() => setSelectedPaper(paper)}
+                            >
+                              <div className={styles.rowMain}>
+                                <span className={styles.rowTitle}>
+                                  {paper.title}
+                                </span>
+                                <span className={styles.rowMeta}>
+                                  {authors.join(', ') || 'Unknown authors'}
+                                  {paper.publicationYear
+                                    ? ` · ${paper.publicationYear}`
+                                    : ''}
+                                  {paper.publication
+                                    ? ` · ${paper.publication}`
+                                    : ''}
+                                </span>
+                                <div className={styles.quickActionsRow}>
+                                  <span
+                                    className={
+                                      paper.readingStatus === 'completed'
+                                        ? styles.badgeSuccess
+                                        : paper.readingStatus === 'important'
+                                          ? styles.badgeWarning
+                                          : styles.badgePrimary
+                                    }
+                                  >
+                                    {STATUS_LABELS[paper.readingStatus] ??
+                                      paper.readingStatus}
+                                  </span>
+                                  {paper.collectionName ? (
+                                    <span className={styles.badge}>
+                                      {paper.collectionName}
+                                    </span>
+                                  ) : null}
+                                  {paper.pdfBlobKey ? (
+                                    <span className={styles.badge}>PDF</span>
+                                  ) : null}
+                                  {tags.slice(0, 3).map(tag => (
+                                    <span key={tag} className={styles.badge}>
+                                      #{tag}
+                                    </span>
+                                  ))}
+                                </div>
+                              </div>
+                              <div
+                                className={styles.quickActionsRow}
+                                onClick={e => e.stopPropagation()}
+                              >
+                                <button
+                                  type="button"
+                                  className={styles.secondaryBtn}
+                                  title={
+                                    paper.isFavorite
+                                      ? 'Remove favorite'
+                                      : 'Mark favorite'
+                                  }
+                                  onClick={() => void toggleFavorite(paper)}
+                                >
+                                  {paper.isFavorite ? '★' : '☆'}
+                                </button>
+                                <button
+                                  type="button"
+                                  className={styles.primaryBtn}
+                                  onClick={() =>
+                                    workbench.open(
+                                      `/research/reader/${paper.id}`
+                                    )
+                                  }
+                                >
+                                  Read
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className={styles.panelCard}>
+                    {selectedPaper ? (
+                      <PaperInspector
+                        paper={
+                          papers.find(p => p.id === selectedPaper.id) ??
+                          selectedPaper
+                        }
+                        analyzing={analyzingPaperId === selectedPaper.id}
+                        onAnalyzePaper={async () => {
+                          setAnalyzingPaperId(selectedPaper.id);
+                          try {
+                            await researchService.analyzeResearchPaper(
+                              selectedPaper.id
+                            );
+                          } finally {
+                            setAnalyzingPaperId(null);
+                          }
+                        }}
+                        onAskAi={() => setAiModalPaperId(selectedPaper.id)}
+                        onOpenReader={() =>
+                          workbench.open(`/research/reader/${selectedPaper.id}`)
+                        }
+                        onDownloadPdf={() => {
+                          window.open(
+                            researchService.getPaperPdfDownloadUrl(
+                              selectedPaper.id
+                            ),
+                            '_blank',
+                            'noopener'
+                          );
+                        }}
+                        onStatusChange={status =>
+                          void updateReadingStatus(selectedPaper, status)
+                        }
+                        onSaveTaxonomy={(collectionName, tagsCsv) =>
+                          void updateCollectionOrTags(
+                            selectedPaper,
+                            collectionName,
+                            tagsCsv
+                          )
+                        }
+                        onOpenNotes={() => {
+                          if (selectedPaper.personalNotesDocId) {
+                            workbench.openDoc(selectedPaper.personalNotesDocId);
+                          } else {
+                            researchService
+                              .saveQuoteToNotes(selectedPaper, {
+                                text:
+                                  selectedPaper.abstract ||
+                                  `Notes for ${selectedPaper.title}`,
+                                pageNumber: 1,
+                                openAfterSave: true,
+                              })
+                              .catch(() => undefined);
+                          }
+                        }}
+                        onDelete={() => {
+                          researchService
+                            .deletePaper(selectedPaper.id)
+                            .then(() => {
+                              setSelectedPaper(null);
+                            })
+                            .catch(() => undefined);
+                        }}
+                      />
+                    ) : (
+                      <div className={styles.emptyBox}>
+                        Select a paper from the library to inspect metadata,
+                        abstract, reading status, collections, or open it in the
+                        Research Paper Reader.
+                      </div>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
           )}
         </div>
 
@@ -1031,13 +1035,11 @@ const PaperInspector = ({
             className={styles.secondaryBtn}
             onClick={onOpenNotes}
           >
-            {paper.personalNotesDocId ? 'Open Research Notes' : 'Create Notes Doc'}
+            {paper.personalNotesDocId
+              ? 'Open Research Notes'
+              : 'Create Notes Doc'}
           </button>
-          <button
-            type="button"
-            className={styles.dangerBtn}
-            onClick={onDelete}
-          >
+          <button type="button" className={styles.dangerBtn} onClick={onDelete}>
             Delete Paper
           </button>
         </div>

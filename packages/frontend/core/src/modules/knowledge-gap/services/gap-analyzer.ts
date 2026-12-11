@@ -288,10 +288,11 @@ export class KnowledgeGapAnalyzerService extends Service {
         entry.score += tagBoost.has(term) ? 2.5 : 1;
 
         for (const sn of srcSnips) {
-          if (sn.excerpt.toLowerCase().includes(term)) {
-            if (!entry.snippets.some(x => x.id === sn.id)) {
-              entry.snippets.push(sn);
-            }
+          if (
+            sn.excerpt.toLowerCase().includes(term) &&
+            !entry.snippets.some(x => x.id === sn.id)
+          ) {
+            entry.snippets.push(sn);
           }
         }
         if (entry.snippets.length === 0 && srcSnips[0]) {

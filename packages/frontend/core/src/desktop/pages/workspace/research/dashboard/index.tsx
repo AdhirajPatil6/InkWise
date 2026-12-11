@@ -69,7 +69,7 @@ export const ResearchDashboardPage = () => {
   }, [researchService]);
 
   useEffect(() => {
-    void loadDashboard();
+    loadDashboard().catch(() => undefined);
   }, [loadDashboard]);
 
   const handleEnableResearchLab = async () => {
@@ -81,7 +81,9 @@ export const ResearchDashboardPage = () => {
       });
       await researchService.refreshDashboard();
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to enable Research Lab');
+      setError(
+        e instanceof Error ? e.message : 'Failed to enable Research Lab'
+      );
     } finally {
       setEnabling(false);
     }
@@ -120,9 +122,7 @@ export const ResearchDashboardPage = () => {
       await researchService.refreshDashboard();
       workbench.open(`/research/projects/${created.id}`);
     } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Failed to create project'
-      );
+      setError(err instanceof Error ? err.message : 'Failed to create project');
     }
   };
 
@@ -155,8 +155,7 @@ export const ResearchDashboardPage = () => {
   const litReviewCount = dashboard?.litReviewEntriesCount ?? 0;
   const recentDocuments = dashboard?.recentDocuments ?? [];
   const totalWords = recentDocuments.reduce(
-    (sum, doc) =>
-      sum + Number((doc.structuredContent as any)?.wordCount ?? 0),
+    (sum, doc) => sum + Number((doc.structuredContent as any)?.wordCount ?? 0),
     0
   );
 
@@ -218,9 +217,7 @@ export const ResearchDashboardPage = () => {
                       disabled={enabling}
                       onClick={() => void handleEnableResearchLab()}
                     >
-                      {enabling
-                        ? 'Configuring...'
-                        : 'Enable Research Lab Mode'}
+                      {enabling ? 'Configuring...' : 'Enable Research Lab Mode'}
                     </button>
                   ) : profile ? (
                     <span className={styles.badgeSuccess}>
@@ -360,7 +357,7 @@ export const ResearchDashboardPage = () => {
                     </div>
                   ) : (
                     <div className={styles.listStack}>
-                      {dashboard!.activeProjects.map(project => (
+                      {(dashboard?.activeProjects ?? []).map(project => (
                         <div
                           key={project.id}
                           className={styles.listRow}
@@ -406,7 +403,7 @@ export const ResearchDashboardPage = () => {
                     </div>
                   ) : (
                     <div className={styles.listStack}>
-                      {dashboard!.recentPapers.map(paper => (
+                      {(dashboard?.recentPapers ?? []).map(paper => (
                         <div
                           key={paper.id}
                           className={styles.listRow}
@@ -506,7 +503,7 @@ export const ResearchDashboardPage = () => {
                     </div>
                   ) : (
                     <div className={styles.listStack}>
-                      {dashboard!.pendingTasks.map(task => (
+                      {(dashboard?.pendingTasks ?? []).map(task => (
                         <div
                           key={task.id}
                           className={styles.listRow}
@@ -541,7 +538,7 @@ export const ResearchDashboardPage = () => {
                     </div>
                   ) : (
                     <div className={styles.listStack}>
-                      {dashboard!.recentNotes.map(note => (
+                      {(dashboard?.recentNotes ?? []).map(note => (
                         <div
                           key={note.docId}
                           className={styles.listRow}
@@ -578,12 +575,12 @@ export const ResearchDashboardPage = () => {
                   </div>
                   {(dashboard?.recentReferences?.length ?? 0) === 0 ? (
                     <div className={styles.emptyBox}>
-                      References are added automatically from DOI imports, BibTeX/RIS,
-                      or PDF imports.
+                      References are added automatically from DOI imports,
+                      BibTeX/RIS, or PDF imports.
                     </div>
                   ) : (
                     <div className={styles.listStack}>
-                      {dashboard!.recentReferences.map(refItem => (
+                      {(dashboard?.recentReferences ?? []).map(refItem => (
                         <div key={refItem.id} className={styles.listRow}>
                           <div className={styles.rowMain}>
                             <span className={styles.rowTitle}>

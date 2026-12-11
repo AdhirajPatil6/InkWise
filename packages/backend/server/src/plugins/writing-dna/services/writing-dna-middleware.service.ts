@@ -203,7 +203,7 @@ export class WritingDnaMiddlewareService {
 
     const featureConfig = {
       ...DEFAULT_FEATURE_CONFIG,
-      ...((preference?.featureConfig as Record<string, boolean> | null) ?? {}),
+      ...(preference?.featureConfig as Record<string, boolean> | null),
     };
     if (featureConfig[featureKey] === false) {
       return {

@@ -294,12 +294,14 @@ export class DevilAdvocateService {
 
     const result = this.validateParsedModelPayload(parsed);
     if (userId && result.improved_argument) {
-      void this.writingDna?.recordGeneratedOutput(
-        userId,
-        null,
-        'devil_advocate',
-        result.improved_argument
-      );
+      this.writingDna
+        ?.recordGeneratedOutput(
+          userId,
+          null,
+          'devil_advocate',
+          result.improved_argument
+        )
+        .catch(() => undefined);
     }
     this.setCached(cacheKey, result);
     return result;

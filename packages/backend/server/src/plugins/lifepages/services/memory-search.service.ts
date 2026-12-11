@@ -225,12 +225,12 @@ export class MemorySearchService {
     }
 
     const results = allJournals
-      .filter(j => scoreMap.has(j.id))
-      .map(j => ({
-        journal: j,
-        score: scoreMap.get(j.id)!.score,
-        matchedReason: scoreMap.get(j.id)!.reason,
-      }))
+      .flatMap(j => {
+        const entry = scoreMap.get(j.id);
+        return entry
+          ? [{ journal: j, score: entry.score, matchedReason: entry.reason }]
+          : [];
+      })
       .filter(r => r.score >= 0.25)
       .sort((a, b) => b.score - a.score);
 

@@ -165,12 +165,14 @@ export class TurnOrchestrator {
     }
     await this.turnPersistence.persistTextResult(session, buffer, wasAborted());
     if (!wasAborted() && buffer.trim()) {
-      void this.writingDna?.recordGeneratedOutput(
-        session.config.userId,
-        session.config.docId,
-        'chatbot',
-        buffer
-      );
+      this.writingDna
+        ?.recordGeneratedOutput(
+          session.config.userId,
+          session.config.docId,
+          'chatbot',
+          buffer
+        )
+        .catch(() => undefined);
     }
   }
 

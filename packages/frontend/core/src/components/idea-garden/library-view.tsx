@@ -173,7 +173,7 @@ export const LibraryView = ({
       workbenchService.workbench.openDoc(node.linkedDocId);
       return;
     }
-    void handleLocateInGalaxy(node);
+    handleLocateInGalaxy(node).catch(() => undefined);
   };
 
   return (

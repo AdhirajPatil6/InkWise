@@ -24,10 +24,12 @@ import { computeClusterGeometry } from './clustering';
 import type { IdeaCollisionService } from './collision';
 import type { IdeaEmbeddingService } from './embedding';
 import type { IdeaEvolutionService } from './evolution';
-import type { IdeaExtractorService } from './extractor';
-import { type ExternalDocMetaEntry } from './extractor';
+import {
+  type ExternalDocMetaEntry,
+  type IdeaExtractorService,
+} from './extractor';
 import type { IdeaLayoutService } from './layout';
-import type { IdeaDiscoveryService} from './serendipity';
+import type { IdeaDiscoveryService } from './serendipity';
 import { makeConnectionPairKey } from './serendipity';
 
 function createEmptySnapshot(docId: string): IdeaGardenDocSnapshot {
@@ -402,11 +404,11 @@ export class IdeaIntelligenceService extends Service {
         docId,
         setTimeout(() => {
           this.debounceTimers.delete(docId);
-          void this.runOrganization(doc, {
+          this.runOrganization(doc, {
             incremental: true,
             trigger: 'auto',
             changedIds: changedId ? new Set([changedId]) : undefined,
-          });
+          }).catch(() => undefined);
         }, 900)
       );
     };
@@ -953,13 +955,14 @@ export class IdeaIntelligenceService extends Service {
 
     if (!snapshot) return false;
 
+    const restored = snapshot;
     this.animatingDocs.add(docId);
-    this.extractor.applyNodePositions(doc.blockSuiteDoc, snapshot.positions);
+    this.extractor.applyNodePositions(doc.blockSuiteDoc, restored.positions);
     this.animatingDocs.delete(docId);
 
     this.updateSnapshot(docId, prev => ({
       ...prev,
-      clusters: snapshot!.clusters,
+      clusters: restored.clusters,
       canUndo: this.layoutService.hasUndoSnapshot(docId),
     }));
     this.refreshNodesFromDoc(doc);
@@ -1000,6 +1003,7 @@ export class IdeaIntelligenceService extends Service {
     const fromMap: Record<string, IdeaBounds> = {};
     const toMap: Record<string, IdeaBounds> = {};
 
+    const memberOffsetMap = offsetMap;
     if (!cluster.isCollapsed) {
       // Collapse: save relative offsets from cluster centroid and pack non-overlapping compact deck near anchor
       const anchor = { ...cluster.centroid };
@@ -1010,7 +1014,7 @@ export class IdeaIntelligenceService extends Service {
       cluster.nodeIds.forEach((nid, idx) => {
         const node = nodeById.get(nid);
         if (!node) return;
-        offsetMap!.set(nid, {
+        memberOffsetMap.set(nid, {
           dx: node.xywh.x - anchor.x,
           dy: node.xywh.y - anchor.y,
         });
@@ -1056,7 +1060,7 @@ export class IdeaIntelligenceService extends Service {
       cluster.nodeIds.forEach((nid, idx) => {
         const node = nodeById.get(nid);
         if (!node) return;
-        const savedOffset = offsetMap!.get(nid);
+        const savedOffset = memberOffsetMap.get(nid);
         fromMap[nid] = { ...node.xywh };
         toMap[nid] = savedOffset
           ? {
@@ -1402,7 +1406,7 @@ export class IdeaIntelligenceService extends Service {
           s.id === suggestion.id ? { ...s, status: 'accepted' } : s
         ),
       }));
-      void this.persistState(doc);
+      this.persistState(doc).catch(() => undefined);
     }
 
     this.refreshNodesFromDoc(doc);
@@ -1426,7 +1430,7 @@ export class IdeaIntelligenceService extends Service {
       ),
     }));
     this.refreshNodesFromDoc(doc);
-    void this.persistState(doc);
+    this.persistState(doc).catch(() => undefined);
   }
 
   async dismissSuggestion(doc: Doc, suggestionId: string): Promise<void> {

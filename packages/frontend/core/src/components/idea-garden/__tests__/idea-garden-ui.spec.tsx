@@ -13,15 +13,15 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Framework, FrameworkRoot, LiveData } from '@toeverything/infra';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-afterEach(cleanup);
+import { ClusterInsightsPanel } from '../cluster-insights-panel';
+import { DiscoveryModeDrawer } from '../discovery-mode-drawer';
+import { FocusView } from '../focus-view';
+import { IdeaGardenToolbar } from '../idea-garden-toolbar';
+import { KnowledgeGapMapLayer } from '../knowledge-gap-map-layer';
+import { KnowledgeGapPanel } from '../knowledge-gap-panel';
+import { LibraryView } from '../library-view';
 
-import { ClusterInsightsPanel } from '../ClusterInsightsPanel';
-import { DiscoveryModeDrawer } from '../DiscoveryModeDrawer';
-import { FocusView } from '../FocusView';
-import { IdeaGardenToolbar } from '../IdeaGardenToolbar';
-import { KnowledgeGapMapLayer } from '../KnowledgeGapMapLayer';
-import { KnowledgeGapPanel } from '../KnowledgeGapPanel';
-import { LibraryView } from '../LibraryView';
+afterEach(cleanup);
 
 function makeSnapshot(
   overrides: Partial<IdeaGardenDocSnapshot> = {}

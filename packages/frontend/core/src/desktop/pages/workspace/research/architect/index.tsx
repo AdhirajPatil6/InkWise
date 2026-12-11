@@ -108,10 +108,12 @@ export const DocumentArchitectPage = () => {
       { label: string; items: ArchitectDocumentTypeCatalogItem[] }
     >();
     for (const item of catalogTypes) {
-      if (!groups.has(item.category)) {
-        groups.set(item.category, { label: item.categoryLabel, items: [] });
+      let group = groups.get(item.category);
+      if (!group) {
+        group = { label: item.categoryLabel, items: [] };
+        groups.set(item.category, group);
       }
-      groups.get(item.category)!.items.push(item);
+      group.items.push(item);
     }
     return CATEGORY_ORDER.map(cat => groups.get(cat)).filter(
       (g): g is { label: string; items: ArchitectDocumentTypeCatalogItem[] } =>

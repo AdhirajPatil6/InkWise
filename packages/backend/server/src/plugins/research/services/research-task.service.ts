@@ -368,10 +368,12 @@ export class ResearchTaskService {
     }
     for (const paper of papers) {
       const analysis = paper.aiAnalysis as Record<string, any> | null;
-      if (analysis?.limitations && typeof analysis.limitations === 'string') {
-        if (!gaps.some(g => g.includes(paper.title))) {
-          gaps.push(`${paper.title}: ${analysis.limitations}`);
-        }
+      if (
+        analysis?.limitations &&
+        typeof analysis.limitations === 'string' &&
+        !gaps.some(g => g.includes(paper.title))
+      ) {
+        gaps.push(`${paper.title}: ${analysis.limitations}`);
       }
     }
     if (gaps.length === 0) {

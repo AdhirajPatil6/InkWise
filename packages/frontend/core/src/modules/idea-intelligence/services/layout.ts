@@ -7,13 +7,12 @@ import type {
   IdeaCluster,
   OrganizationSnapshot,
 } from '../types';
-import type {
-  IdeaCollisionService} from './collision';
 import {
   type BoxEntry,
   type ClusterBoxEntry,
   CollisionSolver,
-  computeGroupBounds
+  computeGroupBounds,
+  type IdeaCollisionService,
 } from './collision';
 import type { IdeaEmbeddingService } from './embedding';
 
@@ -310,13 +309,18 @@ export class IdeaLayoutService extends Service {
       }
 
       if (memberIds.length > 0) {
+        const memberBounds = memberIds
+          .map(id => nodeBounds.get(id))
+          .filter((b): b is IdeaBounds => Boolean(b));
         clusterBoxEntries.push({
           clusterId: cluster.id,
           nodeIds: memberIds,
-          bounds: computeGroupBounds(
-            memberIds.map(id => nodeBounds.get(id)!),
-            { padX: 44, padTop: 76, padBottom: 44, minWidth: 260 }
-          ),
+          bounds: computeGroupBounds(memberBounds, {
+            padX: 44,
+            padTop: 76,
+            padBottom: 44,
+            minWidth: 260,
+          }),
           pinned: movableCount === 0,
         });
       }
@@ -363,7 +367,8 @@ export class IdeaLayoutService extends Service {
 
     const output: Record<string, IdeaBounds> = {};
     for (const entry of allBoxEntries) {
-      const orig = nodeById.get(entry.id)!;
+      const orig = nodeById.get(entry.id);
+      if (!orig) continue;
       if (pinnedNodeIds.has(entry.id)) {
         output[entry.id] = { ...orig.xywh };
       } else {
@@ -478,8 +483,9 @@ export class IdeaLayoutService extends Service {
     const ordered = this.orderClustersByAffinity(clusters, similarityMatrix);
     const baseRadius = Math.max(avgBoxW, avgBoxH) * 0.92 + 220;
     const positions = ordered.map((c, idx) => {
-      if (targets.has(c.id)) {
-        return { cluster: c, ...targets.get(c.id)!, fixed: true };
+      const fixedTarget = targets.get(c.id);
+      if (fixedTarget) {
+        return { cluster: c, ...fixedTarget, fixed: true };
       }
       const angle = idx * GOLDEN_ANGLE;
       const r = idx === 0 ? 0 : baseRadius * Math.sqrt(idx);
@@ -708,7 +714,9 @@ export class IdeaLayoutService extends Service {
         (a, b) =>
           b.nodeIds.length - a.nodeIds.length || a.id.localeCompare(b.id)
       );
-    const ordered: IdeaCluster[] = [remaining.shift()!];
+    const first = remaining.shift();
+    if (!first) return [];
+    const ordered: IdeaCluster[] = [first];
     while (remaining.length > 0) {
       const anchor = ordered[ordered.length - 1];
       let bestIdx = 0;

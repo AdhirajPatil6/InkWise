@@ -152,8 +152,8 @@ function stableSign(term: string): number {
 
 function normalizeVector(vec: number[]): number[] {
   let normSq = 0;
-  for (let i = 0; i < vec.length; i++) {
-    normSq += vec[i] * vec[i];
+  for (const val of vec) {
+    normSq += val * val;
   }
   const norm = Math.sqrt(normSq);
   if (norm === 0) return vec;
@@ -238,7 +238,7 @@ export class IdeaEmbeddingService extends Service {
         tf.set(tok, (tf.get(tok) ?? 0) + 1);
       }
 
-      const vec = new Array<number>(LOCAL_VECTOR_DIM).fill(0);
+      const vec = Array.from({ length: LOCAL_VECTOR_DIM }, () => 0);
       for (const [term, count] of tf.entries()) {
         const docFreq = df.get(term) ?? 1;
         const idf = 1 + Math.log((totalDocs + 1) / (docFreq + 1)) * 0.6;
@@ -278,16 +278,15 @@ export class IdeaEmbeddingService extends Service {
         node.id,
         node.contentHash
       );
-      if (cached && cached.length > 0) {
+      if (cached && cached.length > 0 && cached.length > LOCAL_VECTOR_DIM) {
         // Prefer high-dim cached cloud embeddings when available; recompute local TF-IDF if corpus changed
-        if (cached.length > LOCAL_VECTOR_DIM) {
-          resolved.set(node.id, cached);
-          continue;
-        }
+        resolved.set(node.id, cached);
+        continue;
       }
 
       const localVec =
-        localVectors.get(node.id) ?? new Array(LOCAL_VECTOR_DIM).fill(0);
+        localVectors.get(node.id) ??
+        Array.from({ length: LOCAL_VECTOR_DIM }, () => 0);
       resolved.set(node.id, localVec);
     }
 

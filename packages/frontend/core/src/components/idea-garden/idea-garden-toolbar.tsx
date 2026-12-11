@@ -11,7 +11,7 @@ import { GfxControllerIdentifier } from '@blocksuite/std/gfx';
 import { useService } from '@toeverything/infra';
 import { useEffect, useRef, useState } from 'react';
 
-import { computeAllVisibleCanvasBound } from './GardenMinimapAndControls';
+import { computeAllVisibleCanvasBound } from './garden-minimap-and-controls';
 import * as styles from './idea-garden.css';
 
 export interface IdeaGardenToolbarProps {
@@ -88,16 +88,14 @@ export const IdeaGardenToolbar = ({
   };
 
   const handleReorganizeAll = () => {
-    void intelligence.reorganizeAll(doc, getViewportCenter());
+    intelligence.reorganizeAll(doc, getViewportCenter()).catch(() => undefined);
   };
 
   const handleSelectStrategy = (strategy: AutoOrganizeStrategy) => {
     setStrategyMenuOpen(false);
-    void intelligence.reorganizeWithStrategy(
-      doc,
-      strategy,
-      getViewportCenter()
-    );
+    intelligence
+      .reorganizeWithStrategy(doc, strategy, getViewportCenter())
+      .catch(() => undefined);
   };
 
   const handleFitScreen = () => {
@@ -116,7 +114,7 @@ export const IdeaGardenToolbar = ({
     'Balanced Layout';
 
   const switchView = (view: IdeaGardenViewMode) => {
-    void intelligence.setViewMode(doc, view);
+    intelligence.setViewMode(doc, view).catch(() => undefined);
   };
 
   return (

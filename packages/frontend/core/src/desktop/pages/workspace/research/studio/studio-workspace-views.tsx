@@ -136,9 +136,9 @@ export const StudioWorkspaceViews = ({
 
   useEffect(() => {
     if (activeTab === 'literature') {
-      void researchService.listLiteratureReviewEntries(
-        litProjectId || undefined
-      );
+      researchService
+        .listLiteratureReviewEntries(litProjectId || undefined)
+        .catch(() => undefined);
     }
   }, [activeTab, litProjectId, researchService]);
 
@@ -374,22 +374,24 @@ export const StudioWorkspaceViews = ({
                     type="button"
                     className={styles.secondaryBtn}
                     disabled={busy || !doiImport.trim()}
-                    onClick={async () => {
-                      setBusy(true);
-                      setErr(null);
-                      try {
-                        const p = await researchService.importPaperByDoi(
-                          doiImport.trim()
-                        );
-                        setDoiImport('');
-                        setMsg(`Imported "${p.title}" via DOI.`);
-                      } catch (e) {
-                        setErr(
-                          e instanceof Error ? e.message : 'DOI import failed'
-                        );
-                      } finally {
-                        setBusy(false);
-                      }
+                    onClick={() => {
+                      void (async () => {
+                        setBusy(true);
+                        setErr(null);
+                        try {
+                          const p = await researchService.importPaperByDoi(
+                            doiImport.trim()
+                          );
+                          setDoiImport('');
+                          setMsg(`Imported "${p.title}" via DOI.`);
+                        } catch (e) {
+                          setErr(
+                            e instanceof Error ? e.message : 'DOI import failed'
+                          );
+                        } finally {
+                          setBusy(false);
+                        }
+                      })().catch(() => undefined);
                     }}
                   >
                     Import DOI
@@ -487,23 +489,25 @@ export const StudioWorkspaceViews = ({
                   type="button"
                   className={styles.primaryBtn}
                   disabled={busy || !litProjectId}
-                  onClick={async () => {
+                  onClick={() => {
                     if (!litProjectId) return;
-                    setBusy(true);
-                    setErr(null);
-                    try {
-                      const res =
-                        await researchService.synthesizeLiteratureReview(
-                          litProjectId
+                    void (async () => {
+                      setBusy(true);
+                      setErr(null);
+                      try {
+                        const res =
+                          await researchService.synthesizeLiteratureReview(
+                            litProjectId
+                          );
+                        setLitSynthesis(res);
+                      } catch (e) {
+                        setErr(
+                          e instanceof Error ? e.message : 'Synthesis failed'
                         );
-                      setLitSynthesis(res);
-                    } catch (e) {
-                      setErr(
-                        e instanceof Error ? e.message : 'Synthesis failed'
-                      );
-                    } finally {
-                      setBusy(false);
-                    }
+                      } finally {
+                        setBusy(false);
+                      }
+                    })().catch(() => undefined);
                   }}
                 >
                   <AiOutlineIcon /> Synthesize Review
@@ -640,27 +644,29 @@ export const StudioWorkspaceViews = ({
                     type="button"
                     className={styles.primaryBtn}
                     disabled={busy || !bibtexDraft.trim()}
-                    onClick={async () => {
-                      setBusy(true);
-                      try {
-                        const imported = await researchService.importBibtex(
-                          bibtexDraft,
-                          activeDoc?.projectId ?? undefined
-                        );
-                        setBibtexDraft('');
-                        setShowBibtexBox(false);
-                        setMsg(
-                          `Imported ${imported.length} BibTeX reference(s).`
-                        );
-                      } catch (e) {
-                        setErr(
-                          e instanceof Error
-                            ? e.message
-                            : 'BibTeX import failed'
-                        );
-                      } finally {
-                        setBusy(false);
-                      }
+                    onClick={() => {
+                      void (async () => {
+                        setBusy(true);
+                        try {
+                          const imported = await researchService.importBibtex(
+                            bibtexDraft,
+                            activeDoc?.projectId ?? undefined
+                          );
+                          setBibtexDraft('');
+                          setShowBibtexBox(false);
+                          setMsg(
+                            `Imported ${imported.length} BibTeX reference(s).`
+                          );
+                        } catch (e) {
+                          setErr(
+                            e instanceof Error
+                              ? e.message
+                              : 'BibTeX import failed'
+                          );
+                        } finally {
+                          setBusy(false);
+                        }
+                      })().catch(() => undefined);
                     }}
                   >
                     Import BibTeX Entries
@@ -743,25 +749,27 @@ export const StudioWorkspaceViews = ({
                 type="button"
                 className={styles.primaryBtn}
                 disabled={busy}
-                onClick={async () => {
-                  setBusy(true);
-                  setErr(null);
-                  try {
-                    const resp = await researchService.askResearchAi({
-                      mode: aiMode,
-                      prompt:
-                        aiPrompt.trim() || 'Analyze active research context',
-                      projectId: activeDoc?.projectId ?? undefined,
-                      documentId: activeDoc?.id,
-                    });
-                    setAiResult(resp);
-                  } catch (e) {
-                    setErr(
-                      e instanceof Error ? e.message : 'Research AI failed'
-                    );
-                  } finally {
-                    setBusy(false);
-                  }
+                onClick={() => {
+                  void (async () => {
+                    setBusy(true);
+                    setErr(null);
+                    try {
+                      const resp = await researchService.askResearchAi({
+                        mode: aiMode,
+                        prompt:
+                          aiPrompt.trim() || 'Analyze active research context',
+                        projectId: activeDoc?.projectId ?? undefined,
+                        documentId: activeDoc?.id,
+                      });
+                      setAiResult(resp);
+                    } catch (e) {
+                      setErr(
+                        e instanceof Error ? e.message : 'Research AI failed'
+                      );
+                    } finally {
+                      setBusy(false);
+                    }
+                  })().catch(() => undefined);
                 }}
               >
                 <AiOutlineIcon /> {busy ? 'Analyzing...' : 'Ask Research AI'}
