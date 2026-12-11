@@ -163,10 +163,10 @@ export const ribbonCommandBar = style({
   alignItems: 'center',
   flexWrap: 'wrap',
   rowGap: 6,
-  columnGap: 6,
+  columnGap: 4,
   padding: '6px 14px',
-  minHeight: 44,
-  backgroundColor: cssVar('backgroundSecondaryColor'),
+  minHeight: 40,
+  backgroundColor: cssVar('backgroundPrimaryColor'),
 });
 
 export const ribbonGroup = style({
@@ -174,12 +174,17 @@ export const ribbonGroup = style({
   flexDirection: 'row',
   alignItems: 'center',
   gap: 2,
-  padding: '3px 4px',
-  borderRadius: 9,
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  backgroundColor: cssVar('backgroundPrimaryColor'),
-  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.06)',
+  padding: '0 8px 0 0',
+  marginRight: 4,
+  borderRight: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   flexShrink: 0,
+  selectors: {
+    '&:last-child': {
+      borderRight: 'none',
+      paddingRight: 0,
+      marginRight: 0,
+    },
+  },
 });
 
 export const ribbonIntelligenceGroup = style({
@@ -187,13 +192,8 @@ export const ribbonIntelligenceGroup = style({
   flexDirection: 'row',
   alignItems: 'center',
   flexWrap: 'wrap',
-  gap: 3,
-  padding: '3px 4px',
-  borderRadius: 9,
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  backgroundColor: cssVar('backgroundPrimaryColor'),
-  boxShadow: '0 1px 2px rgba(0, 0, 0, 0.06)',
-  marginLeft: 'auto',
+  gap: 4,
+  padding: 0,
   flexShrink: 0,
 });
 
