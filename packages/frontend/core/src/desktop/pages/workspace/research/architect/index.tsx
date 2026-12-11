@@ -16,7 +16,12 @@ import {
   ViewTitle,
   WorkbenchService,
 } from '@affine/core/modules/workbench';
-import { AiOutlineIcon, UploadIcon } from '@blocksuite/icons/rc';
+import {
+  PageIcon,
+  RightSidebarIcon,
+  SidebarIcon,
+  UploadIcon,
+} from '@blocksuite/icons/rc';
 import { useService } from '@toeverything/infra';
 import {
   type ChangeEvent,
@@ -78,6 +83,8 @@ export const DocumentArchitectPage = () => {
     null
   );
   const [savingToDocs, setSavingToDocs] = useState(false);
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
@@ -435,18 +442,42 @@ export const DocumentArchitectPage = () => {
         <div className={styles.pageRoot}>
           <header className={styles.topBar}>
             <div className={styles.topBarLeft}>
-              <AiOutlineIcon style={{ fontSize: 18 }} />
-              <h1 className={styles.titleHeading}>
-                InkWise AI Document Architect
-              </h1>
+              <button
+                type="button"
+                className={styles.iconToggleBtn}
+                data-active={leftOpen}
+                onClick={() => setLeftOpen(o => !o)}
+                title={leftOpen ? 'Hide Input Panel' : 'Show Input Panel'}
+                aria-label="Toggle Document Input Panel"
+              >
+                <SidebarIcon />
+              </button>
+              <span className={styles.topBarDivider} />
+              <PageIcon style={{ fontSize: 16, opacity: 0.75 }} />
+              <h1 className={styles.titleHeading}>Document Architect</h1>
+              <span className={styles.topBarDivider} />
               <span className={styles.subtitlePill}>
                 Author-in-Control · Non-Destructive
               </span>
             </div>
             <div className={styles.topBarActions}>
               {statusMsg ? (
-                <span style={{ fontSize: 12, opacity: 0.85 }}>{statusMsg}</span>
+                <span className={styles.statusText} title={statusMsg}>
+                  {statusMsg}
+                </span>
               ) : null}
+              <button
+                type="button"
+                className={styles.iconToggleBtn}
+                data-active={rightOpen}
+                onClick={() => setRightOpen(o => !o)}
+                title={
+                  rightOpen ? 'Hide Audit Inspector' : 'Show Audit Inspector'
+                }
+                aria-label="Toggle Architect Inspector"
+              >
+                <RightSidebarIcon />
+              </button>
             </div>
           </header>
 
@@ -458,213 +489,217 @@ export const DocumentArchitectPage = () => {
 
           <div className={styles.threePanelShell}>
             {/* LEFT PANEL: DOCUMENT INPUT */}
-            <aside className={styles.leftPanel} aria-label="Document Input">
-              <div className={styles.panelScroll}>
-                <div className={styles.panelSection}>
-                  <span className={styles.fieldLabel}>Workflow Mode</span>
-                  <div className={styles.modeToggle}>
-                    <button
-                      type="button"
-                      className={styles.modeBtn}
-                      data-active={mode === 'format'}
-                      onClick={() => setMode('format')}
-                    >
-                      Format My Content
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.modeBtn}
-                      data-active={mode === 'build'}
-                      onClick={() => setMode('build')}
-                    >
-                      Build My Document
-                    </button>
-                  </div>
-                </div>
-
-                <div className={styles.panelSection}>
-                  <span className={styles.fieldLabel}>Optional Title</span>
-                  <input
-                    className={styles.inputControl}
-                    placeholder="Auto-detected if left blank"
-                    value={titleHint}
-                    onChange={e => setTitleHint(e.target.value)}
-                  />
-                </div>
-
-                <div className={styles.panelSection}>
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <span className={styles.fieldLabel}>
-                      {mode === 'format'
-                        ? 'Raw Content'
-                        : 'Rough Notes / Sources'}
-                    </span>
-                    <button
-                      type="button"
-                      className={styles.compactBtn}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      <UploadIcon /> Upload File
-                    </button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".txt,.md,.tex,.csv,.json"
-                      style={{ display: 'none' }}
-                      onChange={e => void handleFileUpload(e)}
-                    />
-                  </div>
-                  <textarea
-                    className={styles.rawTextarea}
-                    placeholder={
-                      mode === 'format'
-                        ? 'Paste unstructured text, draft sections, references, markdown tables...'
-                        : 'Enter scattered notes, bullet ideas, partial findings...'
-                    }
-                    value={rawText}
-                    onChange={e => setRawText(e.target.value)}
-                  />
-                  <div style={{ fontSize: 10.5, opacity: 0.7 }}>
-                    {rawText.length.toLocaleString()} /{' '}
-                    {ARCHITECT_MAX_RAW_CHARS.toLocaleString()} chars · Original
-                    wording is always preserved.
-                  </div>
-                </div>
-
-                <div className={styles.panelSection}>
-                  <span className={styles.fieldLabel}>
-                    Document Type Selection
-                  </span>
-                  <div className={styles.modeToggle}>
-                    <button
-                      type="button"
-                      className={styles.modeBtn}
-                      data-active={selectionMode === 'manual'}
-                      onClick={() => setSelectionMode('manual')}
-                    >
-                      Manual Select
-                    </button>
-                    <button
-                      type="button"
-                      className={styles.modeBtn}
-                      data-active={selectionMode === 'auto_detect'}
-                      onClick={() => setSelectionMode('auto_detect')}
-                    >
-                      Auto Detect
-                    </button>
-                  </div>
-
-                  {selectionMode === 'manual' ? (
-                    <select
-                      className={styles.inputControl}
-                      value={selectedDocType}
-                      onChange={e => {
-                        const nextType = e.target
-                          .value as ArchitectDocumentType;
-                        setSelectedDocType(nextType);
-                        const match = catalogTypes.find(
-                          c => c.type === nextType
-                        );
-                        if (match) {
-                          setSelectedTemplate(match.defaultTemplate);
-                        }
-                      }}
-                    >
-                      {groupedDocTypes.map(group => (
-                        <optgroup key={group.label} label={group.label}>
-                          {group.items.map(item => (
-                            <option key={item.type} value={item.type}>
-                              {item.label}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))}
-                    </select>
-                  ) : (
-                    <div style={{ fontSize: 11.5, opacity: 0.78 }}>
-                      AI will recommend the best matching category & await your
-                      approval before applying.
-                    </div>
-                  )}
-                </div>
-
-                {pendingRecommendation ? (
-                  <div className={styles.approvalBanner}>
-                    <strong>
-                      Recommended Type: {pendingRecommendation.label} (
-                      {pendingRecommendation.confidence})
-                    </strong>
-                    <span>{pendingRecommendation.reason}</span>
-                    <div style={{ display: 'flex', gap: 6 }}>
+            {leftOpen ? (
+              <aside className={styles.leftPanel} aria-label="Document Input">
+                <div className={styles.panelScroll}>
+                  <div className={styles.panelSection}>
+                    <span className={styles.fieldLabel}>Workflow Mode</span>
+                    <div className={styles.modeToggle}>
                       <button
                         type="button"
-                        className={styles.primaryBtn}
-                        style={{ padding: '4px 9px', fontSize: 11 }}
-                        onClick={() => void handleApproveRecommendation()}
+                        className={styles.modeBtn}
+                        data-active={mode === 'format'}
+                        onClick={() => setMode('format')}
                       >
-                        Approve Recommendation
+                        Format My Content
                       </button>
+                      <button
+                        type="button"
+                        className={styles.modeBtn}
+                        data-active={mode === 'build'}
+                        onClick={() => setMode('build')}
+                      >
+                        Build My Document
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className={styles.panelSection}>
+                    <span className={styles.fieldLabel}>Optional Title</span>
+                    <input
+                      className={styles.inputControl}
+                      placeholder="Auto-detected if left blank"
+                      value={titleHint}
+                      onChange={e => setTitleHint(e.target.value)}
+                    />
+                  </div>
+
+                  <div className={styles.panelSection}>
+                    <div
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                      }}
+                    >
+                      <span className={styles.fieldLabel}>
+                        {mode === 'format'
+                          ? 'Raw Content'
+                          : 'Rough Notes / Sources'}
+                      </span>
                       <button
                         type="button"
                         className={styles.compactBtn}
-                        onClick={() => {
-                          setPendingRecommendation(null);
-                          setSelectionMode('manual');
-                        }}
+                        onClick={() => fileInputRef.current?.click()}
                       >
-                        Choose Manually
+                        <UploadIcon /> Upload File
                       </button>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        accept=".txt,.md,.tex,.csv,.json"
+                        style={{ display: 'none' }}
+                        onChange={e => void handleFileUpload(e)}
+                      />
+                    </div>
+                    <textarea
+                      className={styles.rawTextarea}
+                      placeholder={
+                        mode === 'format'
+                          ? 'Paste unstructured text, draft sections, references, markdown tables...'
+                          : 'Enter scattered notes, bullet ideas, partial findings...'
+                      }
+                      value={rawText}
+                      onChange={e => setRawText(e.target.value)}
+                    />
+                    <div style={{ fontSize: 10.5, opacity: 0.7 }}>
+                      {rawText.length.toLocaleString()} /{' '}
+                      {ARCHITECT_MAX_RAW_CHARS.toLocaleString()} chars ·
+                      Original wording is always preserved.
                     </div>
                   </div>
-                ) : null}
 
-                <div className={styles.panelSection}>
-                  <span className={styles.fieldLabel}>Formatting Template</span>
-                  <select
-                    className={styles.inputControl}
-                    value={selectedTemplate}
-                    onChange={e =>
-                      void handleTemplateChange(
-                        e.target.value as ArchitectTemplateId
-                      )
-                    }
-                  >
-                    {catalogTemplates.map(tpl => (
-                      <option key={tpl.template_id} value={tpl.template_id}>
-                        {tpl.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  <div className={styles.panelSection}>
+                    <span className={styles.fieldLabel}>
+                      Document Type Selection
+                    </span>
+                    <div className={styles.modeToggle}>
+                      <button
+                        type="button"
+                        className={styles.modeBtn}
+                        data-active={selectionMode === 'manual'}
+                        onClick={() => setSelectionMode('manual')}
+                      >
+                        Manual Select
+                      </button>
+                      <button
+                        type="button"
+                        className={styles.modeBtn}
+                        data-active={selectionMode === 'auto_detect'}
+                        onClick={() => setSelectionMode('auto_detect')}
+                      >
+                        Auto Detect
+                      </button>
+                    </div>
 
-                <div style={{ display: 'flex', gap: 8 }}>
-                  <button
-                    type="button"
-                    className={styles.primaryBtn}
-                    style={{ flex: 1 }}
-                    disabled={analyzing || !rawText.trim()}
-                    onClick={() => void handleAnalyze()}
-                  >
-                    {analyzing ? 'Analyzing...' : 'Analyze & Architect'}
-                  </button>
-                  {analyzing ? (
+                    {selectionMode === 'manual' ? (
+                      <select
+                        className={styles.inputControl}
+                        value={selectedDocType}
+                        onChange={e => {
+                          const nextType = e.target
+                            .value as ArchitectDocumentType;
+                          setSelectedDocType(nextType);
+                          const match = catalogTypes.find(
+                            c => c.type === nextType
+                          );
+                          if (match) {
+                            setSelectedTemplate(match.defaultTemplate);
+                          }
+                        }}
+                      >
+                        {groupedDocTypes.map(group => (
+                          <optgroup key={group.label} label={group.label}>
+                            {group.items.map(item => (
+                              <option key={item.type} value={item.type}>
+                                {item.label}
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                    ) : (
+                      <div style={{ fontSize: 11.5, opacity: 0.78 }}>
+                        AI will recommend the best matching category & await
+                        your approval before applying.
+                      </div>
+                    )}
+                  </div>
+
+                  {pendingRecommendation ? (
+                    <div className={styles.approvalBanner}>
+                      <strong>
+                        Recommended Type: {pendingRecommendation.label} (
+                        {pendingRecommendation.confidence})
+                      </strong>
+                      <span>{pendingRecommendation.reason}</span>
+                      <div style={{ display: 'flex', gap: 6 }}>
+                        <button
+                          type="button"
+                          className={styles.primaryBtn}
+                          style={{ padding: '4px 9px', fontSize: 11 }}
+                          onClick={() => void handleApproveRecommendation()}
+                        >
+                          Approve Recommendation
+                        </button>
+                        <button
+                          type="button"
+                          className={styles.compactBtn}
+                          onClick={() => {
+                            setPendingRecommendation(null);
+                            setSelectionMode('manual');
+                          }}
+                        >
+                          Choose Manually
+                        </button>
+                      </div>
+                    </div>
+                  ) : null}
+
+                  <div className={styles.panelSection}>
+                    <span className={styles.fieldLabel}>
+                      Formatting Template
+                    </span>
+                    <select
+                      className={styles.inputControl}
+                      value={selectedTemplate}
+                      onChange={e =>
+                        void handleTemplateChange(
+                          e.target.value as ArchitectTemplateId
+                        )
+                      }
+                    >
+                      {catalogTemplates.map(tpl => (
+                        <option key={tpl.template_id} value={tpl.template_id}>
+                          {tpl.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: 8 }}>
                     <button
                       type="button"
-                      className={styles.dangerBtn}
-                      onClick={handleCancelAnalyze}
+                      className={styles.primaryBtn}
+                      style={{ flex: 1 }}
+                      disabled={analyzing || !rawText.trim()}
+                      onClick={() => void handleAnalyze()}
                     >
-                      Cancel
+                      {analyzing ? 'Analyzing...' : 'Analyze & Architect'}
                     </button>
-                  ) : null}
+                    {analyzing ? (
+                      <button
+                        type="button"
+                        className={styles.dangerBtn}
+                        onClick={handleCancelAnalyze}
+                      >
+                        Cancel
+                      </button>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
-            </aside>
+              </aside>
+            ) : null}
 
             {/* CENTER PANEL: INTERACTIVE DETERMINISTIC PREVIEW */}
             <ArchitectPreview
@@ -676,16 +711,20 @@ export const DocumentArchitectPage = () => {
             />
 
             {/* RIGHT PANEL: 5-TAB AI ASSISTANT */}
-            <ArchitectAssistantPanel
-              state={state}
-              loadingSuggestions={loadingSuggestions}
-              validating={validating}
-              onGenerateSuggestions={focus =>
-                void handleGenerateSuggestions(focus)
-              }
-              onRevalidate={() => void handleRevalidate()}
-              onApplyMissingAnswers={ans => void handleApplyMissingAnswers(ans)}
-            />
+            {rightOpen ? (
+              <ArchitectAssistantPanel
+                state={state}
+                loadingSuggestions={loadingSuggestions}
+                validating={validating}
+                onGenerateSuggestions={focus =>
+                  void handleGenerateSuggestions(focus)
+                }
+                onRevalidate={() => void handleRevalidate()}
+                onApplyMissingAnswers={ans =>
+                  void handleApplyMissingAnswers(ans)
+                }
+              />
+            ) : null}
           </div>
         </div>
       </ViewBody>

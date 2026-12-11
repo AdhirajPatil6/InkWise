@@ -74,20 +74,20 @@ function originBadgeLabel(origin: ArchitectBlock['origin']) {
     case 'author_accepted_ai':
       return {
         text: 'Accepted AI',
-        bg: 'rgba(16, 185, 129, 0.14)',
-        color: '#047857',
+        bg: 'rgba(113, 113, 122, 0.10)',
+        color: '#3f3f46',
       };
     case 'author_edited':
       return {
         text: 'Author Edited',
-        bg: 'rgba(59, 130, 246, 0.14)',
-        color: '#1d4ed8',
+        bg: 'rgba(113, 113, 122, 0.10)',
+        color: '#3f3f46',
       };
     case 'ai_suggested':
       return {
         text: 'AI Suggested',
-        bg: 'rgba(245, 158, 11, 0.14)',
-        color: '#b45309',
+        bg: 'rgba(113, 113, 122, 0.10)',
+        color: '#52525b',
       };
     default:
       return null;
@@ -135,34 +135,101 @@ export const ArchitectPreview = ({
           <div
             className={styles.paperSheet}
             style={{
-              padding: '64px 56px',
+              padding: '72px 56px',
               minHeight: 540,
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
               textAlign: 'center',
-              gap: 10,
+              gap: 18,
               color: '#52525b',
             }}
           >
-            <strong style={{ fontSize: 18, color: '#18181b' }}>
-              InkWise AI Document Architect
-            </strong>
-            <p
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <span
+                style={{
+                  fontSize: 10.5,
+                  fontWeight: 600,
+                  letterSpacing: '0.08em',
+                  textTransform: 'uppercase',
+                  color: '#71717a',
+                }}
+              >
+                InkWise Typesetting & Structure Engine
+              </span>
+              <strong
+                style={{
+                  fontSize: 20,
+                  fontWeight: 600,
+                  letterSpacing: '-0.02em',
+                  color: '#18181b',
+                }}
+              >
+                Document Architect
+              </strong>
+            </div>
+            <div
               style={{
-                maxWidth: 460,
-                fontSize: 13,
-                lineHeight: 1.55,
-                margin: 0,
+                display: 'grid',
+                gridTemplateColumns: '1fr 1fr',
+                gap: 12,
+                maxWidth: 520,
+                width: '100%',
+                textAlign: 'left',
               }}
             >
-              Choose <strong>Mode A (Format My Content)</strong> to organize
-              existing writing cleanly with your wording intact, or{' '}
-              <strong>Mode B (Build My Document)</strong> to structure rough
-              notes and uncover missing sections without fabricating citations
-              or facts.
-            </p>
+              <div
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: 6,
+                  border: '1px solid #e4e4e7',
+                  background: '#fafafa',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: '#18181b',
+                    marginBottom: 4,
+                  }}
+                >
+                  Format My Content
+                </div>
+                <div
+                  style={{ fontSize: 12, lineHeight: 1.5, color: '#52525b' }}
+                >
+                  Organizes raw drafts into deterministic publication layouts
+                  with your original wording intact.
+                </div>
+              </div>
+              <div
+                style={{
+                  padding: '14px 16px',
+                  borderRadius: 6,
+                  border: '1px solid #e4e4e7',
+                  background: '#fafafa',
+                }}
+              >
+                <div
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    color: '#18181b',
+                    marginBottom: 4,
+                  }}
+                >
+                  Build My Document
+                </div>
+                <div
+                  style={{ fontSize: 12, lineHeight: 1.5, color: '#52525b' }}
+                >
+                  Structures scattered notes and surfaces missing sections
+                  without fabricating data or citations.
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -771,7 +838,8 @@ export const ArchitectPreview = ({
                                 style={{
                                   border: 'none',
                                   background: 'transparent',
-                                  color: '#6d28d9',
+                                  color: '#52525b',
+                                  textDecoration: 'underline',
                                   fontSize: 10,
                                   fontWeight: 600,
                                   cursor: 'pointer',

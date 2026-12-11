@@ -16,14 +16,11 @@ export type ArchitectRightTab =
   | 'formatting'
   | 'history';
 
-const COMPLETENESS_COLORS: Record<
-  ArchitectCompletenessStatus,
-  { bg: string; color: string }
-> = {
-  Detected: { bg: 'rgba(16, 185, 129, 0.14)', color: '#047857' },
-  Missing: { bg: 'rgba(239, 68, 68, 0.14)', color: '#dc2626' },
-  'Needs Review': { bg: 'rgba(245, 158, 11, 0.16)', color: '#b45309' },
-  Incomplete: { bg: 'rgba(245, 158, 11, 0.14)', color: '#b45309' },
+const COMPLETENESS_DOTS: Record<ArchitectCompletenessStatus, string> = {
+  Detected: '#6b7280',
+  Missing: '#a16262',
+  'Needs Review': '#9a8255',
+  Incomplete: '#9a8255',
 };
 
 export interface ArchitectAssistantPanelProps {
@@ -82,30 +79,26 @@ export const ArchitectAssistantPanel = ({
           <span
             className={styles.badge}
             style={{
-              background: 'rgba(112, 64, 200, 0.14)',
-              color: '#6d28d9',
               textTransform: 'uppercase',
             }}
           >
             {s.category}
           </span>
-          <span
-            className={styles.badge}
-            style={{
-              background:
-                s.status === 'accepted'
-                  ? 'rgba(16, 185, 129, 0.14)'
-                  : s.status === 'rejected'
-                    ? 'rgba(239, 68, 68, 0.12)'
-                    : 'rgba(148, 163, 184, 0.16)',
-              color:
-                s.status === 'accepted'
-                  ? '#047857'
-                  : s.status === 'rejected'
-                    ? '#dc2626'
-                    : '#52525b',
-            }}
-          >
+          <span className={styles.badge}>
+            <span
+              style={{
+                width: 5,
+                height: 5,
+                borderRadius: 999,
+                background:
+                  s.status === 'accepted'
+                    ? '#6b7280'
+                    : s.status === 'rejected'
+                      ? '#a16262'
+                      : 'currentColor',
+                opacity: s.status === 'pending' ? 0.5 : 1,
+              }}
+            />
             {s.status}
           </span>
         </div>
@@ -136,11 +129,11 @@ export const ArchitectAssistantPanel = ({
           <div
             style={{
               fontSize: 11.5,
-              padding: 8,
+              padding: '7px 10px',
               borderRadius: 6,
-              background: 'rgba(112, 64, 200, 0.06)',
-              borderLeft: '2px solid #7c3aed',
-              lineHeight: 1.45,
+              background: 'var(--affine-background-primary-color)',
+              borderLeft: '2px solid var(--affine-text-secondary-color)',
+              lineHeight: 1.5,
             }}
           >
             {s.suggested_text}
@@ -407,7 +400,7 @@ export const ArchitectAssistantPanel = ({
             </div>
 
             {doc.completeness.map((c, idx) => {
-              const badgeStyle = COMPLETENESS_COLORS[c.status];
+              const dotColor = COMPLETENESS_DOTS[c.status];
               return (
                 <div key={idx} className={styles.card}>
                   <div
@@ -418,13 +411,15 @@ export const ArchitectAssistantPanel = ({
                     }}
                   >
                     <strong style={{ fontSize: 12.5 }}>{c.section}</strong>
-                    <span
-                      className={styles.badge}
-                      style={{
-                        background: badgeStyle.bg,
-                        color: badgeStyle.color,
-                      }}
-                    >
+                    <span className={styles.badge}>
+                      <span
+                        style={{
+                          width: 5,
+                          height: 5,
+                          borderRadius: 999,
+                          background: dotColor,
+                        }}
+                      />
                       {c.status}
                     </span>
                   </div>
@@ -524,9 +519,10 @@ export const ArchitectAssistantPanel = ({
                 <div
                   style={{
                     fontSize: 11,
-                    padding: 8,
+                    padding: '8px 10px',
                     borderRadius: 6,
-                    background: 'rgba(112, 64, 200, 0.06)',
+                    background: 'var(--affine-background-primary-color)',
+                    border: '1px solid var(--affine-border-color)',
                   }}
                 >
                   <strong>Implemented Scope:</strong>{' '}
