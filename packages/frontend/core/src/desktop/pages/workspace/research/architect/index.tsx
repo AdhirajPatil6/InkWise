@@ -12,6 +12,7 @@ import {
 } from '@affine/core/modules/research';
 import {
   ViewBody,
+  ViewHeader,
   ViewIcon,
   ViewTitle,
   WorkbenchService,
@@ -96,15 +97,20 @@ export const DocumentArchitectPage = () => {
     researchService
       .getArchitectTemplates(ctrl.signal)
       .then(res => {
+        if (ctrl.signal.aborted) return;
         setCatalogTypes(res.document_types);
         setCatalogTemplates(res.templates);
       })
       .catch(err => {
-        if (!(err instanceof DOMException && err.name === 'AbortError')) {
-          setErrorMsg(
-            err instanceof Error ? err.message : 'Failed to load templates.'
-          );
+        if (
+          ctrl.signal.aborted ||
+          (err instanceof DOMException && err.name === 'AbortError')
+        ) {
+          return;
         }
+        setErrorMsg(
+          err instanceof Error ? err.message : 'Failed to load templates.'
+        );
       });
     return () => ctrl.abort();
   }, [researchService]);
@@ -438,49 +444,50 @@ export const DocumentArchitectPage = () => {
     <>
       <ViewTitle title="AI Document Architect" />
       <ViewIcon icon="ai" />
+      <ViewHeader>
+        <header className={styles.topBar}>
+          <div className={styles.topBarLeft}>
+            <button
+              type="button"
+              className={styles.iconToggleBtn}
+              data-active={leftOpen}
+              onClick={() => setLeftOpen(o => !o)}
+              title={leftOpen ? 'Hide Input Panel' : 'Show Input Panel'}
+              aria-label="Toggle Document Input Panel"
+            >
+              <SidebarIcon />
+            </button>
+            <span className={styles.topBarDivider} />
+            <PageIcon style={{ fontSize: 16, opacity: 0.75 }} />
+            <h1 className={styles.titleHeading}>Document Architect</h1>
+            <span className={styles.topBarDivider} />
+            <span className={styles.subtitlePill}>
+              Author-in-Control · Non-Destructive
+            </span>
+          </div>
+          <div className={styles.topBarActions}>
+            {statusMsg ? (
+              <span className={styles.statusText} title={statusMsg}>
+                {statusMsg}
+              </span>
+            ) : null}
+            <button
+              type="button"
+              className={styles.iconToggleBtn}
+              data-active={rightOpen}
+              onClick={() => setRightOpen(o => !o)}
+              title={
+                rightOpen ? 'Hide Audit Inspector' : 'Show Audit Inspector'
+              }
+              aria-label="Toggle Architect Inspector"
+            >
+              <RightSidebarIcon />
+            </button>
+          </div>
+        </header>
+      </ViewHeader>
       <ViewBody>
         <div className={styles.pageRoot}>
-          <header className={styles.topBar}>
-            <div className={styles.topBarLeft}>
-              <button
-                type="button"
-                className={styles.iconToggleBtn}
-                data-active={leftOpen}
-                onClick={() => setLeftOpen(o => !o)}
-                title={leftOpen ? 'Hide Input Panel' : 'Show Input Panel'}
-                aria-label="Toggle Document Input Panel"
-              >
-                <SidebarIcon />
-              </button>
-              <span className={styles.topBarDivider} />
-              <PageIcon style={{ fontSize: 16, opacity: 0.75 }} />
-              <h1 className={styles.titleHeading}>Document Architect</h1>
-              <span className={styles.topBarDivider} />
-              <span className={styles.subtitlePill}>
-                Author-in-Control · Non-Destructive
-              </span>
-            </div>
-            <div className={styles.topBarActions}>
-              {statusMsg ? (
-                <span className={styles.statusText} title={statusMsg}>
-                  {statusMsg}
-                </span>
-              ) : null}
-              <button
-                type="button"
-                className={styles.iconToggleBtn}
-                data-active={rightOpen}
-                onClick={() => setRightOpen(o => !o)}
-                title={
-                  rightOpen ? 'Hide Audit Inspector' : 'Show Audit Inspector'
-                }
-                aria-label="Toggle Architect Inspector"
-              >
-                <RightSidebarIcon />
-              </button>
-            </div>
-          </header>
-
           {errorMsg ? (
             <div style={{ padding: '8px 16px 0' }}>
               <div className={styles.errorBanner}>{errorMsg}</div>
@@ -515,10 +522,10 @@ export const DocumentArchitectPage = () => {
                   </div>
 
                   <div className={styles.panelSection}>
-                    <span className={styles.fieldLabel}>Optional Title</span>
+                    <span className={styles.fieldLabel}>Document Title</span>
                     <input
                       className={styles.inputControl}
-                      placeholder="Auto-detected if left blank"
+                      placeholder="Optional — auto-detected from content"
                       value={titleHint}
                       onChange={e => setTitleHint(e.target.value)}
                     />
@@ -534,8 +541,8 @@ export const DocumentArchitectPage = () => {
                     >
                       <span className={styles.fieldLabel}>
                         {mode === 'format'
-                          ? 'Raw Content'
-                          : 'Rough Notes / Sources'}
+                          ? 'Source Content'
+                          : 'Rough Notes & Key Points'}
                       </span>
                       <button
                         type="button"
@@ -552,20 +559,24 @@ export const DocumentArchitectPage = () => {
                         onChange={e => void handleFileUpload(e)}
                       />
                     </div>
-                    <textarea
-                      className={styles.rawTextarea}
-                      placeholder={
-                        mode === 'format'
-                          ? 'Paste unstructured text, draft sections, references, markdown tables...'
-                          : 'Enter scattered notes, bullet ideas, partial findings...'
-                      }
-                      value={rawText}
-                      onChange={e => setRawText(e.target.value)}
-                    />
-                    <div style={{ fontSize: 10.5, opacity: 0.7 }}>
-                      {rawText.length.toLocaleString()} /{' '}
-                      {ARCHITECT_MAX_RAW_CHARS.toLocaleString()} chars ·
-                      Original wording is always preserved.
+                    <div className={styles.inputCard}>
+                      <textarea
+                        className={styles.rawTextarea}
+                        placeholder={
+                          mode === 'format'
+                            ? 'Paste draft paragraphs, section headings, markdown tables, or references.\nStructure is normalized cleanly while preserving every word.'
+                            : 'Enter scattered notes, bullet ideas, hypotheses, or partial findings.\nOrganized into structured sections without fabricating facts or citations.'
+                        }
+                        value={rawText}
+                        onChange={e => setRawText(e.target.value)}
+                      />
+                      <div className={styles.composerFooter}>
+                        <span>
+                          {rawText.length.toLocaleString()} /{' '}
+                          {ARCHITECT_MAX_RAW_CHARS.toLocaleString()} chars
+                        </span>
+                        <span>Wording preserved</span>
+                      </div>
                     </div>
                   </div>
 

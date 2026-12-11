@@ -18,11 +18,10 @@ export const topBar = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   gap: 12,
-  height: 48,
-  minHeight: 48,
-  padding: '0 14px',
-  background: cssVarV2('layer/background/primary'),
-  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  width: '100%',
+  height: '100%',
+  padding: '0 4px',
+  background: 'transparent',
   flexShrink: 0,
 });
 
@@ -215,31 +214,77 @@ export const modeBtn = style({
 
 export const inputControl = style({
   width: '100%',
-  padding: '7px 10px',
+  height: 34,
+  padding: '0 10px',
   fontSize: 12.5,
-  borderRadius: 7,
+  borderRadius: 8,
   border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   background: cssVarV2('layer/background/secondary'),
   color: cssVarV2('text/primary'),
   outline: 'none',
-  transition: 'border-color 0.14s ease',
+  transition: 'border-color 0.14s ease, background-color 0.14s ease',
   selectors: {
+    '&::placeholder': {
+      color: cssVarV2('text/placeholder'),
+    },
+    '&:hover:not(:focus)': {
+      borderColor: cssVarV2('text/disable'),
+    },
     '&:focus': {
-      borderColor: cssVarV2('text/secondary'),
+      borderColor: 'rgb(51, 118, 205)',
+      background: cssVarV2('layer/background/primary'),
     },
   },
 });
 
-export const rawTextarea = style([
-  inputControl,
-  {
-    minHeight: 230,
-    resize: 'vertical',
-    fontFamily: cssVar('fontMonoFamily'),
-    fontSize: 12,
-    lineHeight: 1.55,
+export const inputCard = style({
+  display: 'flex',
+  flexDirection: 'column',
+  borderRadius: 9,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  background: cssVarV2('layer/background/secondary'),
+  overflow: 'hidden',
+  transition: 'border-color 0.14s ease, background-color 0.14s ease',
+  selectors: {
+    '&:focus-within': {
+      borderColor: 'rgb(51, 118, 205)',
+      background: cssVarV2('layer/background/primary'),
+    },
   },
-]);
+});
+
+export const rawTextarea = style({
+  width: '100%',
+  minHeight: 230,
+  padding: '10px 12px',
+  border: 'none',
+  background: 'transparent',
+  color: cssVarV2('text/primary'),
+  outline: 'none',
+  resize: 'vertical',
+  fontFamily: cssVar('fontMonoFamily'),
+  fontSize: 12,
+  lineHeight: 1.6,
+  selectors: {
+    '&::placeholder': {
+      color: cssVarV2('text/placeholder'),
+      fontFamily: cssVar('fontSansFamily'),
+      lineHeight: 1.55,
+    },
+  },
+});
+
+export const composerFooter = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 8,
+  padding: '6px 10px',
+  borderTop: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  fontSize: 10.5,
+  color: cssVarV2('text/secondary'),
+  fontVariantNumeric: 'tabular-nums',
+});
 
 export const primaryBtn = style({
   padding: '7px 12px',
