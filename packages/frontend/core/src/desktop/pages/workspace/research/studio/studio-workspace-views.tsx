@@ -316,13 +316,6 @@ export const StudioWorkspaceViews = ({
                 >
                   <UploadIcon /> Upload PDF
                 </button>
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={() => workbench.open('/research/library')}
-                >
-                  Open Full Library
-                </button>
               </div>
             </div>
 
@@ -588,13 +581,6 @@ export const StudioWorkspaceViews = ({
                   onClick={() => setShowBibtexBox(b => !b)}
                 >
                   <PlusIcon /> Import BibTeX
-                </button>
-                <button
-                  type="button"
-                  className={styles.secondaryBtn}
-                  onClick={() => workbench.open('/research/references')}
-                >
-                  Full Reference Manager
                 </button>
               </div>
             </div>

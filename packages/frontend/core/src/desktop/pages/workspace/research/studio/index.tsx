@@ -120,8 +120,7 @@ export const AcademicWritingStudioPage = () => {
 
   // Workspace view & document state (preserved across tab switches)
   const [activeTab, setActiveTab] = useState<StudioWorkspaceTab>('editor');
-  const [referenceBucket, setReferenceBucket] =
-    useState<ReferenceFilterBucket>('all');
+  const [referenceBucket] = useState<ReferenceFilterBucket>('all');
   const [activeDoc, setActiveDoc] = useState<ResearchDocumentObjectType | null>(
     null
   );
@@ -1174,7 +1173,7 @@ export const AcademicWritingStudioPage = () => {
               const page = editorContainerRef.current?.page;
               if (page?.canRedo) page.redo();
             }}
-            onBack={() => workbench.open('/research')}
+            onBack={() => workbench.open('/research/architect')}
             onRenameTitle={nextTitle => {
               if (!content) return;
               handleContentChange({ ...content, title: nextTitle });
@@ -1269,7 +1268,6 @@ export const AcademicWritingStudioPage = () => {
                   projects={projects}
                   documents={documents}
                   papers={papers}
-                  references={references}
                   folders={explorerFolders}
                   activeDocId={activeDoc?.id}
                   content={content}
@@ -1289,11 +1287,6 @@ export const AcademicWritingStudioPage = () => {
                   onOpenTemplate={tpl => {
                     handleCreateFromTemplate(tpl).catch(() => undefined);
                   }}
-                  onOpenReferencesBucket={bucket => {
-                    setReferenceBucket(bucket);
-                    setActiveTab('references');
-                  }}
-                  onOpenTab={setActiveTab}
                   onCreateDocument={opts => {
                     setNewProjectId(opts?.projectId ?? '');
                     setPendingFolderId(opts?.folderId ?? null);

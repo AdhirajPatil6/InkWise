@@ -23,7 +23,6 @@ import {
   ViewHeader,
   ViewIcon,
   ViewTitle,
-  WorkbenchService,
 } from '@affine/core/modules/workbench';
 import {
   AiOutlineIcon,
@@ -344,7 +343,6 @@ export const ResearchPaperReaderPage = () => {
   const researchService = useService(ResearchService);
   const gapService = useServiceOptional(KnowledgeGapService);
   const pdfService = useService(PDFService);
-  const workbench = useService(WorkbenchService).workbench;
 
   const [paper, setPaper] = useState<ResearchPaperObjectType | null>(null);
   const [annotations, setAnnotations] = useState<
@@ -560,13 +558,6 @@ export const ResearchPaperReaderPage = () => {
       <ViewHeader>
         <div className={styles.headerBar}>
           <div className={styles.headerTitleGroup} style={{ minWidth: 0 }}>
-            <button
-              type="button"
-              className={styles.secondaryBtn}
-              onClick={() => workbench.open('/research/library')}
-            >
-              Library
-            </button>
             <span
               style={{
                 overflow: 'hidden',

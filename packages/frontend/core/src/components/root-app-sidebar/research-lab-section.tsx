@@ -9,37 +9,14 @@ import { WorkbenchService } from '@affine/core/modules/workbench';
 import {
   AiOutlineIcon,
   BookmarkIcon,
-  BookPanelIcon,
-  CheckBoxCheckLinearIcon,
   ExperimentIcon,
-  FolderIcon,
   PageIcon,
-  QuoteIcon,
-  ViewLayersIcon,
 } from '@blocksuite/icons/rc';
 import { useLiveData, useService } from '@toeverything/infra';
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 const RESEARCH_NAV_ITEMS = [
-  {
-    label: 'Research Dashboard',
-    to: '/research',
-    icon: <ExperimentIcon />,
-    exact: true,
-  },
-  {
-    label: 'Research Projects',
-    to: '/research/projects',
-    icon: <FolderIcon />,
-  },
-  { label: 'Paper Library', to: '/research/library', icon: <BookPanelIcon /> },
-  {
-    label: 'Literature Review',
-    to: '/research/literature',
-    icon: <ViewLayersIcon />,
-  },
-  { label: 'References', to: '/research/references', icon: <QuoteIcon /> },
   {
     label: 'Document Architect',
     to: '/research/architect',
@@ -49,11 +26,6 @@ const RESEARCH_NAV_ITEMS = [
     label: 'Deep Insights',
     to: '/research/insights',
     icon: <ExperimentIcon />,
-  },
-  {
-    label: 'Research Tasks',
-    to: '/research/tasks',
-    icon: <CheckBoxCheckLinearIcon />,
   },
 ];
 
@@ -99,9 +71,8 @@ export const ResearchLabSidebarSection = () => {
   return (
     <CollapsibleSection path={['research-lab']} title="RESEARCH LAB">
       {RESEARCH_NAV_ITEMS.map(item => {
-        const active = item.exact
-          ? pathname === item.to
-          : pathname === item.to || pathname.startsWith(`${item.to}/`);
+        const active =
+          pathname === item.to || pathname.startsWith(`${item.to}/`);
         return (
           <MenuLinkItem
             key={item.to}
@@ -125,13 +96,6 @@ export const ResearchLabSidebarSection = () => {
           Paper Reader
         </MenuLinkItem>
       ) : null}
-      <MenuLinkItem
-        icon={<AiOutlineIcon />}
-        active={false}
-        to="/research?assistant=1"
-      >
-        Research AI
-      </MenuLinkItem>
     </CollapsibleSection>
   );
 };

@@ -5,7 +5,6 @@ import {
   type ResearchPaperObjectType,
   type ResearchProjectObjectType,
   ResearchReadingStatus,
-  type ResearchReferenceObjectType,
   ResearchTemplateType,
 } from '@affine/core/modules/research';
 import {
@@ -15,7 +14,6 @@ import {
   DeleteIcon,
   DuplicateIcon,
   EditIcon,
-  ExperimentIcon,
   FileIcon,
   FolderIcon,
   MoreHorizontalIcon,
@@ -30,9 +28,13 @@ import { useMemo, useState } from 'react';
 
 import * as styles from '../research.css';
 import * as studioStyles from './studio-layout.css';
-import type { StudioWorkspaceTab } from './studio-top-toolbar';
 
-export type ReferenceFilterBucket = 'all' | 'ieee' | 'apa' | 'bibtex' | 'unverified';
+export type ReferenceFilterBucket =
+  | 'all'
+  | 'ieee'
+  | 'apa'
+  | 'bibtex'
+  | 'unverified';
 
 interface ContextMenuState {
   x: number;
@@ -47,7 +49,6 @@ export interface ResearchExplorerSidebarProps {
   projects: ResearchProjectObjectType[];
   documents: ResearchDocumentObjectType[];
   papers: ResearchPaperObjectType[];
-  references: ResearchReferenceObjectType[];
   folders: ResearchExplorerFolder[];
   activeDocId?: string;
   content: AcademicDocumentContent | null;
@@ -57,13 +58,18 @@ export interface ResearchExplorerSidebarProps {
   onSelectDocument: (doc: ResearchDocumentObjectType) => void;
   onOpenPaper: (paper: ResearchPaperObjectType) => void;
   onOpenTemplate: (template: ResearchTemplateType) => void;
-  onOpenReferencesBucket: (bucket: ReferenceFilterBucket) => void;
-  onOpenTab: (tab: StudioWorkspaceTab) => void;
   onCreateDocument: (opts?: { projectId?: string; folderId?: string }) => void;
-  onCreateFolder: (name: string, parentId: string | null, projectId?: string | null) => void;
+  onCreateFolder: (
+    name: string,
+    parentId: string | null,
+    projectId?: string | null
+  ) => void;
   onRenameFolder: (folderId: string, nextName: string) => void;
   onDeleteFolder: (folderId: string) => void;
-  onRenameDocument: (doc: ResearchDocumentObjectType, nextTitle: string) => void;
+  onRenameDocument: (
+    doc: ResearchDocumentObjectType,
+    nextTitle: string
+  ) => void;
   onDuplicateDocument: (doc: ResearchDocumentObjectType) => void;
   onDeleteDocument: (doc: ResearchDocumentObjectType) => void;
   onMoveDocumentToTarget: (
@@ -75,7 +81,10 @@ export interface ResearchExplorerSidebarProps {
 }
 
 const TEMPLATE_ITEMS: Array<{ type: ResearchTemplateType; label: string }> = [
-  { type: ResearchTemplateType.ieee_conference, label: 'IEEE Conference Paper' },
+  {
+    type: ResearchTemplateType.ieee_conference,
+    label: 'IEEE Conference Paper',
+  },
   { type: ResearchTemplateType.ieee_journal, label: 'IEEE Journal Paper' },
   { type: ResearchTemplateType.research_proposal, label: 'Research Proposal' },
   { type: ResearchTemplateType.literature_review, label: 'Literature Review' },
@@ -87,7 +96,6 @@ export const ResearchExplorerSidebar = ({
   projects,
   documents,
   papers,
-  references,
   folders,
   activeDocId,
   content,
@@ -97,8 +105,6 @@ export const ResearchExplorerSidebar = ({
   onSelectDocument,
   onOpenPaper,
   onOpenTemplate,
-  onOpenReferencesBucket,
-  onOpenTab,
   onCreateDocument,
   onCreateFolder,
   onRenameFolder,
@@ -154,8 +160,7 @@ export const ResearchExplorerSidebar = ({
   }, [folders]);
 
   const filteredDocs = useMemo(
-    () =>
-      documents.filter(d => !q || d.title.toLowerCase().includes(q)),
+    () => documents.filter(d => !q || d.title.toLowerCase().includes(q)),
     [documents, q]
   );
 
@@ -183,20 +188,10 @@ export const ResearchExplorerSidebar = ({
         p => p.readingStatus === ResearchReadingStatus.completed
       ),
       important: filteredPapers.filter(
-        p =>
-          p.readingStatus === ResearchReadingStatus.important || p.isFavorite
+        p => p.readingStatus === ResearchReadingStatus.important || p.isFavorite
       ),
     };
   }, [filteredPapers]);
-
-  const referenceBuckets = useMemo(() => {
-    return {
-      ieee: references.filter(r => r.citationStyle === 'ieee').length,
-      apa: references.filter(r => r.citationStyle === 'apa').length,
-      bibtex: references.filter(r => Boolean(r.bibtex?.trim())).length,
-      unverified: references.filter(r => !r.doi?.trim()).length,
-    };
-  }, [references]);
 
   const noteItems = useMemo(
     () => papers.filter(p => Boolean(p.personalNotesDocId)),
@@ -230,7 +225,13 @@ export const ResearchExplorerSidebar = ({
         }}
         title={doc.title}
       >
-        <PageIcon style={{ fontSize: 16, flexShrink: 0, color: isSelected ? '#FFFFFF' : '#27272A' }} />
+        <PageIcon
+          style={{
+            fontSize: 16,
+            flexShrink: 0,
+            color: isSelected ? '#FFFFFF' : '#27272A',
+          }}
+        />
         {isRenamingThis ? (
           <input
             autoFocus
@@ -250,7 +251,10 @@ export const ResearchExplorerSidebar = ({
               }
             }}
             onBlur={() => {
-              if (renaming.value.trim() && renaming.value.trim() !== doc.title) {
+              if (
+                renaming.value.trim() &&
+                renaming.value.trim() !== doc.title
+              ) {
                 onRenameDocument(doc, renaming.value.trim());
               }
               setRenaming(null);
@@ -330,9 +334,13 @@ export const ResearchExplorerSidebar = ({
             }}
           >
             {open ? (
-              <ArrowDownSmallIcon style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }} />
+              <ArrowDownSmallIcon
+                style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }}
+              />
             ) : (
-              <ArrowRightSmallIcon style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }} />
+              <ArrowRightSmallIcon
+                style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }}
+              />
             )}
             <FolderIcon
               style={{ fontSize: 16, color: '#171717', flexShrink: 0 }}
@@ -375,7 +383,12 @@ export const ResearchExplorerSidebar = ({
                 }}
               />
             ) : (
-              <span className={studioStyles.treeRowLabel} style={{ fontWeight: 600 }}>{folder.name}</span>
+              <span
+                className={studioStyles.treeRowLabel}
+                style={{ fontWeight: 600 }}
+              >
+                {folder.name}
+              </span>
             )}
           </div>
           {open ? (
@@ -401,7 +414,14 @@ export const ResearchExplorerSidebar = ({
       {/* Header */}
       <div className={studioStyles.sidebarHeader}>
         <span className={studioStyles.sidebarTitle}>Research Explorer</span>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 3, position: 'relative' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 3,
+            position: 'relative',
+          }}
+        >
           <button
             type="button"
             className={studioStyles.iconBtn}
@@ -487,7 +507,11 @@ export const ResearchExplorerSidebar = ({
                 type="button"
                 className={studioStyles.dropdownItem}
                 onClick={() => {
-                  setNewFolderInput({ parentId: null, projectId: null, name: '' });
+                  setNewFolderInput({
+                    parentId: null,
+                    projectId: null,
+                    name: '',
+                  });
                   setMoreOpen(false);
                 }}
               >
@@ -511,7 +535,9 @@ export const ResearchExplorerSidebar = ({
             border: '1px solid #D4D4DC',
           }}
         >
-          <SearchIcon style={{ fontSize: 16, color: '#27272A', flexShrink: 0 }} />
+          <SearchIcon
+            style={{ fontSize: 16, color: '#27272A', flexShrink: 0 }}
+          />
           <input
             value={search}
             onChange={e => setSearch(e.target.value)}
@@ -697,10 +723,7 @@ export const ResearchExplorerSidebar = ({
                       disabled={idx === 0}
                       onClick={() => {
                         const next = [...content.sections];
-                        [next[idx - 1], next[idx]] = [
-                          next[idx],
-                          next[idx - 1],
-                        ];
+                        [next[idx - 1], next[idx]] = [next[idx], next[idx - 1]];
                         onChangeContent({ ...content, sections: next });
                       }}
                       title="Move up"
@@ -714,10 +737,7 @@ export const ResearchExplorerSidebar = ({
                       disabled={idx === content.sections.length - 1}
                       onClick={() => {
                         const next = [...content.sections];
-                        [next[idx + 1], next[idx]] = [
-                          next[idx],
-                          next[idx + 1],
-                        ];
+                        [next[idx + 1], next[idx]] = [next[idx], next[idx + 1]];
                         onChangeContent({ ...content, sections: next });
                       }}
                       title="Move down"
@@ -758,13 +778,13 @@ export const ResearchExplorerSidebar = ({
           </div>
         ) : null}
 
-        {/* 1. RESEARCH PROJECTS */}
+        {/* 1. MANUSCRIPTS */}
         <div
           className={studioStyles.treeSectionHeader}
           style={{ cursor: 'pointer', marginTop: 0 }}
           onClick={() => toggle('projects')}
         >
-          <span>Research Projects</span>
+          <span>Manuscripts</span>
           <span>{isExpanded('projects', true) ? '▾' : '▸'}</span>
         </div>
 
@@ -783,7 +803,9 @@ export const ResearchExplorerSidebar = ({
                     data-drag-over={dragOverId === pKey}
                     onClick={() => toggle(pKey)}
                     onDragOver={e => {
-                      if (e.dataTransfer.types.includes('text/research-doc-id')) {
+                      if (
+                        e.dataTransfer.types.includes('text/research-doc-id')
+                      ) {
                         e.preventDefault();
                         setDragOverId(pKey);
                       }
@@ -792,7 +814,9 @@ export const ResearchExplorerSidebar = ({
                     onDrop={e => {
                       e.preventDefault();
                       setDragOverId(null);
-                      const docId = e.dataTransfer.getData('text/research-doc-id');
+                      const docId = e.dataTransfer.getData(
+                        'text/research-doc-id'
+                      );
                       if (docId) {
                         onMoveDocumentToTarget(docId, {
                           projectId: project.id,
@@ -812,14 +836,29 @@ export const ResearchExplorerSidebar = ({
                     }}
                   >
                     {open ? (
-                      <ArrowDownSmallIcon style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }} />
+                      <ArrowDownSmallIcon
+                        style={{
+                          fontSize: 16,
+                          flexShrink: 0,
+                          color: '#27272A',
+                        }}
+                      />
                     ) : (
-                      <ArrowRightSmallIcon style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }} />
+                      <ArrowRightSmallIcon
+                        style={{
+                          fontSize: 16,
+                          flexShrink: 0,
+                          color: '#27272A',
+                        }}
+                      />
                     )}
                     <FolderIcon
                       style={{ fontSize: 17, color: '#171717', flexShrink: 0 }}
                     />
-                    <span className={studioStyles.treeRowLabel} style={{ fontWeight: 700, color: '#111827' }}>
+                    <span
+                      className={studioStyles.treeRowLabel}
+                      style={{ fontWeight: 700, color: '#111827' }}
+                    >
                       {project.title}
                     </span>
                   </div>
@@ -860,13 +899,13 @@ export const ResearchExplorerSidebar = ({
           </>
         ) : null}
 
-        {/* 2. RESEARCH LIBRARY */}
+        {/* 2. PAPERS */}
         <div
           className={studioStyles.treeSectionHeader}
           style={{ cursor: 'pointer' }}
           onClick={() => toggle('library')}
         >
-          <span>Research Library ({papers.length})</span>
+          <span>Papers ({papers.length})</span>
           <span>{isExpanded('library', true) ? '▾' : '▸'}</span>
         </div>
 
@@ -889,15 +928,41 @@ export const ResearchExplorerSidebar = ({
                     onClick={() => toggle(bKey)}
                   >
                     {open ? (
-                      <ArrowDownSmallIcon style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }} />
+                      <ArrowDownSmallIcon
+                        style={{
+                          fontSize: 16,
+                          flexShrink: 0,
+                          color: '#27272A',
+                        }}
+                      />
                     ) : (
-                      <ArrowRightSmallIcon style={{ fontSize: 16, flexShrink: 0, color: '#27272A' }} />
+                      <ArrowRightSmallIcon
+                        style={{
+                          fontSize: 16,
+                          flexShrink: 0,
+                          color: '#27272A',
+                        }}
+                      />
                     )}
                     <BookPanelIcon
                       style={{ fontSize: 16, color: '#171717', flexShrink: 0 }}
                     />
-                    <span className={studioStyles.treeRowLabel} style={{ fontWeight: 600 }}>{label}</span>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: '#3F3F46', background: '#E4E4E9', padding: '1px 7px', borderRadius: 999 }}>
+                    <span
+                      className={studioStyles.treeRowLabel}
+                      style={{ fontWeight: 600 }}
+                    >
+                      {label}
+                    </span>
+                    <span
+                      style={{
+                        fontSize: 12,
+                        fontWeight: 700,
+                        color: '#3F3F46',
+                        background: '#E4E4E9',
+                        padding: '1px 7px',
+                        borderRadius: 999,
+                      }}
+                    >
                       {items.length}
                     </span>
                   </div>
@@ -929,40 +994,7 @@ export const ResearchExplorerSidebar = ({
           </>
         ) : null}
 
-        {/* 3. REFERENCES */}
-        <div
-          className={studioStyles.treeSectionHeader}
-          style={{ cursor: 'pointer' }}
-          onClick={() => toggle('references')}
-        >
-          <span>References ({references.length})</span>
-          <span>{isExpanded('references', false) ? '▾' : '▸'}</span>
-        </div>
-
-        {isExpanded('references', false) ? (
-          <>
-            {(
-              [
-                ['ieee', 'IEEE References', referenceBuckets.ieee],
-                ['apa', 'APA References', referenceBuckets.apa],
-                ['bibtex', 'Imported BibTeX', referenceBuckets.bibtex],
-                ['unverified', 'Unverified References', referenceBuckets.unverified],
-              ] as const
-            ).map(([bucket, label, count]) => (
-              <div
-                key={bucket}
-                className={studioStyles.treeRow}
-                onClick={() => onOpenReferencesBucket(bucket)}
-              >
-                <QuoteIcon style={{ fontSize: 16, color: '#171717', flexShrink: 0 }} />
-                <span className={studioStyles.treeRowLabel}>{label}</span>
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#3F3F46', background: '#E4E4E9', padding: '1px 7px', borderRadius: 999 }}>{count}</span>
-              </div>
-            ))}
-          </>
-        ) : null}
-
-        {/* 4. TEMPLATES */}
+        {/* 3. TEMPLATES */}
         <div
           className={studioStyles.treeSectionHeader}
           style={{ cursor: 'pointer' }}
@@ -989,29 +1021,18 @@ export const ResearchExplorerSidebar = ({
           </>
         ) : null}
 
-        {/* 5. DATASETS & NOTES */}
+        {/* 4. RESEARCH NOTES */}
         <div
           className={studioStyles.treeSectionHeader}
           style={{ cursor: 'pointer' }}
           onClick={() => toggle('datasets')}
         >
-          <span>Datasets & Research Notes</span>
+          <span>Research Notes</span>
           <span>{isExpanded('datasets', false) ? '▾' : '▸'}</span>
         </div>
 
         {isExpanded('datasets', false) ? (
           <>
-            <div
-              className={studioStyles.treeRow}
-              onClick={() => onOpenTab('literature')}
-            >
-              <ExperimentIcon
-                style={{ fontSize: 16, color: '#171717', flexShrink: 0 }}
-              />
-              <span className={studioStyles.treeRowLabel}>
-                Literature Matrix & Experiments
-              </span>
-            </div>
             {noteItems.map(p => (
               <div
                 key={p.id}
@@ -1021,7 +1042,9 @@ export const ResearchExplorerSidebar = ({
                 }
                 title={`Notes: ${p.title}`}
               >
-                <PageIcon style={{ fontSize: 16, color: '#27272A', flexShrink: 0 }} />
+                <PageIcon
+                  style={{ fontSize: 16, color: '#27272A', flexShrink: 0 }}
+                />
                 <span className={studioStyles.treeRowLabel}>
                   Notes — {p.title}
                 </span>
@@ -1062,7 +1085,13 @@ export const ResearchExplorerSidebar = ({
                   setMenu(null);
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
                   <EditIcon /> Rename
                 </span>
               </button>
@@ -1075,7 +1104,13 @@ export const ResearchExplorerSidebar = ({
                   setMenu(null);
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
                   <DuplicateIcon /> Duplicate
                 </span>
               </button>
@@ -1089,7 +1124,13 @@ export const ResearchExplorerSidebar = ({
                   setMenu(null);
                 }}
               >
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                  }}
+                >
                   <DeleteIcon /> Delete
                 </span>
               </button>

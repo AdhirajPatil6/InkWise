@@ -29,10 +29,6 @@ export type StudioWorkspaceTab =
 
 const WORKSPACE_TABS: Array<{ id: StudioWorkspaceTab; label: string }> = [
   { id: 'editor', label: 'Editor' },
-  { id: 'library', label: 'Research Library' },
-  { id: 'literature', label: 'Literature Review' },
-  { id: 'references', label: 'References' },
-  { id: 'ai', label: 'Research AI' },
   { id: 'insights', label: 'Deep Insights' },
   { id: 'templates', label: 'Templates' },
 ];

@@ -1363,13 +1363,6 @@ export const PageModeRibbon = ({
                 <button
                   type="button"
                   className={styles.ribbonToolBtn}
-                  onClick={() => workbench.open('/research')}
-                >
-                  Research Dashboard
-                </button>
-                <button
-                  type="button"
-                  className={styles.ribbonToolBtn}
                   onClick={() => onOpenSidebarTab('chat')}
                 >
                   <AiOutlineIcon style={{ fontSize: 14 }} /> InkWise AI
