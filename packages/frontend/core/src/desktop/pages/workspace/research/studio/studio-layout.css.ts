@@ -63,7 +63,8 @@ export const iconBtn = style({
   width: 30,
   height: 30,
   borderRadius: 7,
-  border: '1px solid transparent',
+  border: 'none',
+  outline: 'none',
   background: 'transparent',
   color: cssVar('textPrimaryColor'),
   fontSize: 16,
@@ -78,10 +79,12 @@ export const iconBtn = style({
       opacity: 0.4,
       cursor: 'not-allowed',
     },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
     '&[data-active="true"]': {
       background: cssVar('primaryColor'),
       color: '#FFFFFF',
-      borderColor: cssVar('primaryColor'),
     },
   },
 });
@@ -94,6 +97,7 @@ export const compactBtn = style({
   padding: '0 10px',
   borderRadius: 7,
   border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  outline: 'none',
   background: cssVar('backgroundSecondaryColor'),
   color: cssVar('textPrimaryColor'),
   fontSize: 12.5,
@@ -104,16 +108,18 @@ export const compactBtn = style({
   selectors: {
     '&:hover:not(:disabled)': {
       background: cssVar('hoverColor'),
-      borderColor: cssVar('primaryColor'),
     },
     '&:disabled': {
       opacity: 0.45,
       cursor: 'not-allowed',
     },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
     '&[data-active="true"]': {
       background: cssVar('primaryColor'),
       color: '#FFFFFF',
-      borderColor: cssVar('primaryColor'),
+      borderColor: 'transparent',
     },
   },
 });
@@ -351,7 +357,8 @@ export const rightSidebarTabBtn = style({
   height: 27,
   padding: '0 6px',
   borderRadius: 6,
-  border: '1px solid transparent',
+  border: 'none',
+  outline: 'none',
   background: 'transparent',
   color: cssVar('textSecondaryColor'),
   fontSize: 11.5,
@@ -366,10 +373,12 @@ export const rightSidebarTabBtn = style({
       background: cssVar('hoverColor'),
       color: cssVar('textPrimaryColor'),
     },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
     '&[data-active="true"]': {
       background: cssVar('primaryColor'),
       color: '#FFFFFF',
-      borderColor: cssVar('primaryColor'),
     },
   },
 });

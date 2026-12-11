@@ -512,6 +512,7 @@ export const PageModeRibbon = ({
                     <div className={styles.ribbonRow}>
                       <select
                         className={styles.ribbonSelect}
+                        style={{ maxWidth: 110 }}
                         aria-label="Font family"
                         value={fontFamily}
                         onChange={e => onFontFamilyChange(e.target.value)}
@@ -532,6 +533,7 @@ export const PageModeRibbon = ({
                       </select>
                       <select
                         className={styles.ribbonSelect}
+                        style={{ maxWidth: 66 }}
                         aria-label="Font size"
                         value={fontSizePx}
                         onChange={e => onFontSizeChange(e.target.value)}
