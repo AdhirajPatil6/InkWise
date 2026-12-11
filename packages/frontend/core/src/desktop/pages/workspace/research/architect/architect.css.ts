@@ -93,8 +93,8 @@ export const iconToggleBtn = style({
       color: cssVarV2('text/primary'),
     },
     '&[data-active="true"]': {
-      background: cssVarV2('layer/background/hoverOverlay'),
-      color: cssVarV2('text/primary'),
+      background: 'rgb(51, 118, 205)',
+      color: '#FFFFFF',
     },
     '&:focus, &:focus-visible': {
       outline: 'none',
@@ -203,10 +203,9 @@ export const modeBtn = style({
       color: cssVarV2('text/primary'),
     },
     '&[data-active="true"]': {
-      background: cssVarV2('layer/background/primary'),
-      color: cssVarV2('text/primary'),
+      background: 'rgb(51, 118, 205)',
+      color: '#FFFFFF',
       fontWeight: 600,
-      boxShadow: '0 1px 2px rgba(0, 0, 0, 0.12)',
     },
     '&:focus, &:focus-visible': {
       outline: 'none',
@@ -357,9 +356,9 @@ export const tabBtn = style({
       background: cssVarV2('layer/background/hoverOverlay'),
     },
     '&[data-active="true"]': {
-      color: cssVarV2('text/primary'),
+      color: '#FFFFFF',
       fontWeight: 600,
-      background: cssVarV2('layer/background/hoverOverlay'),
+      background: 'rgb(51, 118, 205)',
     },
     '&:focus, &:focus-visible': {
       outline: 'none',
