@@ -99,6 +99,7 @@ export interface PageModeRibbonProps {
   onOpenWritingCoach?: () => void;
   onFind?: () => void;
   onShare?: () => void;
+  hideQuickControls?: boolean;
   fontFamily: string;
   onFontFamilyChange: (font: string) => void;
   fontSizePx: string;
@@ -136,6 +137,7 @@ export const PageModeRibbon = ({
   onOpenWritingCoach,
   onFind,
   onShare,
+  hideQuickControls = false,
   fontFamily,
   onFontFamilyChange,
   fontSizePx,
@@ -417,36 +419,42 @@ export const PageModeRibbon = ({
           {status ? (
             <span className={styles.ribbonStatusChip}>{status}</span>
           ) : null}
-          <button
-            type="button"
-            className={styles.ribbonQuickBtn}
-            onClick={() => onOpenSidebarTab('comment')}
-            title="Open Comments"
-          >
-            <CommentIcon style={{ fontSize: 14 }} /> Comments
-          </button>
-          <button
-            type="button"
-            className={styles.ribbonQuickBtn}
-            disabled={!canEdit}
-            onClick={() => onToggleReadOnly(!isReadOnly)}
-            title={canEdit ? 'Toggle Editing / Read-only mode' : 'Read-only'}
-          >
-            {isReadOnly ? (
-              <ViewIcon style={{ fontSize: 14 }} />
-            ) : (
-              <EditIcon style={{ fontSize: 14 }} />
-            )}
-            {isReadOnly ? 'Viewing' : 'Editing'}
-          </button>
-          <button
-            type="button"
-            className={styles.ribbonPrimaryQuickBtn}
-            onClick={() => (onShare ? onShare() : void handleExport('pdf'))}
-            title="Share or export paper"
-          >
-            <ShareIcon style={{ fontSize: 14 }} /> Share
-          </button>
+          {!hideQuickControls ? (
+            <>
+              <button
+                type="button"
+                className={styles.ribbonQuickBtn}
+                onClick={() => onOpenSidebarTab('comment')}
+                title="Open Comments"
+              >
+                <CommentIcon style={{ fontSize: 14 }} /> Comments
+              </button>
+              <button
+                type="button"
+                className={styles.ribbonQuickBtn}
+                disabled={!canEdit}
+                onClick={() => onToggleReadOnly(!isReadOnly)}
+                title={
+                  canEdit ? 'Toggle Editing / Read-only mode' : 'Read-only'
+                }
+              >
+                {isReadOnly ? (
+                  <ViewIcon style={{ fontSize: 14 }} />
+                ) : (
+                  <EditIcon style={{ fontSize: 14 }} />
+                )}
+                {isReadOnly ? 'Viewing' : 'Editing'}
+              </button>
+              <button
+                type="button"
+                className={styles.ribbonPrimaryQuickBtn}
+                onClick={() => (onShare ? onShare() : void handleExport('pdf'))}
+                title="Share or export paper"
+              >
+                <ShareIcon style={{ fontSize: 14 }} /> Share
+              </button>
+            </>
+          ) : null}
           <button
             type="button"
             className={styles.ribbonCollapseBtn}
@@ -467,44 +475,6 @@ export const PageModeRibbon = ({
         <div className={styles.ribbonCommandBar}>
           {activeTab === 'home' ? (
             <>
-              {/* Clipboard */}
-              <div className={styles.ribbonGroup} aria-label="Clipboard">
-                <div className={styles.ribbonGroupBody}>
-                  <button
-                    type="button"
-                    className={styles.ribbonToolBtn}
-                    title="Paste"
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => void handlePasteAtCursor()}
-                  >
-                    <PasteIcon style={{ fontSize: 14 }} />
-                    <span>Paste</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.ribbonToolBtn}
-                    title="Copy"
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => void handleCopySelection()}
-                  >
-                    <CopyIcon style={{ fontSize: 13 }} />
-                    <span>Copy</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={styles.ribbonToolBtn}
-                    title="Cut selection"
-                    onMouseDown={e => e.preventDefault()}
-                    onClick={() => {
-                      document.execCommand?.('cut');
-                      showToast('Cut selection');
-                    }}
-                  >
-                    Cut
-                  </button>
-                </div>
-              </div>
-
               {/* Font */}
               <div className={styles.ribbonGroup}>
                 <div className={styles.ribbonGroupBody}>
@@ -512,12 +482,12 @@ export const PageModeRibbon = ({
                     <div className={styles.ribbonRow}>
                       <select
                         className={styles.ribbonSelect}
-                        style={{ maxWidth: 110 }}
+                        style={{ maxWidth: 136 }}
                         aria-label="Font family"
                         value={fontFamily}
                         onChange={e => onFontFamilyChange(e.target.value)}
                       >
-                        <option value="inherit">Default Sans</option>
+                        <option value="inherit">Inter / Default Sans</option>
                         <option value='"Times New Roman", Georgia, serif'>
                           Times New Roman (IEEE)
                         </option>
@@ -628,6 +598,67 @@ export const PageModeRibbon = ({
                 <span className={styles.ribbonGroupLabel}>Font</span>
               </div>
 
+              {/* Styles Segmented Chips */}
+              <div className={styles.ribbonGroup} aria-label="Styles">
+                <div className={styles.ribbonGroupBody}>
+                  <div className={styles.styleGallery}>
+                    {(
+                      [
+                        [
+                          'h1',
+                          'H1',
+                          'Section Heading 1',
+                          styles.styleTilePreviewH1,
+                        ],
+                        [
+                          'h2',
+                          'H2',
+                          'Subsection Heading 2',
+                          styles.styleTilePreviewH2,
+                        ],
+                        [
+                          'h3',
+                          'H3',
+                          'Sub-heading 3',
+                          styles.styleTilePreviewH2,
+                        ],
+                        [
+                          'quote',
+                          'Quote',
+                          'Abstract / Blockquote',
+                          styles.styleTilePreviewSub,
+                        ],
+                      ] as const
+                    ).map(([kind, label, tooltip, previewCls]) => {
+                      const isActive = activeStyle === kind;
+                      return (
+                        <button
+                          key={kind}
+                          type="button"
+                          title={tooltip}
+                          className={clsx(
+                            styles.styleTile,
+                            isActive && styles.styleTileActive
+                          )}
+                          onMouseDown={e => e.preventDefault()}
+                          onClick={() => {
+                            const nextStyle = isActive ? 'normal' : kind;
+                            setActiveStyle(nextStyle);
+                            applyParagraphStyle(
+                              editorContainer,
+                              nextStyle,
+                              getSnapshot()
+                            );
+                          }}
+                        >
+                          <span className={previewCls}>{label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
               {/* Paragraph */}
               <div className={styles.ribbonGroup}>
                 <div className={styles.ribbonGroupBody}>
@@ -678,23 +709,6 @@ export const PageModeRibbon = ({
                       >
                         <CheckBoxCheckLinearIcon style={{ fontSize: 14 }} />
                       </button>
-                    </div>
-                    <div className={styles.ribbonRow}>
-                      <button
-                        type="button"
-                        className={styles.ribbonToolBtn}
-                        title="Blockquote"
-                        onMouseDown={e => e.preventDefault()}
-                        onClick={() =>
-                          applyParagraphStyle(
-                            editorContainer,
-                            'quote',
-                            getSnapshot()
-                          )
-                        }
-                      >
-                        <QuoteIcon style={{ fontSize: 14 }} />
-                      </button>
                       <button
                         type="button"
                         className={styles.ribbonToolBtn}
@@ -717,85 +731,12 @@ export const PageModeRibbon = ({
                 <span className={styles.ribbonGroupLabel}>Paragraph</span>
               </div>
 
-              {/* Styles Segmented Chips */}
-              <div className={styles.ribbonGroup} aria-label="Styles">
-                <div className={styles.ribbonGroupBody}>
-                  <div className={styles.styleGallery}>
-                    {(
-                      [
-                        [
-                          'normal',
-                          'Text',
-                          'Normal body text',
-                          styles.styleTilePreviewNormal,
-                        ],
-                        [
-                          'h1',
-                          'H1',
-                          'Section Heading 1',
-                          styles.styleTilePreviewH1,
-                        ],
-                        [
-                          'h2',
-                          'H2',
-                          'Subsection Heading 2',
-                          styles.styleTilePreviewH2,
-                        ],
-                        [
-                          'h3',
-                          'H3',
-                          'Sub-heading 3',
-                          styles.styleTilePreviewH2,
-                        ],
-                        [
-                          'quote',
-                          'Quote',
-                          'Abstract / Blockquote',
-                          styles.styleTilePreviewSub,
-                        ],
-                      ] as const
-                    ).map(([kind, label, tooltip, previewCls]) => (
-                      <button
-                        key={kind}
-                        type="button"
-                        title={tooltip}
-                        className={clsx(
-                          styles.styleTile,
-                          activeStyle === kind && styles.styleTileActive
-                        )}
-                        onMouseDown={e => e.preventDefault()}
-                        onClick={() => {
-                          setActiveStyle(kind);
-                          applyParagraphStyle(
-                            editorContainer,
-                            kind,
-                            getSnapshot()
-                          );
-                        }}
-                      >
-                        <span className={previewCls}>{label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-
               {/* Editing & Research Intelligence */}
               <div
                 className={styles.ribbonIntelligenceGroup}
                 aria-label="Editing & Research"
               >
                 <div className={styles.ribbonGroupBody}>
-                  <button
-                    type="button"
-                    className={styles.ribbonToolBtn}
-                    onClick={() =>
-                      onFind ? onFind() : onOpenSidebarTab('outline')
-                    }
-                    title="Find or open outline"
-                  >
-                    <SearchIcon style={{ fontSize: 14 }} /> Find
-                  </button>
                   <button
                     type="button"
                     className={styles.ribbonAiPill}
@@ -805,7 +746,7 @@ export const PageModeRibbon = ({
                     }
                     title="Refine academic tone with AI"
                   >
-                    <AiOutlineIcon style={{ fontSize: 14, color: '#818cf8' }} />
+                    <AiOutlineIcon style={{ fontSize: 14, color: '#a78bfa' }} />
                     <span>AI Improve</span>
                   </button>
                   <button
@@ -814,7 +755,9 @@ export const PageModeRibbon = ({
                     onClick={() => onOpenSidebarTab('research')}
                     title="Open Academic Tools & Inspector"
                   >
-                    <ExperimentIcon style={{ fontSize: 14 }} />
+                    <ExperimentIcon
+                      style={{ fontSize: 14, color: '#94a3b8' }}
+                    />
                     <span>Tools</span>
                   </button>
                   <button
@@ -1341,10 +1284,28 @@ export const PageModeRibbon = ({
                 <button
                   type="button"
                   className={styles.ribbonTallBtn}
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={() => void handlePasteAtCursor()}
+                >
+                  <PasteIcon style={{ fontSize: 14 }} />
+                  <span>Paste</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.ribbonTallBtn}
+                  onMouseDown={e => e.preventDefault()}
+                  onClick={() => void handleCopySelection()}
+                >
+                  <CopyIcon style={{ fontSize: 13 }} />
+                  <span>Copy</span>
+                </button>
+                <button
+                  type="button"
+                  className={styles.ribbonTallBtn}
                   disabled={busy}
                   onClick={() => void handleNewIeeePaper()}
                 >
-                  <NewPageIcon style={{ fontSize: 17 }} />
+                  <NewPageIcon style={{ fontSize: 15 }} />
                   <span>New IEEE Paper</span>
                 </button>
                 <button
@@ -1353,7 +1314,7 @@ export const PageModeRibbon = ({
                   disabled={busy}
                   onClick={() => void handleExport('pdf')}
                 >
-                  <DownloadIcon style={{ fontSize: 17 }} />
+                  <DownloadIcon style={{ fontSize: 15 }} />
                   <span>Export PDF</span>
                 </button>
                 <button
@@ -1361,7 +1322,7 @@ export const PageModeRibbon = ({
                   className={styles.ribbonTallBtn}
                   onClick={() => void handleExport('docx')}
                 >
-                  <DownloadIcon style={{ fontSize: 17 }} />
+                  <DownloadIcon style={{ fontSize: 15 }} />
                   <span>DOCX</span>
                 </button>
                 <button
@@ -1369,7 +1330,7 @@ export const PageModeRibbon = ({
                   className={styles.ribbonTallBtn}
                   onClick={() => void handleExport('tex')}
                 >
-                  <DownloadIcon style={{ fontSize: 17 }} />
+                  <DownloadIcon style={{ fontSize: 15 }} />
                   <span>LaTeX</span>
                 </button>
                 <button
@@ -1377,7 +1338,7 @@ export const PageModeRibbon = ({
                   className={styles.ribbonTallBtn}
                   onClick={() => void handleExport('bib')}
                 >
-                  <DownloadIcon style={{ fontSize: 17 }} />
+                  <DownloadIcon style={{ fontSize: 15 }} />
                   <span>BibTeX</span>
                 </button>
               </div>
@@ -1390,6 +1351,15 @@ export const PageModeRibbon = ({
           {activeTab === 'help' ? (
             <div className={styles.ribbonGroup}>
               <div className={styles.ribbonGroupBody}>
+                <button
+                  type="button"
+                  className={styles.ribbonToolBtn}
+                  onClick={() =>
+                    onFind ? onFind() : onOpenSidebarTab('outline')
+                  }
+                >
+                  <SearchIcon style={{ fontSize: 14 }} /> Find in Manuscript
+                </button>
                 <button
                   type="button"
                   className={styles.ribbonToolBtn}

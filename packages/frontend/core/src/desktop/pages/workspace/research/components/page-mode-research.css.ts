@@ -23,11 +23,10 @@ export const ribbonTabRow = style({
   alignItems: 'center',
   justifyContent: 'space-between',
   flexWrap: 'wrap',
-  rowGap: 6,
+  rowGap: 4,
   columnGap: 10,
-  padding: '6px 14px',
-  minHeight: 38,
-  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  padding: '5px 14px 2px',
+  minHeight: 34,
   backgroundColor: cssVar('backgroundPrimaryColor'),
 });
 
@@ -65,7 +64,7 @@ export const ribbonTab = style({
 export const ribbonTabActive = style({
   color: cssVar('textPrimaryColor'),
   fontWeight: 600,
-  backgroundColor: 'rgba(99, 102, 241, 0.16)',
+  backgroundColor: cssVarV2.layer.background.hoverOverlay,
   outline: 'none',
 });
 
@@ -164,8 +163,8 @@ export const ribbonCommandBar = style({
   flexWrap: 'wrap',
   rowGap: 6,
   columnGap: 4,
-  padding: '6px 14px',
-  minHeight: 40,
+  padding: '4px 14px 7px',
+  minHeight: 38,
   backgroundColor: cssVar('backgroundPrimaryColor'),
 });
 
@@ -255,7 +254,7 @@ export const ribbonToolBtn = style({
 });
 
 export const ribbonToolBtnActive = style({
-  backgroundColor: 'rgba(99, 102, 241, 0.18)',
+  backgroundColor: cssVarV2.layer.background.hoverOverlay,
   color: cssVar('textPrimaryColor'),
   fontWeight: 600,
   outline: 'none',
@@ -267,20 +266,20 @@ export const ribbonAiPill = style({
   justifyContent: 'center',
   gap: 5,
   height: 28,
-  padding: '0 9px',
+  padding: '0 8px',
   borderRadius: 6,
   border: 'none',
   outline: 'none',
-  background: 'rgba(99, 102, 241, 0.14)',
+  background: 'transparent',
   color: cssVar('textPrimaryColor'),
   fontSize: 12,
-  fontWeight: 600,
+  fontWeight: 500,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   transition: 'background-color 0.14s ease',
   selectors: {
     '&:hover:not(:disabled)': {
-      background: 'rgba(99, 102, 241, 0.22)',
+      background: cssVarV2.layer.background.hoverOverlay,
     },
     '&:disabled': {
       opacity: 0.45,
@@ -298,20 +297,20 @@ export const ribbonCoachPill = style({
   justifyContent: 'center',
   gap: 5,
   height: 28,
-  padding: '0 9px',
+  padding: '0 8px',
   borderRadius: 6,
   border: 'none',
   outline: 'none',
-  background: 'rgba(16, 185, 129, 0.13)',
+  background: 'transparent',
   color: cssVar('textPrimaryColor'),
   fontSize: 12,
-  fontWeight: 600,
+  fontWeight: 500,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
   transition: 'background-color 0.14s ease',
   selectors: {
     '&:hover:not(:disabled)': {
-      background: 'rgba(16, 185, 129, 0.22)',
+      background: cssVarV2.layer.background.hoverOverlay,
     },
     '&:focus, &:focus-visible': {
       outline: 'none',
@@ -407,8 +406,9 @@ export const styleTile = style({
 });
 
 export const styleTileActive = style({
-  backgroundColor: 'rgba(99, 102, 241, 0.18)',
+  backgroundColor: cssVarV2.layer.background.hoverOverlay,
   color: cssVar('textPrimaryColor'),
+  fontWeight: 600,
   outline: 'none',
 });
 

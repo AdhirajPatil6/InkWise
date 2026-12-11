@@ -2,17 +2,19 @@ import { WorkspaceNavigator } from '@affine/core/components/workspace-selector';
 import type { ResearchDocumentObjectType } from '@affine/core/modules/research';
 import {
   ArrowLeftSmallIcon,
+  CommentIcon,
   DownloadIcon,
-  PageIcon,
+  EditIcon,
   RedoIcon,
   RightSidebarIcon,
+  SearchIcon,
   SettingsIcon,
-  ShareIcon,
   SidebarIcon,
   UndoIcon,
+  ViewIcon,
   ViewLayersIcon,
 } from '@blocksuite/icons/rc';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import * as studioStyles from './studio-layout.css';
 
@@ -59,13 +61,15 @@ export interface StudioTopToolbarProps {
   onSave: () => void;
   onOpenSettings: () => void;
   onShare: () => void;
+  isReadOnly?: boolean;
+  onToggleReadOnly?: (next: boolean) => void;
+  onOpenComments?: () => void;
   onExport: (format: 'pdf' | 'docx' | 'tex' | 'bib' | 'md') => void;
 }
 
 export const StudioTopToolbar = ({
   activeDoc,
   documentTitle,
-  projectName,
   saving,
   dirty,
   lastSavedAt,
@@ -86,32 +90,46 @@ export const StudioTopToolbar = ({
   onSave,
   onOpenSettings,
   onShare,
+  isReadOnly = false,
+  onToggleReadOnly,
+  onOpenComments,
   onExport,
 }: StudioTopToolbarProps) => {
   const [exportOpen, setExportOpen] = useState(false);
+  const [viewMenuOpen, setViewMenuOpen] = useState(false);
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [commandQuery, setCommandQuery] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen(v => !v);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const savedLabel = saving
     ? 'Saving...'
     : dirty
-      ? 'Unsaved changes'
-      : lastSavedAt
-        ? `Saved ${lastSavedAt}`
-        : 'Saved';
+      ? 'Save changes'
+      : 'Saved to cloud';
+
+  const activeViewLabel =
+    activeTab === 'editor'
+      ? 'Research Lab'
+      : (WORKSPACE_TABS.find(t => t.id === activeTab)?.label ?? 'Research Lab');
+
+  const filteredTabs = WORKSPACE_TABS.filter(t =>
+    t.label.toLowerCase().includes(commandQuery.trim().toLowerCase())
+  );
 
   return (
     <header className={studioStyles.topToolbar}>
-      {/* LEFT SECTION */}
+      {/* LEFT SECTION: Sidebar, History, Clean Breadcrumb & Utilities */}
       <div className={studioStyles.toolbarLeft}>
-        <button
-          type="button"
-          className={studioStyles.iconBtn}
-          onClick={onBack}
-          title="Back to Research Lab"
-          aria-label="Back to Research Lab"
-        >
-          <ArrowLeftSmallIcon />
-        </button>
-
         <button
           type="button"
           className={studioStyles.iconBtn}
@@ -123,79 +141,17 @@ export const StudioTopToolbar = ({
           <SidebarIcon />
         </button>
 
-        <div style={{ maxWidth: 165, flexShrink: 0 }}>
-          <WorkspaceNavigator dense showArrowDownIcon />
-        </div>
+        <span className={studioStyles.toolbarDivider} />
 
-        <span
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: 28,
-            height: 28,
-            borderRadius: 7,
-            background: 'rgba(99, 102, 241, 0.14)',
-            border: '1px solid rgba(99, 102, 241, 0.28)',
-            color: '#818cf8',
-            fontSize: 15,
-            flexShrink: 0,
-          }}
+        <button
+          type="button"
+          className={studioStyles.iconBtn}
+          onClick={onBack}
+          title="Back to Research Lab"
+          aria-label="Back to Research Lab"
         >
-          <PageIcon />
-        </span>
-
-        <div className={studioStyles.docIdentityBlock}>
-          <div className={studioStyles.docTitleRow}>
-            <input
-              className={studioStyles.docTitleInput}
-              value={documentTitle}
-              disabled={!activeDoc}
-              aria-label="Current document title"
-              placeholder="Untitled Research Paper"
-              onChange={e => onRenameTitle(e.target.value)}
-            />
-            <span className={studioStyles.savedPill}>
-              <span
-                className={studioStyles.savedDot}
-                style={{
-                  background: saving
-                    ? '#E5A03C'
-                    : dirty
-                      ? '#E5A03C'
-                      : '#22A06B',
-                }}
-              />
-              {savedLabel}
-            </span>
-          </div>
-          <div className={studioStyles.breadcrumbText}>
-            Research Lab / {projectName || 'Workspace Manuscripts'} /{' '}
-            {documentTitle || 'Untitled Paper'}
-          </div>
-        </div>
-      </div>
-
-      {/* CENTER SECTION */}
-      <nav
-        className={studioStyles.toolbarCenter}
-        aria-label="Research workspace views"
-      >
-        {WORKSPACE_TABS.map(tab => (
-          <button
-            key={tab.id}
-            type="button"
-            className={studioStyles.modeTab}
-            data-active={activeTab === tab.id}
-            onClick={() => onTabChange(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </nav>
-
-      {/* RIGHT SECTION */}
-      <div className={studioStyles.toolbarRight}>
+          <ArrowLeftSmallIcon />
+        </button>
         <button
           type="button"
           className={studioStyles.iconBtn}
@@ -216,60 +172,102 @@ export const StudioTopToolbar = ({
         >
           <RedoIcon />
         </button>
+
+        <div style={{ maxWidth: 135, flexShrink: 0 }}>
+          <WorkspaceNavigator dense showArrowDownIcon={false} />
+        </div>
+
+        <span className={studioStyles.breadcrumbSlash}>/</span>
+
+        <div style={{ position: 'relative', flexShrink: 0 }}>
+          <button
+            type="button"
+            className={studioStyles.breadcrumbLinkBtn}
+            onClick={() => setViewMenuOpen(o => !o)}
+            title="Switch Research Studio view"
+          >
+            {activeViewLabel}
+          </button>
+          {viewMenuOpen ? (
+            <div
+              className={studioStyles.dropdownMenu}
+              style={{ left: 0, right: 'auto' }}
+              onMouseLeave={() => setViewMenuOpen(false)}
+            >
+              {WORKSPACE_TABS.map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={studioStyles.dropdownItem}
+                  onClick={() => {
+                    setViewMenuOpen(false);
+                    onTabChange(tab.id);
+                  }}
+                >
+                  <span>{tab.label}</span>
+                  {activeTab === tab.id ? (
+                    <span style={{ fontSize: 11, color: '#818cf8' }}>
+                      Active
+                    </span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          ) : null}
+        </div>
+
+        <span className={studioStyles.breadcrumbSlash}>/</span>
+
+        <input
+          className={studioStyles.docTitleInput}
+          style={{ minWidth: 96, maxWidth: 190 }}
+          value={documentTitle}
+          disabled={!activeDoc}
+          aria-label="Current document title"
+          placeholder="Untitled Research Paper"
+          onChange={e => onRenameTitle(e.target.value)}
+        />
+
         <button
           type="button"
           className={studioStyles.iconBtn}
           disabled={!activeDoc}
           onClick={onOpenSettings}
-          title="Document settings"
+          title="Document details & settings"
           aria-label="Document settings"
         >
           <SettingsIcon />
         </button>
+
         <button
           type="button"
-          className={studioStyles.compactBtn}
+          className={studioStyles.iconBtn}
           data-active={previewOpen}
           disabled={!activeDoc}
           onClick={onTogglePreview}
           title="Toggle live IEEE Typst preview"
+          aria-label="Toggle live IEEE Typst preview"
         >
-          <ViewLayersIcon /> Preview
-        </button>
-        <button
-          type="button"
-          className={studioStyles.compactBtn}
-          disabled={!activeDoc || saving}
-          onClick={onSave}
-          title="Save manuscript"
-        >
-          {saving ? 'Saving...' : 'Save'}
-        </button>
-        <button
-          type="button"
-          className={studioStyles.iconBtn}
-          disabled={!activeDoc}
-          onClick={onShare}
-          title="Copy share link"
-          aria-label="Share document"
-        >
-          <ShareIcon />
+          <ViewLayersIcon />
         </button>
 
-        {/* Primary Action: Export */}
+        {/* Export Menu */}
         <div style={{ position: 'relative' }}>
           <button
             type="button"
-            className={studioStyles.primaryActionBtn}
+            className={studioStyles.iconBtn}
             disabled={!activeDoc}
             onClick={() => setExportOpen(o => !o)}
             data-testid="studio-export-btn"
+            title="Export manuscript (PDF / DOCX / LaTeX / BibTeX / Markdown)"
+            aria-label="Export manuscript"
           >
-            <DownloadIcon /> Export ▾
+            <DownloadIcon />
           </button>
           {exportOpen ? (
             <div
               className={studioStyles.dropdownMenu}
+              style={{ left: 0, right: 'auto' }}
               onMouseLeave={() => setExportOpen(false)}
             >
               <button
@@ -281,9 +279,7 @@ export const StudioTopToolbar = ({
                 }}
               >
                 <span>Export as PDF</span>
-                <span style={{ fontSize: 11, color: '#777782' }}>
-                  IEEE Typst
-                </span>
+                <span style={{ fontSize: 11, opacity: 0.65 }}>IEEE Typst</span>
               </button>
               <button
                 type="button"
@@ -294,7 +290,7 @@ export const StudioTopToolbar = ({
                 }}
               >
                 <span>Export as DOCX</span>
-                <span style={{ fontSize: 11, color: '#777782' }}>Word</span>
+                <span style={{ fontSize: 11, opacity: 0.65 }}>Word</span>
               </button>
               <button
                 type="button"
@@ -305,7 +301,7 @@ export const StudioTopToolbar = ({
                 }}
               >
                 <span>Export as LaTeX</span>
-                <span style={{ fontSize: 11, color: '#777782' }}>.tex</span>
+                <span style={{ fontSize: 11, opacity: 0.65 }}>.tex</span>
               </button>
               <button
                 type="button"
@@ -316,7 +312,7 @@ export const StudioTopToolbar = ({
                 }}
               >
                 <span>Export BibTeX</span>
-                <span style={{ fontSize: 11, color: '#777782' }}>.bib</span>
+                <span style={{ fontSize: 11, opacity: 0.65 }}>.bib</span>
               </button>
               <button
                 type="button"
@@ -327,11 +323,158 @@ export const StudioTopToolbar = ({
                 }}
               >
                 <span>Export Markdown</span>
-                <span style={{ fontSize: 11, color: '#777782' }}>.md</span>
+                <span style={{ fontSize: 11, opacity: 0.65 }}>.md</span>
               </button>
             </div>
           ) : null}
         </div>
+      </div>
+
+      {/* CENTER SECTION: Sleek Command Search Pill */}
+      <div className={studioStyles.toolbarCenter}>
+        <button
+          type="button"
+          className={studioStyles.commandSearchBtn}
+          onClick={() => setCommandOpen(o => !o)}
+          title="Search workspace views or commands (⌘K)"
+        >
+          <SearchIcon style={{ fontSize: 14, opacity: 0.7 }} />
+          <span>Search workspace or commands (⌘K)</span>
+        </button>
+
+        {commandOpen ? (
+          <div
+            className={studioStyles.dropdownMenu}
+            style={{
+              left: 0,
+              right: 0,
+              top: 'calc(100% + 6px)',
+              padding: 8,
+            }}
+            onMouseLeave={() => setCommandOpen(false)}
+          >
+            <input
+              autoFocus
+              value={commandQuery}
+              onChange={e => setCommandQuery(e.target.value)}
+              placeholder="Jump to view or run action..."
+              style={{
+                width: '100%',
+                height: 30,
+                padding: '0 8px',
+                borderRadius: 6,
+                border: '1px solid var(--affine-border-color)',
+                background: 'var(--affine-background-secondary-color)',
+                color: 'var(--affine-text-primary-color)',
+                fontSize: 12,
+                outline: 'none',
+                marginBottom: 4,
+              }}
+            />
+            {filteredTabs.map(tab => (
+              <button
+                key={tab.id}
+                type="button"
+                className={studioStyles.dropdownItem}
+                onClick={() => {
+                  onTabChange(tab.id);
+                  setCommandOpen(false);
+                  setCommandQuery('');
+                }}
+              >
+                <span>Go to {tab.label}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              className={studioStyles.dropdownItem}
+              onClick={() => {
+                onTogglePreview();
+                setCommandOpen(false);
+              }}
+            >
+              <span>Toggle IEEE Typst Preview</span>
+            </button>
+            <button
+              type="button"
+              className={studioStyles.dropdownItem}
+              onClick={() => {
+                onSave();
+                setCommandOpen(false);
+              }}
+            >
+              <span>Save Manuscript Now</span>
+            </button>
+          </div>
+        ) : null}
+      </div>
+
+      {/* RIGHT SECTION: Cloud Sync Status, Comments, Editing, Share & Sidebar Toggle */}
+      <div className={studioStyles.toolbarRight}>
+        <button
+          type="button"
+          className={studioStyles.savedPill}
+          onClick={onSave}
+          disabled={!activeDoc || saving}
+          title={
+            lastSavedAt
+              ? `Last saved at ${lastSavedAt} (click to save)`
+              : 'Click to save manuscript'
+          }
+          style={{
+            border: 'none',
+            background: 'transparent',
+            cursor: activeDoc ? 'pointer' : 'default',
+            padding: '2px 6px',
+            borderRadius: 6,
+          }}
+        >
+          <span
+            className={studioStyles.savedDot}
+            style={{
+              background: saving ? '#E5A03C' : dirty ? '#E5A03C' : '#22A06B',
+            }}
+          />
+          <span>{savedLabel}</span>
+        </button>
+
+        <button
+          type="button"
+          className={studioStyles.toolbarPillBtn}
+          onClick={() =>
+            onOpenComments ? onOpenComments() : onToggleRightSidebar()
+          }
+          title="Open Comments & Annotations"
+        >
+          <CommentIcon style={{ fontSize: 13 }} />
+          <span>Comments</span>
+        </button>
+
+        <button
+          type="button"
+          className={studioStyles.toolbarPillBtn}
+          onClick={() => onToggleReadOnly?.(!isReadOnly)}
+          title="Toggle Editing / Viewing mode"
+        >
+          {isReadOnly ? (
+            <ViewIcon style={{ fontSize: 13 }} />
+          ) : (
+            <EditIcon style={{ fontSize: 13 }} />
+          )}
+          <span>{isReadOnly ? 'Viewing' : 'Editing'}</span>
+        </button>
+
+        <button
+          type="button"
+          className={studioStyles.sharePrimaryBtn}
+          disabled={!activeDoc}
+          onClick={onShare}
+          title="Copy share link"
+        >
+          <span>Share</span>
+        </button>
+
+        <span className={studioStyles.toolbarDivider} />
 
         <button
           type="button"

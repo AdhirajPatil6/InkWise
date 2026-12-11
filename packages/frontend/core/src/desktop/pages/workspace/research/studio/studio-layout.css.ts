@@ -16,16 +16,17 @@ export const studioShell = style({
     'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
 });
 
-// ================= Top Toolbar (68px) =================
+// ================= Top Toolbar (Modern Single-Line Chrome) =================
 
 export const topToolbar = style({
-  height: 56,
-  minHeight: 56,
+  height: 46,
+  minHeight: 46,
   display: 'grid',
-  gridTemplateColumns: 'minmax(220px, 1fr) auto minmax(240px, 1fr)',
+  gridTemplateColumns:
+    'minmax(220px, 1fr) minmax(240px, 360px) minmax(260px, 1fr)',
   alignItems: 'center',
   gap: 12,
-  padding: '0 14px',
+  padding: '0 12px',
   background: cssVar('backgroundPrimaryColor'),
   borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   zIndex: 20,
@@ -34,18 +35,17 @@ export const topToolbar = style({
 export const toolbarLeft = style({
   display: 'flex',
   alignItems: 'center',
-  gap: 10,
+  gap: 4,
   minWidth: 0,
+  position: 'relative',
 });
 
 export const toolbarCenter = style({
   display: 'flex',
   alignItems: 'center',
-  gap: 4,
-  padding: 4,
-  borderRadius: 10,
-  background: cssVar('backgroundSecondaryColor'),
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  justifyContent: 'center',
+  position: 'relative',
+  width: '100%',
 });
 
 export const toolbarRight = style({
@@ -56,18 +56,147 @@ export const toolbarRight = style({
   position: 'relative',
 });
 
+export const toolbarDivider = style({
+  width: 1,
+  height: 14,
+  background: cssVarV2('layer/insideBorder/border'),
+  margin: '0 3px',
+  flexShrink: 0,
+});
+
+export const breadcrumbSlash = style({
+  color: cssVar('textSecondaryColor'),
+  opacity: 0.5,
+  fontSize: 12,
+  padding: '0 1px',
+  flexShrink: 0,
+});
+
+export const breadcrumbLinkBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 4,
+  height: 26,
+  padding: '0 6px',
+  borderRadius: 6,
+  border: 'none',
+  outline: 'none',
+  background: 'transparent',
+  color: cssVar('textSecondaryColor'),
+  fontSize: 12.5,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  transition: 'background-color 0.14s ease, color 0.14s ease',
+  selectors: {
+    '&:hover': {
+      background: cssVar('hoverColor'),
+      color: cssVar('textPrimaryColor'),
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
+});
+
+export const commandSearchBtn = style({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 7,
+  width: '100%',
+  height: 29,
+  padding: '0 12px',
+  borderRadius: 7,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  outline: 'none',
+  background: cssVar('backgroundSecondaryColor'),
+  color: cssVar('textSecondaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  transition: 'background-color 0.14s ease, color 0.14s ease',
+  selectors: {
+    '&:hover': {
+      background: cssVar('hoverColor'),
+      color: cssVar('textPrimaryColor'),
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
+});
+
+export const toolbarPillBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  height: 27,
+  padding: '0 10px',
+  borderRadius: 7,
+  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  outline: 'none',
+  background: 'transparent',
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  transition: 'background-color 0.14s ease',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      background: cssVar('hoverColor'),
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
+});
+
+export const sharePrimaryBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: 5,
+  height: 27,
+  padding: '0 12px',
+  borderRadius: 7,
+  border: 'none',
+  outline: 'none',
+  background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+  color: '#FFFFFF',
+  fontSize: 12,
+  fontWeight: 600,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  boxShadow: '0 1px 6px rgba(79, 70, 229, 0.28)',
+  transition: 'opacity 0.14s ease',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      opacity: 0.92,
+    },
+    '&:disabled': {
+      opacity: 0.45,
+      cursor: 'not-allowed',
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
+});
+
 export const iconBtn = style({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: 30,
-  height: 30,
-  borderRadius: 7,
+  width: 26,
+  height: 26,
+  borderRadius: 6,
   border: 'none',
   outline: 'none',
   background: 'transparent',
-  color: cssVar('textPrimaryColor'),
-  fontSize: 16,
+  color: cssVar('textSecondaryColor'),
+  fontSize: 15,
   cursor: 'pointer',
   transition: 'background-color 0.15s ease, color 0.15s ease',
   selectors: {
@@ -76,15 +205,15 @@ export const iconBtn = style({
       color: cssVar('textPrimaryColor'),
     },
     '&:disabled': {
-      opacity: 0.4,
+      opacity: 0.38,
       cursor: 'not-allowed',
     },
     '&:focus, &:focus-visible': {
       outline: 'none',
     },
     '&[data-active="true"]': {
-      background: cssVar('primaryColor'),
-      color: '#FFFFFF',
+      background: cssVar('hoverColor'),
+      color: cssVar('textPrimaryColor'),
     },
   },
 });

@@ -1193,6 +1193,9 @@ export const AcademicWritingStudioPage = () => {
                 'Copied workspace manuscript link to clipboard.'
               );
             }}
+            isReadOnly={ribbonReadOnly}
+            onToggleReadOnly={setRibbonReadOnly}
+            onOpenComments={() => openRightSidebarTab('tools')}
             onExport={fmt => {
               handleExport(fmt).catch(() => undefined);
             }}
@@ -1438,6 +1441,7 @@ export const AcademicWritingStudioPage = () => {
                       }}
                       isReadOnly={ribbonReadOnly}
                       canEdit
+                      hideQuickControls
                       onToggleReadOnly={setRibbonReadOnly}
                       onOpenSidebarTab={tabId => {
                         if (tabId === 'outline') {
