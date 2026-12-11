@@ -5,7 +5,7 @@ import { style } from '@vanilla-extract/css';
 export const coachRoot = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 10,
+  gap: 12,
   color: cssVar('textPrimaryColor'),
   fontFamily: cssVar('fontSansFamily'),
 });
@@ -13,11 +13,9 @@ export const coachRoot = style({
 export const telemetryCard = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
-  padding: '11px 12px',
-  borderRadius: 10,
-  background: cssVar('backgroundSecondaryColor'),
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  gap: 10,
+  paddingBottom: 12,
+  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
 });
 
 export const telemetryHeader = style({
@@ -30,20 +28,39 @@ export const telemetryHeader = style({
 export const telemetryTitleGroup = style({
   display: 'flex',
   alignItems: 'center',
-  gap: 7,
+  gap: 8,
   minWidth: 0,
 });
 
 export const telemetryIcon = style({
   width: 24,
   height: 24,
-  borderRadius: 6,
+  borderRadius: 7,
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  background: 'rgba(99, 102, 241, 0.16)',
+  background: 'rgba(99, 102, 241, 0.14)',
   color: '#818cf8',
   flexShrink: 0,
+});
+
+export const scopeSelect = style({
+  width: '100%',
+  height: 30,
+  padding: '0 10px',
+  borderRadius: 8,
+  border: 'none',
+  outline: 'none',
+  background: cssVarV2.layer.background.hoverOverlay,
+  color: cssVar('textPrimaryColor'),
+  fontSize: 12,
+  fontWeight: 500,
+  cursor: 'pointer',
+  selectors: {
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
 });
 
 export const telemetryStatsRow = style({
@@ -56,7 +73,7 @@ export const telemetryStatsRow = style({
 });
 
 export const meterTrack = style({
-  height: 5,
+  height: 4,
   borderRadius: 999,
   background: cssVarV2.layer.background.hoverOverlay,
   overflow: 'hidden',
@@ -69,34 +86,32 @@ export const meterFill = style({
 });
 
 export const activeSectionPill = style({
-  display: 'inline-flex',
-  alignItems: 'center',
+  display: 'flex',
+  alignItems: 'baseline',
   gap: 6,
-  padding: '4px 8px',
-  borderRadius: 6,
-  background: cssVar('backgroundPrimaryColor'),
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  fontSize: 11,
+  padding: '2px 0',
+  fontSize: 11.5,
+  lineHeight: 1.4,
   color: cssVar('textSecondaryColor'),
 });
 
 export const coachTabBar = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-  gap: 4,
+  gap: 3,
   padding: 3,
   borderRadius: 8,
-  background: cssVar('backgroundSecondaryColor'),
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  background: cssVarV2.layer.background.hoverOverlay,
 });
 
 export const coachTabBtn = style({
   padding: '5px 6px',
   borderRadius: 6,
   border: 'none',
+  outline: 'none',
   background: 'transparent',
   color: cssVar('textSecondaryColor'),
-  fontSize: 11,
+  fontSize: 11.5,
   fontWeight: 600,
   cursor: 'pointer',
   whiteSpace: 'nowrap',
@@ -105,9 +120,11 @@ export const coachTabBtn = style({
   transition: 'background-color 0.12s ease, color 0.12s ease',
   selectors: {
     '&[data-active="true"]': {
-      background: cssVar('backgroundPrimaryColor'),
+      background: 'rgba(99, 102, 241, 0.18)',
       color: cssVar('textPrimaryColor'),
-      boxShadow: cssVar('shadow1'),
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
     },
   },
 });
@@ -115,16 +132,15 @@ export const coachTabBtn = style({
 export const suggestionCard = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: 7,
-  padding: '10px 11px',
-  borderRadius: 10,
-  background: cssVar('backgroundSecondaryColor'),
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  borderLeftWidth: 3,
-  transition: 'border-color 0.14s ease',
+  gap: 8,
+  padding: '12px',
+  borderRadius: 11,
+  background: cssVarV2.layer.background.hoverOverlay,
+  border: 'none',
+  transition: 'background-color 0.14s ease',
   selectors: {
     '&:hover': {
-      borderColor: cssVarV2.button.primary,
+      background: 'rgba(255, 255, 255, 0.06)',
     },
   },
 });
@@ -133,52 +149,49 @@ export const cardHeaderRow = style({
   display: 'flex',
   alignItems: 'flex-start',
   justifyContent: 'space-between',
-  gap: 6,
+  gap: 8,
 });
 
 export const cardTitle = style({
-  fontSize: 12.5,
-  fontWeight: 700,
+  fontSize: 13,
+  fontWeight: 600,
   lineHeight: 1.35,
   color: cssVar('textPrimaryColor'),
 });
 
 export const pillBadge = style({
-  fontSize: 10,
-  fontWeight: 700,
-  padding: '2px 7px',
+  fontSize: 10.5,
+  fontWeight: 500,
+  padding: '2px 8px',
   borderRadius: 999,
-  background: cssVarV2.layer.background.hoverOverlay,
+  background: 'rgba(255, 255, 255, 0.07)',
   color: cssVar('textSecondaryColor'),
   whiteSpace: 'nowrap',
 });
 
 export const fitsBadge = style({
-  fontSize: 10,
-  fontWeight: 700,
-  padding: '2px 7px',
+  fontSize: 10.5,
+  fontWeight: 600,
+  padding: '2px 8px',
   borderRadius: 999,
   background: 'rgba(99, 102, 241, 0.18)',
-  color: '#818cf8',
+  color: '#a5b4fc',
   whiteSpace: 'nowrap',
 });
 
 export const missingZone = style({
-  fontSize: 11.5,
-  lineHeight: 1.45,
+  fontSize: 12,
+  lineHeight: 1.5,
   color: cssVar('textSecondaryColor'),
 });
 
 export const additionPreviewBox = style({
-  padding: '7px 9px',
+  padding: '7px 10px',
   borderRadius: 7,
-  borderLeft: `3px solid ${cssVarV2.button.primary}`,
-  background: cssVar('backgroundPrimaryColor'),
-  borderTop: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  borderRight: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  borderBottom: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  borderLeft: '2px solid rgba(99, 102, 241, 0.55)',
+  background: 'rgba(99, 102, 241, 0.07)',
   fontSize: 11.5,
-  lineHeight: 1.48,
+  lineHeight: 1.5,
   color: cssVar('textPrimaryColor'),
   maxHeight: 108,
   overflowY: 'auto',
@@ -187,25 +200,85 @@ export const additionPreviewBox = style({
 export const termChipRow = style({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: 4,
+  gap: 5,
 });
 
 export const termChip = style({
-  fontSize: 10,
-  fontWeight: 600,
-  padding: '2px 6px',
-  borderRadius: 5,
-  background: cssVar('backgroundPrimaryColor'),
-  border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+  fontSize: 10.5,
+  fontWeight: 500,
+  padding: '2px 7px',
+  borderRadius: 6,
+  border: 'none',
+  background: 'rgba(255, 255, 255, 0.06)',
   color: cssVar('textSecondaryColor'),
 });
 
 export const actionRow = style({
   display: 'flex',
   flexWrap: 'wrap',
-  gap: 5,
+  alignItems: 'center',
+  gap: 6,
   paddingTop: 4,
-  borderTop: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
+});
+
+export const coachPrimaryBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 5,
+  height: 28,
+  padding: '0 11px',
+  borderRadius: 7,
+  border: 'none',
+  outline: 'none',
+  background: 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)',
+  color: '#FFFFFF',
+  fontSize: 11.5,
+  fontWeight: 600,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  boxShadow: '0 1px 6px rgba(79, 70, 229, 0.28)',
+  transition: 'opacity 0.14s ease',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      opacity: 0.92,
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
+});
+
+export const coachGhostBtn = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 4,
+  height: 28,
+  padding: '0 9px',
+  borderRadius: 7,
+  border: 'none',
+  outline: 'none',
+  background: 'rgba(255, 255, 255, 0.06)',
+  color: cssVar('textSecondaryColor'),
+  fontSize: 11.5,
+  fontWeight: 500,
+  cursor: 'pointer',
+  whiteSpace: 'nowrap',
+  transition: 'background-color 0.14s ease, color 0.14s ease',
+  selectors: {
+    '&:hover:not(:disabled)': {
+      background: 'rgba(255, 255, 255, 0.11)',
+      color: cssVar('textPrimaryColor'),
+    },
+    '&:disabled': {
+      opacity: 0.45,
+      cursor: 'not-allowed',
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
+    },
+  },
 });
 
 export const overlayContainer = style({
@@ -222,19 +295,19 @@ export const overlayContainer = style({
 
 export const overlayPopover = style({
   pointerEvents: 'auto',
-  width: 392,
+  width: 388,
   maxWidth: 'calc(100vw - 40px)',
-  maxHeight: '62vh',
+  maxHeight: '66vh',
   overflowY: 'auto',
-  borderRadius: 12,
+  borderRadius: 14,
   border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
   background: cssVar('backgroundOverlayPanelColor'),
-  boxShadow: '0 16px 40px rgba(0, 0, 0, 0.35)',
-  backdropFilter: 'blur(14px)',
-  padding: 12,
+  boxShadow: '0 20px 52px rgba(0, 0, 0, 0.44)',
+  backdropFilter: 'blur(20px)',
+  padding: 14,
   display: 'flex',
   flexDirection: 'column',
-  gap: 8,
+  gap: 10,
 });
 
 export const overlayPill = style({
@@ -248,15 +321,19 @@ export const overlayPill = style({
   background: cssVar('backgroundOverlayPanelColor'),
   color: cssVar('textPrimaryColor'),
   border: `1px solid ${cssVarV2('layer/insideBorder/border')}`,
-  boxShadow: '0 8px 24px rgba(0, 0, 0, 0.24)',
-  backdropFilter: 'blur(12px)',
+  outline: 'none',
+  boxShadow: '0 10px 28px rgba(0, 0, 0, 0.28)',
+  backdropFilter: 'blur(16px)',
   fontSize: 12,
   fontWeight: 600,
   cursor: 'pointer',
-  transition: 'border-color 0.14s ease, transform 0.14s ease',
+  transition: 'background-color 0.14s ease, transform 0.14s ease',
   selectors: {
     '&:hover': {
-      borderColor: cssVarV2.button.primary,
+      transform: 'translateY(-1px)',
+    },
+    '&:focus, &:focus-visible': {
+      outline: 'none',
     },
   },
 });

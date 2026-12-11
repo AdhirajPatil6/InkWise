@@ -9,6 +9,7 @@ import {
 import { WorkbenchService } from '@affine/core/modules/workbench';
 import {
   AiOutlineIcon,
+  CloseIcon,
   ExperimentIcon,
   FrameIcon,
   PlusIcon,
@@ -53,6 +54,7 @@ export interface PageWritingGapPanelProps {
   onInserted?: (message: string) => void;
   compact?: boolean;
   onExpandToSidebar?: () => void;
+  onClose?: () => void;
 }
 
 /**
@@ -69,6 +71,7 @@ export const PageWritingGapPanel = ({
   onInserted,
   compact = false,
   onExpandToSidebar,
+  onClose,
 }: PageWritingGapPanelProps) => {
   const pageWritingGap = useServiceOptional(PageWritingGapService);
   const workbench = useService(WorkbenchService).workbench;
@@ -209,8 +212,7 @@ export const PageWritingGapPanel = ({
           <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
             <button
               type="button"
-              className={baseStyles.secondaryBtn}
-              style={{ padding: '3px 7px', fontSize: 11 }}
+              className={styles.coachGhostBtn}
               onClick={() => pageWritingGap.analyzePageWriting(doc)}
               title="Re-scan draft against canvas materials"
             >
@@ -219,23 +221,32 @@ export const PageWritingGapPanel = ({
             {compact && onExpandToSidebar ? (
               <button
                 type="button"
-                className={baseStyles.secondaryBtn}
-                style={{ padding: '3px 8px', fontSize: 11 }}
+                className={styles.coachGhostBtn}
                 onClick={onExpandToSidebar}
               >
                 Full Panel
               </button>
             ) : null}
+            {onClose ? (
+              <button
+                type="button"
+                className={styles.coachGhostBtn}
+                style={{ width: 26, padding: 0 }}
+                onClick={onClose}
+                aria-label="Close Canvas Writing Coach"
+              >
+                <CloseIcon style={{ fontSize: 14 }} />
+              </button>
+            ) : null}
           </div>
         </div>
 
-        <label style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
           <span className={baseStyles.mutedText} style={{ fontSize: 11 }}>
             Compare writing against canvas source:
           </span>
           <select
-            className={baseStyles.inputControl}
-            style={{ fontSize: 11.5, padding: '4px 7px' }}
+            className={styles.scopeSelect}
             value={
               snap.sourceMode === 'specific_canvas_doc' &&
               snap.targetCanvasDocId
@@ -288,8 +299,11 @@ export const PageWritingGapPanel = ({
               </span>
               <span
                 style={{
-                  color: snap.missingCount > 0 ? '#f59e0b' : '#10b981',
-                  fontWeight: 700,
+                  color:
+                    snap.missingCount > 0
+                      ? 'var(--affine-text-secondary-color)'
+                      : '#10b981',
+                  fontWeight: 600,
                 }}
               >
                 {snap.missingCount} missing · {snap.partialCount} partial
@@ -306,10 +320,15 @@ export const PageWritingGapPanel = ({
             </div>
             {snap.draft.activeSectionHeading ? (
               <div className={styles.activeSectionPill}>
-                <span>Active section:</span>
-                <strong style={{ color: 'var(--affine-text-primary-color)' }}>
+                <span style={{ flexShrink: 0 }}>Section:</span>
+                <span
+                  style={{
+                    color: 'var(--affine-text-primary-color)',
+                    fontWeight: 600,
+                  }}
+                >
                   {snap.draft.activeSectionHeading}
-                </strong>
+                </span>
               </div>
             ) : null}
           </>
@@ -354,17 +373,8 @@ export const PageWritingGapPanel = ({
               Missing From Writing — Add From Canvas ({actionable.length})
             </div>
             {displayedActionable.map(item => {
-              const borderAccent = item.matchesActiveSection
-                ? '#6366f1'
-                : item.status === 'missing'
-                  ? '#f59e0b'
-                  : '#0ea5e9';
               return (
-                <div
-                  key={item.id}
-                  className={styles.suggestionCard}
-                  style={{ borderLeftColor: borderAccent }}
-                >
+                <div key={item.id} className={styles.suggestionCard}>
                   <div className={styles.cardHeaderRow}>
                     <span className={styles.cardTitle}>
                       {item.material.title}
@@ -416,8 +426,7 @@ export const PageWritingGapPanel = ({
                   <div className={styles.actionRow}>
                     <button
                       type="button"
-                      className={baseStyles.primaryBtn}
-                      style={{ padding: '4px 9px', fontSize: 11.5 }}
+                      className={styles.coachPrimaryBtn}
                       onMouseDown={e => e.preventDefault()}
                       onClick={() =>
                         handleInsertText(
@@ -432,8 +441,7 @@ export const PageWritingGapPanel = ({
                     {item.canEmbedVisual ? (
                       <button
                         type="button"
-                        className={baseStyles.secondaryBtn}
-                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        className={styles.coachGhostBtn}
                         onMouseDown={e => e.preventDefault()}
                         onClick={() => handleEmbedVisual(item)}
                       >
@@ -444,8 +452,7 @@ export const PageWritingGapPanel = ({
                     {item.canEmbedCanvasDoc ? (
                       <button
                         type="button"
-                        className={baseStyles.secondaryBtn}
-                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        className={styles.coachGhostBtn}
                         onMouseDown={e => e.preventDefault()}
                         onClick={() => handleEmbedCanvasDoc(item)}
                       >
@@ -456,8 +463,7 @@ export const PageWritingGapPanel = ({
                     {!compact ? (
                       <button
                         type="button"
-                        className={baseStyles.secondaryBtn}
-                        style={{ padding: '4px 8px', fontSize: 11 }}
+                        className={styles.coachGhostBtn}
                         disabled={aiBusyId === item.id}
                         onMouseDown={e => e.preventDefault()}
                         onClick={() => {
@@ -474,8 +480,7 @@ export const PageWritingGapPanel = ({
                     item.material.sourceDocId ? (
                       <button
                         type="button"
-                        className={baseStyles.secondaryBtn}
-                        style={{ padding: '4px 7px', fontSize: 11 }}
+                        className={styles.coachGhostBtn}
                         onClick={() =>
                           workbench.open(`/${item.material.sourceDocId}`)
                         }
@@ -486,8 +491,7 @@ export const PageWritingGapPanel = ({
 
                     <button
                       type="button"
-                      className={baseStyles.secondaryBtn}
-                      style={{ padding: '4px 7px', fontSize: 11 }}
+                      className={styles.coachGhostBtn}
                       onClick={() =>
                         pageWritingGap.dismissSuggestion(doc, item.id)
                       }
@@ -517,14 +521,7 @@ export const PageWritingGapPanel = ({
             </div>
           ) : (
             snap.facetReminders.map(rem => (
-              <div
-                key={rem.id}
-                className={styles.suggestionCard}
-                style={{
-                  borderLeftColor:
-                    rem.category === 'conflict' ? '#ef4444' : '#f59e0b',
-                }}
-              >
+              <div key={rem.id} className={styles.suggestionCard}>
                 <div className={styles.cardTitle}>{rem.title}</div>
                 <div className={styles.missingZone}>{rem.detail}</div>
                 <div className={styles.additionPreviewBox}>
@@ -533,8 +530,7 @@ export const PageWritingGapPanel = ({
                 <div className={styles.actionRow}>
                   <button
                     type="button"
-                    className={baseStyles.primaryBtn}
-                    style={{ padding: '4px 9px', fontSize: 11 }}
+                    className={styles.coachPrimaryBtn}
                     onMouseDown={e => e.preventDefault()}
                     onClick={() =>
                       handleInsertText(rem.suggestedAdditionText, rem.title)
@@ -594,8 +590,8 @@ export const PageWritingGapPanel = ({
                   </span>
                   <button
                     type="button"
-                    className={baseStyles.secondaryBtn}
-                    style={{ padding: '2px 7px', fontSize: 10.5 }}
+                    className={styles.coachGhostBtn}
+                    style={{ height: 24, padding: '0 8px', fontSize: 11 }}
                     onClick={() =>
                       pageWritingGap.restoreSuggestion(doc, item.id)
                     }

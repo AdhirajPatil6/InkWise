@@ -2,7 +2,7 @@ import type { AffineEditorContainer } from '@affine/core/blocksuite/block-suite-
 import type { Doc } from '@affine/core/modules/doc';
 import { PageWritingGapService } from '@affine/core/modules/knowledge-gap';
 import { BlockSelection, TextSelection } from '@blocksuite/affine/std';
-import { CloseIcon, ExperimentIcon } from '@blocksuite/icons/rc';
+import { ExperimentIcon } from '@blocksuite/icons/rc';
 import { useLiveData, useServiceOptional } from '@toeverything/infra';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
@@ -115,39 +115,12 @@ export const PageWritingCoachOverlay = ({
     >
       {expanded ? (
         <div className={styles.overlayPopover}>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 8,
-            }}
-          >
-            <span style={{ fontSize: 12, fontWeight: 700 }}>
-              Live Writing vs. Canvas Check
-            </span>
-            <button
-              type="button"
-              onClick={() => setExpanded(false)}
-              aria-label="Close Canvas Writing Coach"
-              style={{
-                border: 'none',
-                background: 'transparent',
-                color: 'var(--affine-text-secondary-color)',
-                cursor: 'pointer',
-                padding: 2,
-                display: 'inline-flex',
-              }}
-            >
-              <CloseIcon style={{ fontSize: 15 }} />
-            </button>
-          </div>
           {statusToast ? (
             <div
               style={{
                 fontSize: 11.5,
-                padding: '6px 8px',
-                borderRadius: 6,
+                padding: '6px 9px',
+                borderRadius: 7,
                 background: 'rgba(16, 185, 129, 0.14)',
                 color: '#10b981',
                 fontWeight: 600,
@@ -163,6 +136,7 @@ export const PageWritingCoachOverlay = ({
             onCursorMoved={updateCursor}
             onInserted={msg => setStatusToast(msg)}
             compact
+            onClose={() => setExpanded(false)}
             onExpandToSidebar={() => {
               setExpanded(false);
               onOpenSidebarCoach();
@@ -177,12 +151,6 @@ export const PageWritingCoachOverlay = ({
         className={styles.overlayPill}
         onMouseDown={e => e.preventDefault()}
         onClick={() => setExpanded(v => !v)}
-        style={{
-          borderColor:
-            hasActiveMatch || missingCount > 0
-              ? accentColor
-              : 'var(--affine-border-color)',
-        }}
       >
         <span
           className={styles.statusDot}
@@ -196,15 +164,15 @@ export const PageWritingCoachOverlay = ({
           <span
             style={{
               fontSize: 11,
-              fontWeight: 700,
-              color: accentColor,
+              fontWeight: 600,
+              color: 'var(--affine-text-secondary-color)',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
             {missingCount} missing · {snap.coveragePercent}%
           </span>
         ) : (
-          <span style={{ fontSize: 11, fontWeight: 700, color: '#10b981' }}>
+          <span style={{ fontSize: 11, fontWeight: 600, color: '#10b981' }}>
             All {snap.totalCanvasMaterials} covered
           </span>
         )}
